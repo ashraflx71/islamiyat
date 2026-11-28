@@ -27,8 +27,8 @@ test("Quran reading controls exist exactly once", () => {
     "quran-font-reset",
     "quran-font-increase"
   ]) {
-    const matches = html.match(new RegExp('id=["\\']' + id + '["\\']', "g")) || [];
-    assert.equal(matches.length, 1, id + " should appear once");
+    const count = html.split('id="' + id + '"').length - 1;
+    assert.equal(count, 1, id + " should appear once");
   }
 });
 
