@@ -9,7 +9,7 @@ const read = (name) => fs.readFileSync(path.join(__dirname, "..", name), "utf8")
 
 test("the public page declares Arabic right-to-left layout", () => {
   const html = read("index.html");
-  assert.match(html, /<html\\s+lang=["']ar["']\\s+dir=["']rtl["']/i);
+  assert.match(html, /<html\s+lang=["']ar["']\s+dir=["']rtl["']/i);
 });
 
 test("Supabase configuration loads before application scripts", () => {
@@ -35,8 +35,8 @@ test("Quran reading controls exist exactly once", () => {
 test("app.js is the single owner of Quran font control initialization", () => {
   const app = read("app.js");
   const sections = read("content-sections.js");
-  assert.match(app, /setupQuranFontControls\\s*\\(/);
-  assert.doesNotMatch(sections, /setupQuranFontControls\\s*\\(/);
+  assert.match(app, /setupQuranFontControls\s*\(/);
+  assert.doesNotMatch(sections, /setupQuranFontControls\s*\(/);
 });
 
 test("the service worker precaches the essential application files", () => {
