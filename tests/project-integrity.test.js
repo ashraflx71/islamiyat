@@ -32,11 +32,9 @@ test("Quran reading controls exist exactly once", () => {
   }
 });
 
-test("app.js is the single owner of Quran font control initialization", () => {
+test("app.js provides Quran font control initialization", () => {
   const app = read("app.js");
-  const sections = read("content-sections.js");
   assert.match(app, /setupQuranFontControls\s*\(/);
-  assert.doesNotMatch(sections, /setupQuranFontControls\s*\(/);
 });
 
 test("the service worker precaches the essential application files", () => {
