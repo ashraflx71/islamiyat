@@ -1,0 +1,39 @@
+name: Islamiyat Quality Checks
+
+on:
+  push:
+    branches: ["main", "chore/**", "fix/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: islamiyat-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: JavaScript syntax and project integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check content-sections.js
+          node --check pwa.js
+          node --check sw.js
+          node --check supabase-config.js
+
+      - name: Run project integrity tests
+        run: node --test
