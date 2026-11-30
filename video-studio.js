@@ -189,6 +189,7 @@ function previewTick(now) {
   if (!state.previewing) return;
   const elapsed = (now - state.previewStartedAt) / 1000;
   const progress = Math.min(1, elapsed / state.duration);
+  state.previewFrame = progress;
   drawPreview(progress);
   timelineFill.style.width = (progress * 100).toFixed(1) + "%";
   if (progress >= 1) {
@@ -206,6 +207,8 @@ function startPreview() {
   }
   stopPreview();
   state.previewing = true;
+  state.previewFrame = 0;
+  timelineFill.style.width = "0%";
   state.previewStartedAt = performance.now();
   previewButton.textContent = "إيقاف المعاينة";
   state.animationFrame = requestAnimationFrame(previewTick);
@@ -233,11 +236,16 @@ async function loadBackground(file) {
   const url = URL.createObjectURL(file);
   const image = new Image();
   image.decoding = "async";
-  await new Promise((resolve, reject) => {
-    image.onload = resolve;
-    image.onerror = () => reject(new Error("تعذر قراءة الصورة المختارة."));
-    image.src = url;
-  });
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("تعذر قراءة الصورة المختارة."));
+      image.src = url;
+    });
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
   if (state.backgroundUrl) URL.revokeObjectURL(state.backgroundUrl);
   state.backgroundUrl = url;
   state.background = image;
