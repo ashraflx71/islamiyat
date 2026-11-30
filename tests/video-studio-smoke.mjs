@@ -35,23 +35,23 @@ assert.match(home, /href="\.\/video-studio\.html">استوديو الفيديو<
 assert.match(app, /"استوديو الفيديو"/);
 assert.match(app, /"Video Studio"/);
 
-const imageIds = [...imageHtml.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+const imageIds = [...imageHtml.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 assert.equal(new Set(imageIds).size, imageIds.length, "Image Kingdom HTML must not contain duplicate IDs");
-const imageReferencedIds = [...imageJs.matchAll(/\\$\\("([^"]+)"\\)/g)].map((match) => match[1]);
+const imageReferencedIds = [...imageJs.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]);
 for (const id of imageReferencedIds) {
-  assert.ok(imageIds.includes(id), `Image Kingdom JavaScript references missing HTML id: ${id}`);
+  assert.ok(imageIds.includes(id), "Image Kingdom JavaScript references missing HTML id: " + id);
 }
 assert.match(imageHtml, /<html lang="ar" dir="rtl">/);
 assert.match(imageHtml, /id="image-upload"/);
 assert.match(imageHtml, /id="prepare-prompt"/);
-assert.match(imageJs, /indexedDB.open\\(DB_NAME,1\\)/);
-assert.match(imageJs, /URL.createObjectURL/);
-assert.match(imageJs, /category:\\$\\("upload-category"\\)\\.value/);
-assert.match(imageJs, /navigator.clipboard.writeText/);
+assert.match(imageJs, /indexedDB\.open\(DB_NAME,1\)/);
+assert.match(imageJs, /URL\.createObjectURL/);
+assert.match(imageJs, /category:\$\("upload-category"\)\.value/);
+assert.match(imageJs, /navigator\.clipboard\.writeText/);
 assert.match(imageCss, /@media/);
-assert.match(home, /href="\\.\\/image-kingdom\\.html"/);
-assert.match(sw, /\\.\\/image-kingdom\\.html/);
-assert.match(sw, /\\.\\/image-kingdom\\.js/);
+assert.match(home, /href="\.\/image-kingdom\.html"/);
+assert.match(sw, /\.\/image-kingdom\.html/);
+assert.match(sw, /\.\/image-kingdom\.js/);
 assert.match(app, /"مملكة الصور"/);
 assert.match(app, /"Image Kingdom"/);
 
