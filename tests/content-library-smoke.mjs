@@ -13,6 +13,8 @@ assert.doesNotMatch(source, /\.innerHTML\s*=/);
 assert.match(source, /text_en/);
 assert.match(source, /title_en/);
 assert.match(source, /summary_en/);
+assert.match(source, /content\.title_en/);
+assert.match(source, /content\.summary_en/);
 assert.match(source, /key \+ "_en"/);
 assert.match(source, /lang === "en"/);
 assert.match(source, /content-library-search/);
