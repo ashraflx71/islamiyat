@@ -24,7 +24,7 @@ const Islamiyat = {
     ar: {
       brand: "إسلاميات",
       tagline: "نور العلم والذكر والهداية",
-      nav: ["الرئيسية", "الأقسام", "القرآن الكريم", "عن المنصة"],
+      nav: ["الرئيسية", "الأقسام", "القرآن الكريم", "عن المنصة", "استوديو الفيديو"],
       languageButton: "English",
       menuLabel: "فتح القائمة",
 
@@ -128,7 +128,7 @@ const Islamiyat = {
       brand: "Islamiyat",
       tagline: "The Light of Knowledge, Remembrance and Guidance",
 
-      nav: ["Home", "Sections", "The Holy Quran", "About"],
+      nav: ["Home", "Sections", "The Holy Quran", "About", "Video Studio"],
       languageButton: "العربية",
       menuLabel: "Open menu",
 
