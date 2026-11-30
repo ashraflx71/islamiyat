@@ -93,41 +93,43 @@
     parent.appendChild(node);
   }
 
-  function addDetail(parent, key, value, t) {
-    if (typeof value !== "string" || !value.trim()) return;
+  function addDetail(parent, key, value, t, lang) {
+    const localizedValue = lang === "en" && typeof value?.[key + "_en"] === "string"
+      ? value[key + "_en"] : value?.[key];
+    if (typeof localizedValue !== "string" || !localizedValue.trim()) return;
     const line = document.createElement("p");
     line.className = "content-detail";
     const label = document.createElement("strong");
     label.textContent = t[key] + ": ";
     line.appendChild(label);
-    line.appendChild(document.createTextNode(value.trim()));
+    line.appendChild(document.createTextNode(localizedValue.trim()));
     parent.appendChild(line);
   }
 
-  function appendContent(parent, value, t) {
+  function appendContent(parent, value, t, lang) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return;
 
     const arabicText = value.text_ar || value.body_ar || value.text || value.body;
     const englishText = value.text_en || value.body_en;
-    addText(parent, "p", arabicText, "content-body content-original", "rtl");
-    if (englishText) {
-      const heading = document.createElement("h4");
-      heading.className = "content-subheading";
-      heading.textContent = t.translation;
-      parent.appendChild(heading);
+    if (lang === "en" && englishText) {
       addText(parent, "p", englishText, "content-body content-translation", "ltr");
+      if (arabicText) addText(parent, "p", arabicText, "content-body content-original", "rtl");
+    } else {
+      addText(parent, "p", arabicText, "content-body content-original", "rtl");
+      if (englishText) addText(parent, "p", englishText, "content-body content-translation", "ltr");
     }
 
-    detailKeys.forEach(key => addDetail(parent, key, value[key], t));
+    detailKeys.forEach(key => addDetail(parent, key, value, t, lang));
 
-    if (Array.isArray(value.paragraphs)) {
-      value.paragraphs.forEach(paragraph => {
-        addText(parent, "p", paragraph, "content-body", "rtl");
-      });
-    }
-    if (Array.isArray(value.paragraphs_en)) {
-      value.paragraphs_en.forEach(paragraph => {
-        addText(parent, "p", paragraph, "content-body content-translation", "ltr");
+    const arabicParagraphs = Array.isArray(value.paragraphs) ? value.paragraphs : [];
+    const englishParagraphs = Array.isArray(value.paragraphs_en) ? value.paragraphs_en : [];
+    const paragraphGroups = lang === "en"
+      ? [[englishParagraphs, "ltr"], [arabicParagraphs, "rtl"]]
+      : [[arabicParagraphs, "rtl"], [englishParagraphs, "ltr"]];
+    paragraphGroups.forEach(([paragraphs, direction]) => {
+      paragraphs.forEach(paragraph => {
+        addText(parent, "p", paragraph, direction === "ltr"
+          ? "content-body content-translation" : "content-body content-original", direction);
       });
     }
 
@@ -141,7 +143,12 @@
         if (typeof entry === "string") {
           line = entry;
         } else if (entry && typeof entry === "object") {
-          line = [entry.title, entry.text, entry.body, entry.place, entry.period]
+          const title = lang === "en" ? (entry.title_en || entry.title) : entry.title;
+          const text = lang === "en" ? (entry.text_en || entry.text) : entry.text;
+          const body = lang === "en" ? (entry.body_en || entry.body) : entry.body;
+          const place = lang === "en" ? (entry.place_en || entry.place) : entry.place;
+          const period = lang === "en" ? (entry.period_en || entry.period) : entry.period;
+          line = [title, text, body, place, period]
             .filter(part => typeof part === "string" && part.trim()).join(" — ");
         }
         addText(list, "li", line);
@@ -150,15 +157,16 @@
     });
   }
 
-  function renderEntry(item, t) {
+  function renderEntry(item, t, lang) {
     const article = document.createElement("article");
     article.className = "content-entry";
-    addText(article, "h3", item.title);
-    addText(article, "p", item.summary, "content-summary", "rtl");
+    addText(article, "h3", lang === "en" ? (item.title_en || item.title) : item.title);
+    addText(article, "p", lang === "en" ? (item.summary_en || item.summary) : item.summary,
+      "content-summary", lang === "en" ? "ltr" : "rtl");
 
     const body = document.createElement("div");
     body.className = "content-entry-body";
-    appendContent(body, item.content, t);
+    appendContent(body, item.content, t, lang);
     if (body.childNodes.length) article.appendChild(body);
 
     if (item.source_name || item.authenticity_status) {
@@ -183,7 +191,9 @@
   function searchableText(item) {
     return [
       item.title,
+      item.title_en,
       item.summary,
+      item.summary_en,
       item.source_name,
       item.authenticity_status,
       JSON.stringify(item.content || {})
@@ -202,7 +212,7 @@
     } else if (!matches.length) {
       addText(state.results, "p", t.noResults, "content-empty");
     } else {
-      matches.forEach(item => state.results.appendChild(renderEntry(item, t)));
+      matches.forEach(item => state.results.appendChild(renderEntry(item, t, lang)));
     }
     state.count.textContent = matches.length + " / " + state.items.length + " " + t.count;
     state.input.placeholder = t.search;
