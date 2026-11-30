@@ -27,6 +27,8 @@ assert.match(js, /mediabunny@1\.66\.5/);
 assert.match(js, /new Mp4OutputFormat\(\)/);
 assert.match(js, /MAX_VIDEO_SECONDS = 60/);
 assert.match(js, /getFirstEncodableVideoCodec/);
+assert.match(js, /state\.previewFrame = progress/);
+assert.match(js, /URL\.revokeObjectURL\(url\);\s*throw error/);
 assert.match(css, /prefers-reduced-motion/);
 assert.match(sw, /\.\/video-studio\.html/);
 assert.match(sw, /\.\/video-studio\.js/);
