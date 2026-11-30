@@ -294,6 +294,7 @@ async function exportVideo() {
   exportProgress.hidden = false;
   exportProgress.value = 0;
   setStatus("جارٍ تحميل محرك إنتاج MP4…");
+  let activeOutput = null;
 
   try {
     const media = await import("https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm");
@@ -319,6 +320,7 @@ async function exportVideo() {
     if (!exportContext) throw new Error("تعذر تجهيز مساحة رسم الفيديو.");
 
     const output = new Output({ format, target: new BufferTarget() });
+    activeOutput = output;
     output.setMetadataTags({ title: $("video-title").value.trim() || "إسلاميات", artist: "إسلاميات" });
 
     const videoSource = new CanvasSource(exportCanvas, {
@@ -338,6 +340,12 @@ async function exportVideo() {
     }
 
     await output.start();
+    if (audioSource && audioToExport) {
+      setStatus("جارٍ تجهيز التلاوة أو التعليق الصوتي…");
+      await audioSource.add(audioToExport);
+      audioSource.close();
+    }
+
     const totalFrames = state.duration * FRAME_RATE;
     for (let frame = 0; frame < totalFrames; frame++) {
       const timestamp = frame / FRAME_RATE;
@@ -350,11 +358,6 @@ async function exportVideo() {
       }
     }
 
-    if (audioSource && audioToExport) {
-      setStatus("جارٍ إضافة الصوت وإنهاء ملف MP4…");
-      await audioSource.add(audioToExport);
-      audioSource.close();
-    }
     videoSource.close();
     await output.finalize();
 
@@ -370,6 +373,9 @@ async function exportVideo() {
     exportProgress.value = 100;
     setStatus("اكتمل إنتاج الفيديو بنجاح. راجع الملف قبل نشره.");
   } catch (error) {
+    if (activeOutput && activeOutput.state !== "finalized" && activeOutput.state !== "canceled") {
+      try { await activeOutput.cancel(); } catch (cancelError) { console.warn("Video output cleanup:", cancelError); }
+    }
     console.error("Islamiyat Video Studio export error:", error);
     setStatus(error instanceof Error ? error.message : "حدث خطأ غير متوقع أثناء التصدير.");
   } finally {
