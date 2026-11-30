@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/islamiyat-video-studio
+      - integration/islamiyat-libraries-video-images-20261201
   pull_request:
     branches:
       - main

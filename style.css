@@ -1314,3 +1314,65 @@ main,
     min-height: 48px;
   }
 }
+
+
+/* Searchable Islamic content libraries */
+.content-library-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 20px;
+  padding: 12px;
+  border: 1px solid #c9cdd1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.content-library-search {
+  flex: 1 1 260px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #aeb5bb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #202326;
+  font: inherit;
+}
+.content-library-search:focus-visible {
+  outline: 3px solid #806126;
+  outline-offset: 2px;
+}
+.content-library-count {
+  flex: 0 0 auto;
+  color: #343a40;
+  font-size: 13px;
+  font-weight: 700;
+}
+.content-library-results {
+  display: grid;
+  gap: 14px;
+}
+.content-library-results .content-entry {
+  min-width: 0;
+}
+.content-translation {
+  direction: ltr;
+  text-align: left;
+  border-inline-start: 3px solid #c5a45b;
+  padding-inline-start: 12px;
+}
+.content-original {
+  direction: rtl;
+  text-align: right;
+}
+@media (max-width: 520px) {
+  .content-library-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .content-library-search {
+    width: 100%;
+    flex-basis: auto;
+  }
+}

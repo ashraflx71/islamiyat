@@ -1,8 +1,9 @@
 "use strict";
 
 /*
- * Published Islamic content loader.
- * All user-visible text is inserted with textContent (never as HTML).
+ * Islamiyat published-content libraries.
+ * Public rendering is read-only and accepts only published records.
+ * All untrusted database values are inserted with textContent.
  */
 (function () {
   const sectionMap = {
@@ -16,153 +17,296 @@
     library: ["article"]
   };
 
-  function addText(parent, tag, value, className) {
+  const labels = {
+    ar: {
+      search: "ابحث داخل هذه المكتبة...",
+      searchLabel: "البحث داخل المكتبة",
+      count: "مادة",
+      noItems: "لا يوجد محتوى منشور في هذا القسم حاليًا. ستظهر المواد بعد مراجعة مصادرها واعتمادها.",
+      noResults: "لا توجد نتائج تطابق عبارة البحث.",
+      loadError: "تعذر تحميل المكتبة حاليًا. يرجى المحاولة لاحقًا.",
+      source: "المصدر",
+      narrator: "الراوي",
+      reference: "التخريج والمرجع",
+      explanation: "الشرح",
+      meaning: "المعنى",
+      timing: "وقت الذكر وفضله",
+      author: "المؤلف",
+      book_title: "عنوان الكتاب",
+      description: "نبذة",
+      surah: "السورة",
+      ayah: "الآية",
+      tafsir_source: "مصدر التفسير",
+      topics: "موضوعات هذا الباب",
+      items: "العناصر",
+      sections: "الموضوعات",
+      timeline: "محطات زمنية",
+      originalText: "النص العربي",
+      translation: "ترجمة توضيحية"
+    },
+    en: {
+      search: "Search this library...",
+      searchLabel: "Search this library",
+      count: "items",
+      noItems: "No published content is available in this section yet. Items will appear after source review and approval.",
+      noResults: "No results match your search.",
+      loadError: "The library could not be loaded. Please try again later.",
+      source: "Source",
+      narrator: "Narrator",
+      reference: "Reference",
+      explanation: "Explanation",
+      meaning: "Meaning",
+      timing: "Timing and virtue",
+      author: "Author",
+      book_title: "Book title",
+      description: "Description",
+      surah: "Surah",
+      ayah: "Verse",
+      tafsir_source: "Tafsir source",
+      topics: "Topics",
+      items: "Items",
+      sections: "Subjects",
+      timeline: "Timeline",
+      originalText: "Arabic original",
+      translation: "English translation"
+    }
+  };
+
+  const detailKeys = [
+    "narrator", "reference", "explanation", "meaning", "timing",
+    "author", "book_title", "description", "surah", "ayah", "tafsir_source"
+  ];
+
+  const groupKeys = ["topics", "items", "sections", "timeline"];
+  let libraryStates = [];
+
+  function language() {
+    return document.documentElement.lang === "en" ? "en" : "ar";
+  }
+
+  function addText(parent, tag, value, className, direction) {
     if (typeof value !== "string" || !value.trim()) return;
     const node = document.createElement(tag);
     if (className) node.className = className;
+    if (direction) node.dir = direction;
     node.textContent = value.trim();
     parent.appendChild(node);
   }
 
-  const contentLabels = {
-    narrator: "الراوي",
-    reference: "التخريج والمرجع",
-    explanation: "الشرح",
-    meaning: "المعنى",
-    timing: "وقت الذكر وفضله",
-    author: "المؤلف",
-    book_title: "عنوان الكتاب",
-    description: "نبذة",
-    surah: "السورة",
-    ayah: "الآية",
-    tafsir_source: "مصدر التفسير"
-  };
-
-  function appendContent(parent, value) {
-    if (!value || typeof value !== "object") return;
-    for (const key of ["text", "body", "text_ar", "body_ar"]) {
-      if (typeof value[key] === "string" && value[key].trim()) {
-        addText(parent, "p", value[key], "content-body");
-        break;
-      }
-    }
-
-    for (const key of Object.keys(contentLabels)) {
-      const field = value[key];
-      if (typeof field !== "string" || !field.trim()) continue;
-      const line = document.createElement("p");
-      line.className = "content-detail";
-      const label = document.createElement("strong");
-      label.textContent = contentLabels[key] + ": ";
-      line.appendChild(label);
-      line.appendChild(document.createTextNode(field.trim()));
-      parent.appendChild(line);
-    }
-
-    if (Array.isArray(value.paragraphs)) {
-      value.paragraphs.forEach(paragraph => {
-        if (typeof paragraph === "string") addText(parent, "p", paragraph, "content-body");
-      });
-    }
-
-    for (const group of [
-      { key: "topics", title: "موضوعات هذا الباب" },
-      { key: "items", title: "العناصر" },
-      { key: "sections", title: "الموضوعات" },
-      { key: "timeline", title: "محطات زمنية" }
-    ]) {
-      if (!Array.isArray(value[group.key]) || !value[group.key].length) continue;
-      addText(parent, "h4", group.title, "content-subheading");
-      const list = document.createElement("ul");
-      list.className = group.key === "timeline" ? "content-list content-timeline" : "content-list";
-      value[group.key].forEach(entry => {
-        let line = "";
-        if (typeof entry === "string") line = entry;
-        else if (entry && typeof entry === "object") {
-          line = [entry.title, entry.text, entry.body, entry.place, entry.period]
-            .filter(part => typeof part === "string" && part.trim()).join(" — ");
-        }
-        if (line) addText(list, "li", line);
-      });
-      if (list.childNodes.length) parent.appendChild(list);
-    }
+  function addDetail(parent, key, value, t, lang) {
+    const localizedValue = lang === "en" && typeof value?.[key + "_en"] === "string"
+      ? value[key + "_en"] : value?.[key];
+    if (typeof localizedValue !== "string" || !localizedValue.trim()) return;
+    const line = document.createElement("p");
+    line.className = "content-detail";
+    const label = document.createElement("strong");
+    label.textContent = t[key] + ": ";
+    line.appendChild(label);
+    line.appendChild(document.createTextNode(localizedValue.trim()));
+    parent.appendChild(line);
   }
 
-  function renderEntry(item, container) {
+  function appendContent(parent, value, t, lang) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return;
+
+    const arabicText = value.text_ar || value.body_ar || value.text || value.body;
+    const englishText = value.text_en || value.body_en;
+    if (lang === "en" && englishText) {
+      addText(parent, "p", englishText, "content-body content-translation", "ltr");
+      if (arabicText) addText(parent, "p", arabicText, "content-body content-original", "rtl");
+    } else {
+      addText(parent, "p", arabicText, "content-body content-original", "rtl");
+      if (englishText) addText(parent, "p", englishText, "content-body content-translation", "ltr");
+    }
+
+    detailKeys.forEach(key => addDetail(parent, key, value, t, lang));
+
+    const arabicParagraphs = Array.isArray(value.paragraphs) ? value.paragraphs : [];
+    const englishParagraphs = Array.isArray(value.paragraphs_en) ? value.paragraphs_en : [];
+    const paragraphGroups = lang === "en"
+      ? [[englishParagraphs, "ltr"], [arabicParagraphs, "rtl"]]
+      : [[arabicParagraphs, "rtl"], [englishParagraphs, "ltr"]];
+    paragraphGroups.forEach(([paragraphs, direction]) => {
+      paragraphs.forEach(paragraph => {
+        addText(parent, "p", paragraph, direction === "ltr"
+          ? "content-body content-translation" : "content-body content-original", direction);
+      });
+    });
+
+    groupKeys.forEach(key => {
+      if (!Array.isArray(value[key]) || !value[key].length) return;
+      addText(parent, "h4", t[key], "content-subheading");
+      const list = document.createElement("ul");
+      list.className = key === "timeline" ? "content-list content-timeline" : "content-list";
+      value[key].forEach(entry => {
+        let line = "";
+        if (typeof entry === "string") {
+          line = entry;
+        } else if (entry && typeof entry === "object") {
+          const title = lang === "en" ? (entry.title_en || entry.title) : entry.title;
+          const text = lang === "en" ? (entry.text_en || entry.text) : entry.text;
+          const body = lang === "en" ? (entry.body_en || entry.body) : entry.body;
+          const place = lang === "en" ? (entry.place_en || entry.place) : entry.place;
+          const period = lang === "en" ? (entry.period_en || entry.period) : entry.period;
+          line = [title, text, body, place, period]
+            .filter(part => typeof part === "string" && part.trim()).join(" — ");
+        }
+        addText(list, "li", line);
+      });
+      if (list.childNodes.length) parent.appendChild(list);
+    });
+  }
+
+  function renderEntry(item, t, lang) {
     const article = document.createElement("article");
     article.className = "content-entry";
-    addText(article, "h3", item.title);
-    addText(article, "p", item.summary);
-    const content = document.createElement("div");
-    content.className = "content-entry-body";
-    appendContent(content, item.content);
-    if (content.childNodes.length) article.appendChild(content);
+    const content = item.content && typeof item.content === "object" && !Array.isArray(item.content)
+      ? item.content : {};
+    const title = lang === "en"
+      ? (item.title_en || content.title_en || item.title) : item.title;
+    const summary = lang === "en"
+      ? (item.summary_en || content.summary_en || item.summary) : item.summary;
+    addText(article, "h3", title);
+    addText(article, "p", summary, "content-summary", lang === "en" ? "ltr" : "rtl");
+
+    const body = document.createElement("div");
+    body.className = "content-entry-body";
+    appendContent(body, item.content, t, lang);
+    if (body.childNodes.length) article.appendChild(body);
+
     if (item.source_name || item.authenticity_status) {
       const source = document.createElement("p");
       source.className = "content-source";
-      const details = [item.source_name, item.authenticity_status].filter(Boolean).join(" — ");
-      source.textContent = details;
+      source.textContent = [item.source_name, item.authenticity_status]
+        .filter(value => typeof value === "string" && value.trim()).join(" — ");
+
       if (typeof item.source_url === "string" && /^https:\/\//i.test(item.source_url)) {
         const link = document.createElement("a");
         link.href = item.source_url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = "المصدر";
+        link.textContent = t.source;
         source.append(" ", link);
       }
       article.appendChild(source);
     }
-    if (!article.textContent.trim()) return;
-    container.appendChild(article);
+    return article;
+  }
+
+  function searchableText(item) {
+    return [
+      item.title,
+      item.title_en,
+      item.summary,
+      item.summary_en,
+      item.source_name,
+      item.authenticity_status,
+      JSON.stringify(item.content || {})
+    ].filter(Boolean).join(" ").toLocaleLowerCase();
+  }
+
+  function renderState(state) {
+    const lang = language();
+    const t = labels[lang];
+    const query = state.query.trim().toLocaleLowerCase();
+    const matches = state.items.filter(item => !query || searchableText(item).includes(query));
+
+    state.results.replaceChildren();
+    if (!state.items.length) {
+      addText(state.results, "p", t.noItems, "content-empty");
+    } else if (!matches.length) {
+      addText(state.results, "p", t.noResults, "content-empty");
+    } else {
+      matches.forEach(item => state.results.appendChild(renderEntry(item, t, lang)));
+    }
+    state.count.textContent = matches.length + " / " + state.items.length + " " + t.count;
+    state.input.placeholder = t.search;
+    state.input.setAttribute("aria-label", t.searchLabel);
+    state.count.setAttribute("aria-label", t.count);
+  }
+
+  function setupLibrary(container, items) {
+    const tools = document.createElement("div");
+    tools.className = "content-library-tools";
+
+    const input = document.createElement("input");
+    input.type = "search";
+    input.className = "content-library-search";
+
+    const count = document.createElement("span");
+    count.className = "content-library-count";
+    count.setAttribute("aria-live", "polite");
+
+    const results = document.createElement("div");
+    results.className = "content-library-results";
+
+    tools.append(input, count);
+    container.replaceChildren(tools, results);
+
+    const state = { container, items, input, count, results, query: "" };
+    libraryStates.push(state);
+    input.addEventListener("input", () => {
+      state.query = input.value;
+      renderState(state);
+    });
+    renderState(state);
   }
 
   async function load() {
     const client = window.supabaseClient;
     const containers = Array.from(document.querySelectorAll(".content-items[data-content-slug]"));
     if (!containers.length) return;
+
     if (!client) {
-      containers.forEach(el => { el.textContent = "تعذر الاتصال بقاعدة البيانات."; });
+      containers.forEach(container => {
+        container.textContent = labels[language()].loadError;
+      });
       return;
     }
 
     try {
-      const [categoriesResult, itemsResult] = await Promise.all([
-        client.from("categories").select("id,slug").eq("is_active", true),
-        client.from("content_items")
-          .select("id,category_id,content_type,title,summary,content,source_name,source_url,authenticity_status,published_at")
-          .eq("status", "published")
-          .order("published_at", { ascending: false })
-          .limit(200)
-      ]);
+      const categoriesPromise = client.from("categories").select("id,slug").eq("is_active", true);
+      const itemsPromise = (async () => {
+        const allItems = [];
+        const pageSize = 200;
+        let from = 0;
+        while (true) {
+          const { data, error } = await client.from("content_items")
+            .select("id,category_id,content_type,title,summary,content,source_name,source_url,authenticity_status,published_at")
+            .eq("status", "published")
+            .order("published_at", { ascending: false })
+            .range(from, from + pageSize - 1);
+          if (error) throw error;
+          const page = data || [];
+          allItems.push(...page);
+          if (page.length < pageSize) break;
+          from += pageSize;
+        }
+        return { data: allItems, error: null };
+      })();
+      const [categoriesResult, itemsResult] = await Promise.all([categoriesPromise, itemsPromise]);
       if (categoriesResult.error) throw categoriesResult.error;
       if (itemsResult.error) throw itemsResult.error;
 
       const categoryIds = new Map((categoriesResult.data || []).map(row => [row.slug, row.id]));
       const items = itemsResult.data || [];
+      libraryStates = [];
 
       containers.forEach(container => {
         const slug = container.dataset.contentSlug;
         const allowedTypes = sectionMap[slug] || [];
         const categoryId = categoryIds.get(slug);
         const matches = items.filter(item => {
-          if (slug === "library") return item.category_id === categoryId;
+          if (slug === "library") return Boolean(categoryId) && item.category_id === categoryId;
           return allowedTypes.includes(item.content_type) &&
             (!categoryId || !item.category_id || item.category_id === categoryId);
         });
-        container.replaceChildren();
-        if (!matches.length) {
-          const empty = document.createElement("p");
-          empty.className = "content-empty";
-          empty.textContent = "لا يوجد محتوى منشور وموثق في هذا القسم حالياً. سيظهر هنا بعد مراجعته ونشره.";
-          container.appendChild(empty);
-          return;
-        }
-        matches.forEach(item => renderEntry(item, container));
+        setupLibrary(container, matches);
       });
     } catch (error) {
       console.error("Islamiyat content loading error:", error);
       containers.forEach(container => {
-        container.textContent = "تعذر تحميل المحتوى حالياً. يرجى المحاولة لاحقاً.";
+        container.textContent = labels[language()].loadError;
       });
     }
   }
@@ -178,6 +322,11 @@
     if (reset) reset.addEventListener("click", () => { size = 30; apply(); });
     apply();
   }
+
+  const languageObserver = new MutationObserver(() => {
+    libraryStates.forEach(renderState);
+  });
+  languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
   document.addEventListener("DOMContentLoaded", () => {
     setupQuranFontControls();

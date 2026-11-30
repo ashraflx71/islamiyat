@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v4";
+const CACHE_NAME = "islamiyat-pwa-v5";
 const CORE_FILES = [
   "./",
   "./index.html",
