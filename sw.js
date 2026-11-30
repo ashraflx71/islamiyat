@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v3";
+const CACHE_NAME = "islamiyat-pwa-v4";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -11,7 +11,10 @@ const CORE_FILES = [
   "./icon.svg",
   "./video-studio.html",
   "./video-studio.css",
-  "./video-studio.js"
+  "./video-studio.js",
+  "./image-kingdom.html",
+  "./image-kingdom.css",
+  "./image-kingdom.js"
 ];
 
 self.addEventListener("install", event => {
