@@ -24,7 +24,7 @@ const Islamiyat = {
     ar: {
       brand: "إسلاميات",
       tagline: "نور العلم والذكر والهداية",
-      nav: ["الرئيسية", "الأقسام", "القرآن الكريم", "عن المنصة", "استوديو الفيديو"],
+      nav: ["الرئيسية", "الأقسام", "القرآن الكريم", "عن المنصة", "استوديو الفيديو", "مملكة الصور"],
       languageButton: "English",
       menuLabel: "فتح القائمة",
 
@@ -53,7 +53,8 @@ const Islamiyat = {
         ["السيرة النبوية", "سيرة الرسول ﷺ ومواقفه ودروسه العظيمة."],
         ["الفقه الإسلامي", "العبادات والمعاملات والأحكام الشرعية."],
         ["المقالات الإسلامية", "موضوعات نافعة ومعرفة إسلامية موثقة."],
-        ["المكتبة الإسلامية", "الكتب والمراجع والمصادر العلمية."]
+        ["المكتبة الإسلامية", "الكتب والمراجع والمصادر العلمية."],
+        ["مملكة الصور الإسلامية", "مكتبة الصور والتصاميم الإسلامية واستوديو الإبداع البصري."]
       ],
 
       quranEyebrow: "كلام الله تعالى",
@@ -128,7 +129,7 @@ const Islamiyat = {
       brand: "Islamiyat",
       tagline: "The Light of Knowledge, Remembrance and Guidance",
 
-      nav: ["Home", "Sections", "The Holy Quran", "About", "Video Studio"],
+      nav: ["Home", "Sections", "The Holy Quran", "About", "Video Studio", "Image Kingdom"],
       languageButton: "العربية",
       menuLabel: "Open menu",
 
@@ -157,7 +158,8 @@ const Islamiyat = {
         ["Prophet's Biography", "The life and teachings of Prophet Muhammad ﷺ."],
         ["Islamic Jurisprudence", "Worship, transactions and Islamic rulings."],
         ["Islamic Articles", "Useful and documented Islamic knowledge."],
-        ["Islamic Library", "Islamic books, references and resources."]
+        ["Islamic Library", "Islamic books, references and resources."],
+        ["Islamic Image Kingdom", "An Islamic visual library and creative design workspace."]
       ],
 
       quranEyebrow: "The Words of Allah",
