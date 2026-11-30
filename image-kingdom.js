@@ -34,6 +34,7 @@
       tx.onerror = () => { db.close(); reject(tx.error); };
     });
   }
+  function categoryName(value) { return ({mosques:"المساجد والعمارة",calligraphy:"الخط والزخرفة",nature:"الطبيعة والتأمل",seasons:"المناسبات الإسلامية",cards:"بطاقات وتصاميم",personal:"صوري الخاصة"})[value] || "صوري الخاصة"; }
   function render() {
     objectUrls.forEach(URL.revokeObjectURL); objectUrls = [];
     const term = $("search-input").value.trim().toLocaleLowerCase(), category = $("category-filter").value;
@@ -54,7 +55,7 @@
       img.src = url; img.alt = item.name; img.loading = "lazy";
       const meta = document.createElement("div"); meta.className = "image-meta";
       const name = document.createElement("strong"), category = document.createElement("small");
-      name.textContent = item.name; category.textContent = "صوري الخاصة"; meta.append(name,category);
+      name.textContent = item.name; category.textContent = categoryName(item.category); meta.append(name,category);
       const actions = document.createElement("div"); actions.className = "image-actions";
       const favorite = document.createElement("button"); favorite.type = "button"; favorite.textContent = item.favorite ? "♥ محفوظة" : "♡ مفضلة"; favorite.setAttribute("aria-pressed",String(Boolean(item.favorite)));
       favorite.addEventListener("click",async () => { await write(store => store.put({...item,favorite:!item.favorite})); await refresh(); });
@@ -69,7 +70,7 @@
   $("image-upload").addEventListener("change",async event => {
     for (const file of Array.from(event.target.files || [])) {
       if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > MAX_FILE) { window.alert("تُقبل صور JPG وPNG وWebP حتى 12 ميجابايت للصورة الواحدة."); continue; }
-      try { await write(store => store.add({name:file.name.slice(0,120),blob:file,type:file.type,category:"personal",favorite:false,createdAt:Date.now()})); }
+      try { await write(store => store.add({name:file.name.slice(0,120),blob:file,type:file.type,category:$("upload-category").value,favorite:false,createdAt:Date.now()})); }
       catch(error) { window.alert(error.message || "تعذر حفظ الصورة. تحقق من مساحة الجهاز."); break; }
     }
     event.target.value = ""; await refresh();
