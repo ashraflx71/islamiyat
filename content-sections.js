@@ -160,9 +160,14 @@
   function renderEntry(item, t, lang) {
     const article = document.createElement("article");
     article.className = "content-entry";
-    addText(article, "h3", lang === "en" ? (item.title_en || item.title) : item.title);
-    addText(article, "p", lang === "en" ? (item.summary_en || item.summary) : item.summary,
-      "content-summary", lang === "en" ? "ltr" : "rtl");
+    const content = item.content && typeof item.content === "object" && !Array.isArray(item.content)
+      ? item.content : {};
+    const title = lang === "en"
+      ? (item.title_en || content.title_en || item.title) : item.title;
+    const summary = lang === "en"
+      ? (item.summary_en || content.summary_en || item.summary) : item.summary;
+    addText(article, "h3", title);
+    addText(article, "p", summary, "content-summary", lang === "en" ? "ltr" : "rtl");
 
     const body = document.createElement("div");
     body.className = "content-entry-body";
