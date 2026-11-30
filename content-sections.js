@@ -131,7 +131,7 @@
         addText(parent, "p", paragraph, direction === "ltr"
           ? "content-body content-translation" : "content-body content-original", direction);
       });
-    }
+    });
 
     groupKeys.forEach(key => {
       if (!Array.isArray(value[key]) || !value[key].length) return;
