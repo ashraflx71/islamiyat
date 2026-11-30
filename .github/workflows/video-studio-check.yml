@@ -25,6 +25,7 @@ jobs:
         run: |
           node --check app.js
           node --check video-studio.js
+          node --check image-kingdom.js
           node --check tests/video-studio-smoke.mjs
       - name: Check manifest JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.json', 'utf8'))"
