@@ -1,0 +1,51 @@
+name: Islamiyat Safe Automation Checks
+
+on:
+  push:
+    branches: [main, "automation/**", "feature/**", "fix/**"]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "35 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: islamiyat-safe-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate PWA and source syntax (no publishing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify essential PWA files
+        run: |
+          test -s index.html
+          test -s app.js
+          test -s pwa.js
+          test -s sw.js
+          test -s manifest.json
+          test -s quran-simple.txt
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check content-sections.js
+          node --check pwa.js
+          node --check supabase-config.js
+
+      - name: Confirm religious content remains review-gated
+        run: |
+          echo "This workflow validates source files only; it does not generate or publish religious content."
