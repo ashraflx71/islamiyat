@@ -295,6 +295,8 @@ async function exportVideo() {
   exportProgress.value = 0;
   setStatus("جارٍ تحميل محرك إنتاج MP4…");
   let activeOutput = null;
+  const lockedControls = Array.from(document.querySelectorAll(".editor-panel input, .editor-panel textarea, .editor-panel select, #resolution, #reset-button"));
+  lockedControls.forEach((control) => { control.disabled = true; });
 
   try {
     const media = await import("https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm");
@@ -381,6 +383,7 @@ async function exportVideo() {
   } finally {
     exportButton.disabled = false;
     previewButton.disabled = false;
+    lockedControls.forEach((control) => { control.disabled = false; });
   }
 }
 
