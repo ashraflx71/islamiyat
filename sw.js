@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v2";
+const CACHE_NAME = "islamiyat-pwa-v3";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -51,7 +51,6 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Prefer fresh application code, but retain the cached copy for offline use.
   if (["script", "style"].includes(request.destination)) {
     event.respondWith(
       fetch(request)
