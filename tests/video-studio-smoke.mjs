@@ -28,6 +28,16 @@ assert.match(js, /new Mp4OutputFormat\(\)/);
 assert.match(js, /MAX_VIDEO_SECONDS = 60/);
 assert.match(js, /getFirstEncodableVideoCodec/);
 assert.match(js, /state\.previewFrame = progress/);
+assert.match(js, /metadataAudio\.duration > 120/, "Audio duration must be bounded before decoding");
+assert.match(js, /new AudioContextClass\(\{ sampleRate: 48000 \}\)/, "Audio decoding must use a bounded sample rate");
+assert.match(js, /loadId !== state\.backgroundLoadId \|\| state\.isExporting/, "Obsolete image loads must not restore reset media");
+assert.match(js, /loadId !== state\.audioLoadId \|\| state\.isExporting/, "Obsolete audio loads must not restore reset media");
+assert.match(js, /const sceneSnapshot = \{/, "Export must freeze the selected scene");
+assert.match(js, /timestamp \/ sceneSnapshot\.duration, sceneSnapshot/, "Every export frame must use the frozen scene");
+assert.match(js, /state\.backgroundLoadId\+\+;\s*state\.audioLoadId\+\+;/, "Reset must invalidate pending media loads");
+assert.doesNotMatch(js, /wrapText\(ctx, (?:title|subtitle), [^)]*\)\.slice/, "Text wrapping must not silently discard overflow lines");
+assert.match(js, /Array\.from\(word\)/, "Long unbroken words must wrap instead of being clipped");
+
 assert.match(js, /URL\.revokeObjectURL\(url\);\s*throw error/);
 assert.match(css, /prefers-reduced-motion/);
 assert.match(sw, /\.\/video-studio\.html/);
