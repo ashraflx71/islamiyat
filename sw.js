@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v2";
+const CACHE_NAME = "islamiyat-pwa-v5";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -8,7 +8,13 @@ const CORE_FILES = [
   "./app.js",
   "./pwa.js",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./video-studio.html",
+  "./video-studio.css",
+  "./video-studio.js",
+  "./image-kingdom.html",
+  "./image-kingdom.css",
+  "./image-kingdom.js"
 ];
 
 self.addEventListener("install", event => {
@@ -42,11 +48,11 @@ self.addEventListener("fetch", event => {
         .then(response => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
           }
           return response;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
     );
     return;
   }

@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const html = read("../video-studio.html");
+const js = read("../video-studio.js");
+const css = read("../video-studio.css");
+const sw = read("../sw.js");
+const home = read("../index.html");
+const app = read("../app.js");
+const imageHtml = read("../image-kingdom.html");
+const imageJs = read("../image-kingdom.js");
+const imageCss = read("../image-kingdom.css");
+
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+assert.equal(new Set(ids).size, ids.length, "Studio HTML must not contain duplicate IDs");
+
+const referencedIds = [...js.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]);
+for (const id of referencedIds) {
+  assert.ok(ids.includes(id), `JavaScript references missing HTML id: ${id}`);
+}
+
+assert.match(html, /<html lang="ar" dir="rtl">/);
+assert.match(html, /type="module" src="\.\/video-studio\.js"/);
+assert.match(html, /id="rights-confirmation"/);
+assert.match(js, /mediabunny@1\.66\.5/);
+assert.match(js, /new Mp4OutputFormat\(\)/);
+assert.match(js, /MAX_VIDEO_SECONDS = 60/);
+assert.match(js, /getFirstEncodableVideoCodec/);
+assert.match(js, /state\.previewFrame = progress/);
+assert.match(js, /metadataAudio\.duration > 120/, "Audio duration must be bounded before decoding");
+assert.match(js, /new AudioContextClass\(\{ sampleRate: 48000 \}\)/, "Audio decoding must use a bounded sample rate");
+assert.match(js, /loadId !== state\.backgroundLoadId \|\| state\.isExporting/, "Obsolete image loads must not restore reset media");
+assert.match(js, /loadId !== state\.audioLoadId \|\| state\.isExporting/, "Obsolete audio loads must not restore reset media");
+assert.match(js, /const sceneSnapshot = \{/, "Export must freeze the selected scene");
+assert.match(js, /Promise\.allSettled\(pendingLoads\)/, "Export must wait for selected media to finish loading");
+assert.match(js, /trackPendingLoad\("pendingBackgroundLoad"/, "Background loads must be tracked while pending");
+assert.match(js, /trackPendingLoad\("pendingAudioLoad"/, "Audio loads must be tracked while pending");
+
+assert.match(js, /timestamp \/ sceneSnapshot\.duration, sceneSnapshot/, "Every export frame must use the frozen scene");
+assert.match(js, /state\.backgroundLoadId\+\+;\s*state\.audioLoadId\+\+;/, "Reset must invalidate pending media loads");
+assert.doesNotMatch(js, /wrapText\(ctx, (?:title|subtitle), [^)]*\)\.slice/, "Text wrapping must not silently discard overflow lines");
+assert.match(js, /Array\.from\(word\)/, "Long unbroken words must wrap instead of being clipped");
+
+assert.match(js, /URL\.revokeObjectURL\(url\);\s*throw error/);
+assert.match(css, /prefers-reduced-motion/);
+assert.match(sw, /\.\/video-studio\.html/);
+assert.match(sw, /\.\/video-studio\.js/);
+assert.match(sw, /cache\.put\(request, copy\)/);
+assert.match(home, /href="\.\/video-studio\.html">استوديو الفيديو<\/a>/);
+assert.match(app, /"استوديو الفيديو"/);
+assert.match(app, /"Video Studio"/);
+
+const imageIds = [...imageHtml.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+assert.equal(new Set(imageIds).size, imageIds.length, "Image Kingdom HTML must not contain duplicate IDs");
+const imageReferencedIds = [...imageJs.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]);
+for (const id of imageReferencedIds) {
+  assert.ok(imageIds.includes(id), "Image Kingdom JavaScript references missing HTML id: " + id);
+}
+assert.match(imageHtml, /<html lang="ar" dir="rtl">/);
+assert.match(imageHtml, /id="image-upload"/);
+assert.match(imageHtml, /id="prepare-prompt"/);
+assert.match(imageJs, /indexedDB\.open\(DB_NAME,1\)/);
+assert.match(imageJs, /URL\.createObjectURL/);
+assert.match(imageJs, /category:\$\("upload-category"\)\.value/);
+assert.match(imageJs, /navigator\.clipboard\.writeText/);
+assert.match(imageCss, /@media/);
+assert.match(imageCss, /\.search:focus-within/, "Image search must expose keyboard focus");
+assert.match(home, /href="\.\/image-kingdom\.html"/);
+assert.match(sw, /\.\/image-kingdom\.html/);
+assert.match(sw, /\.\/image-kingdom\.js/);
+assert.match(app, /"مملكة الصور"/);
+assert.match(app, /"Image Kingdom"/);
+
+console.log("Islamiyat Video Studio and Image Kingdom static smoke checks passed.");

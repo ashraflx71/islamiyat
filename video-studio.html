@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a1d">
+  <meta name="description" content="استوديو إسلاميات لإنشاء فيديوهات إسلامية موثوقة وتصديرها محلياً.">
+  <title>استوديو الفيديو | إسلاميات</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./video-studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="العودة إلى إسلاميات">
+      <span class="brand-mark" aria-hidden="true">۞</span>
+      <span><strong>إسلاميات</strong><small>استوديو الإنتاج المرئي</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="local-badge"><i></i> معالجة محلية على جهازك</span>
+      <a class="back-link" href="./index.html">العودة للموقع</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="intro">
+      <p class="eyebrow">ISLAMIYAT CREATIVE STUDIO</p>
+      <h1>اصنع محتوى نافعاً… بأمانة وإتقان</h1>
+      <p>أنشئ مقطعاً إسلامياً منسقاً، أضف خلفية وصوتاً تملك حق استخدامهما، ثم عاين الفيديو وصدّره إلى جهازك.</p>
+    </section>
+
+    <div class="studio-grid">
+      <section class="panel editor-panel" aria-labelledby="editor-title">
+        <div class="panel-heading">
+          <div><span class="step">01</span><h2 id="editor-title">إعداد المشهد</h2></div>
+          <span class="muted">مسودة محلية</span>
+        </div>
+
+        <label class="field-label" for="video-title">العنوان الرئيسي</label>
+        <input id="video-title" maxlength="100" value="نورٌ من القرآن" autocomplete="off">
+
+        <label class="field-label" for="video-subtitle">النص المرافق</label>
+        <textarea id="video-subtitle" rows="3" maxlength="240">اجعل للقرآن الكريم نصيباً من يومك، تلاوةً وتدبراً وعملاً.</textarea>
+
+        <div class="two-fields">
+          <div>
+            <label class="field-label" for="aspect-ratio">مقاس الفيديو</label>
+            <select id="aspect-ratio">
+              <option value="landscape">أفقي 16:9 — يوتيوب</option>
+              <option value="portrait">عمودي 9:16 — Shorts / Reels</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="video-duration">المدة</label>
+            <select id="video-duration">
+              <option value="10">10 ثوانٍ</option>
+              <option value="15" selected>15 ثانية</option>
+              <option value="30">30 ثانية</option>
+              <option value="45">45 ثانية</option>
+              <option value="60">60 ثانية</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label" for="background-file">صورة الخلفية (اختياري)</label>
+        <input id="background-file" type="file" accept="image/jpeg,image/png,image/webp">
+        <p class="field-help">استخدم صورة تملكها أو لديك إذن باستخدامها. تبقى الصورة على جهازك ولا تُرفع إلى خادم.</p>
+
+        <label class="field-label" for="audio-file">التلاوة أو التعليق الصوتي (اختياري)</label>
+        <input id="audio-file" type="file" accept="audio/*">
+        <p class="field-help" id="audio-status">يمكن إضافة ملف صوتي مرخّص من جهازك.</p>
+
+        <div class="rights-check">
+          <input id="rights-confirmation" type="checkbox">
+          <label for="rights-confirmation">أؤكد امتلاكي حق استخدام الصور والصوت المضافين، أو حصولي على ترخيص مناسب.</label>
+        </div>
+
+        <div class="button-row">
+          <button class="button button-secondary" id="reset-button" type="button">إعادة ضبط</button>
+          <button class="button button-primary" id="preview-button" type="button">تشغيل المعاينة</button>
+        </div>
+      </section>
+
+      <section class="panel preview-panel" aria-labelledby="preview-title">
+        <div class="panel-heading">
+          <div><span class="step">02</span><h2 id="preview-title">معاينة الفيديو</h2></div>
+          <span class="live-label"><i></i> معاينة مباشرة</span>
+        </div>
+        <div class="preview-stage" id="preview-stage">
+          <canvas id="video-canvas" width="1280" height="720" aria-label="معاينة تصميم الفيديو"></canvas>
+        </div>
+        <div class="preview-meta">
+          <span id="dimensions-label">1280 × 720</span>
+          <span id="duration-label">00:15</span>
+          <span>30 FPS</span>
+        </div>
+        <div class="timeline" aria-label="خط زمني للمشهد">
+          <div class="timeline-track"><span class="timeline-fill" id="timeline-fill"></span></div>
+          <div class="timeline-labels"><span>بداية المشهد</span><span>نهاية المشهد</span></div>
+        </div>
+        <div class="export-area">
+          <div class="export-copy">
+            <strong>03 — إخراج الملف</strong>
+            <span id="export-status" role="status" aria-live="polite">جاهز للمعاينة والتصدير.</span>
+          </div>
+          <label class="field-label" for="resolution">جودة التصدير</label>
+          <select id="resolution">
+            <option value="720" selected>HD — 720p (أنسب للهاتف)</option>
+            <option value="1080">Full HD — 1080p</option>
+          </select>
+          <button class="button button-primary export-button" id="export-button" type="button">تصدير فيديو MP4</button>
+          <progress id="export-progress" max="100" value="0" hidden></progress>
+          <a class="download-link" id="download-link" hidden>تنزيل الفيديو النهائي</a>
+          <p class="field-help">يتم التصدير داخل المتصفح. يلزم اتصال بالإنترنت لتحميل محرك التصدير أول مرة، وقد تختلف السرعة حسب الجهاز ودعم المتصفح.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="notice-panel">
+      <span class="notice-icon" aria-hidden="true">۞</span>
+      <div>
+        <h2>الأمانة العلمية والشرعية أولاً</h2>
+        <p>هذه النسخة أداة تصميم وتصدير، وليست جهة فتوى أو توثيق آلي. راجع نص الآيات والأحاديث والتفسير من مصادر معتمدة قبل النشر، ولا تنسب حديثاً أو قولاً إلى النبي ﷺ دون تحقق. لا تستخدم تجسيداً للأنبياء والرسل.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">إسلاميات © <span id="current-year"></span> — نور العلم والذكر والهداية</footer>
+  <script type="module" src="./video-studio.js"></script>
+</body>
+</html>
