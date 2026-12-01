@@ -708,7 +708,10 @@ const Islamiyat = {
     const client = window.supabaseClient;
     const t = this.translations[this.language];
 
+    container.setAttribute("aria-busy", "true");
+
     if (!client) {
+      container.setAttribute("aria-busy", "false");
       container.textContent = t.databaseError;
       console.error("Islamiyat: Supabase client is unavailable.");
       return;
@@ -727,6 +730,7 @@ const Islamiyat = {
       if (error) throw error;
 
       if (!Array.isArray(data) || data.length === 0) {
+        container.setAttribute("aria-busy", "false");
         container.textContent = t.noSurahs;
         return;
       }
@@ -740,6 +744,7 @@ const Islamiyat = {
       );
 
     } catch (error) {
+      container.setAttribute("aria-busy", "false");
       console.error("Islamiyat Quran loading error:", error);
 
       container.textContent =
@@ -828,8 +833,12 @@ const Islamiyat = {
   async loadSurahVerses(surahNumber, details, verses, status) {
     const client = window.supabaseClient;
     const t = this.translations[this.language];
+    const quranContainer = document.getElementById("quran-content");
+
+    if (quranContainer) quranContainer.setAttribute("aria-busy", "true");
 
     if (!client) {
+      if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
       status.textContent = t.databaseError;
       return;
     }
@@ -839,6 +848,7 @@ const Islamiyat = {
     );
 
     if (!surah) {
+      if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
       status.textContent = t.noSurahs;
       return;
     }
@@ -867,6 +877,7 @@ const Islamiyat = {
       if (error) throw error;
 
       if (!Array.isArray(data) || data.length === 0) {
+        if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
         status.textContent = t.noVerses;
         return;
       }
@@ -918,11 +929,14 @@ const Islamiyat = {
       status.textContent =
         `${t.loadedVerses} (${data.length})`;
 
+      if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
+
     } catch (error) {
       if (requestId !== this.quranRequestId) return;
 
       console.error("Islamiyat verse loading error:", error);
 
+      if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
       status.textContent = t.quranError;
     }
   }
