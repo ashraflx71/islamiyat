@@ -24,7 +24,9 @@ const state = {
   exportUrl: null,
   backgroundLoadId: 0,
   audioLoadId: 0,
-  isExporting: false
+  isExporting: false,
+  pendingBackgroundLoad: null,
+  pendingAudioLoad: null
 };
 
 const FONT_STACK = '"Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif';
@@ -208,6 +210,14 @@ function setStatus(message) {
   exportStatus.textContent = message;
 }
 
+function trackPendingLoad(slot, operation) {
+  const pending = operation.finally(() => {
+    if (state[slot] === pending) state[slot] = null;
+  });
+  state[slot] = pending;
+  return pending;
+}
+
 function stopPreview() {
   state.previewing = false;
   if (state.animationFrame) cancelAnimationFrame(state.animationFrame);
@@ -355,24 +365,28 @@ async function exportVideo() {
   }
 
   stopPreview();
-  const sceneSnapshot = {
-    background: state.background,
-    audioBuffer: state.audioBuffer,
-    title: $("video-title").value.trim() || "إسلاميات",
-    subtitle: $("video-subtitle").value.trim(),
-    duration: state.duration,
-    ratio: state.ratio
-  };
-  state.isExporting = true;
   exportButton.disabled = true;
   previewButton.disabled = true;
   downloadLink.hidden = true;
   exportProgress.hidden = false;
   exportProgress.value = 0;
-  setStatus("جارٍ تحميل محرك إنتاج MP4…");
   let activeOutput = null;
   const lockedControls = Array.from(document.querySelectorAll(".editor-panel input, .editor-panel textarea, .editor-panel select, #resolution, #reset-button"));
   lockedControls.forEach((control) => { control.disabled = true; });
+  try {
+    setStatus("جارٍ إكمال تحميل الوسائط المختارة…");
+    const pendingLoads = [state.pendingBackgroundLoad, state.pendingAudioLoad].filter(Boolean);
+    if (pendingLoads.length) await Promise.allSettled(pendingLoads);
+    state.isExporting = true;
+    const sceneSnapshot = {
+      background: state.background,
+      audioBuffer: state.audioBuffer,
+      title: $("video-title").value.trim() || "إسلاميات",
+      subtitle: $("video-subtitle").value.trim(),
+      duration: state.duration,
+      ratio: state.ratio
+    };
+    setStatus("جارٍ تحميل محرك إنتاج MP4…");
 
   try {
     const media = await import("https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm");
@@ -496,11 +510,11 @@ $("video-duration").addEventListener("change", updateFormat);
 $("video-title").addEventListener("input", () => drawPreview(state.previewFrame));
 $("video-subtitle").addEventListener("input", () => drawPreview(state.previewFrame));
 $("background-file").addEventListener("change", async (event) => {
-  try { await loadBackground(event.target.files[0]); }
+  try { await trackPendingLoad("pendingBackgroundLoad", loadBackground(event.target.files[0])); }
   catch (error) { setStatus(error.message); event.target.value = ""; }
 });
 $("audio-file").addEventListener("change", async (event) => {
-  try { await loadAudio(event.target.files[0]); }
+  try { await trackPendingLoad("pendingAudioLoad", loadAudio(event.target.files[0])); }
   catch (error) { setStatus(error.message); event.target.value = ""; }
 });
 previewButton.addEventListener("click", startPreview);
