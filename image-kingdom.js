@@ -58,7 +58,7 @@
       name.textContent = item.name; category.textContent = categoryName(item.category); meta.append(name,category);
       const actions = document.createElement("div"); actions.className = "image-actions";
       const favorite = document.createElement("button"); favorite.type = "button"; favorite.textContent = item.favorite ? "♥ محفوظة" : "♡ مفضلة"; favorite.setAttribute("aria-pressed",String(Boolean(item.favorite)));
-      favorite.addEventListener("click",async () => { await write(store => store.put({...item,favorite:!item.favorite})); await refresh(); });
+      favorite.addEventListener("click",async () => { await write(store => { const request = store.get(item.id); request.onsuccess = () => { if (request.result) store.put({...request.result,favorite:!request.result.favorite}); }; }); await refresh(); });
       const download = document.createElement("button"); download.type = "button"; download.textContent = "تنزيل";
       download.addEventListener("click",() => { const a = document.createElement("a"); a.href = url; a.download = item.name; a.click(); });
       const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "حذف";
@@ -86,5 +86,5 @@
   });
   $("year").textContent = String(new Date().getFullYear());
   refresh();
-  window.addEventListener("pagehide",() => objectUrls.forEach(URL.revokeObjectURL));
+  window.addEventListener("pagehide",event => { if (!event.persisted) objectUrls.forEach(URL.revokeObjectURL); });
 })();
