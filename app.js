@@ -893,7 +893,7 @@ const Islamiyat = {
         typeof verse.text_uthmani !== "string" ||
         verse.text_uthmani.trim().length === 0 ||
         verse.text_uthmani.includes("\uFFFD") ||
-        !/[\\p{L}\\p{N}]/u.test(verse.text_uthmani)
+        !/[\p{L}\p{N}]/u.test(verse.text_uthmani)
       );
 
       if (corruptedVerse) {
