@@ -8,6 +8,8 @@ for (const slug of ["hadith", "adhkar", "dua", "tafsir", "seerah", "fiqh", "arti
   assert.match(source, new RegExp(slug + ":"));
 }
 assert.match(source, /\.eq\("status", "published"\)/);
+assert.match(source, /quranContainer\.setAttribute\("aria-busy", "true"\)/);
+assert.match(source, /quranContainer\.setAttribute\("aria-busy", "false"\)/);
 assert.match(source, /textContent/);
 assert.doesNotMatch(source, /\.innerHTML\s*=/);
 assert.match(source, /text_en/);
