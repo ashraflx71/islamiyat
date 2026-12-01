@@ -388,7 +388,6 @@ async function exportVideo() {
     };
     setStatus("جارٍ تحميل محرك إنتاج MP4…");
 
-  try {
     const media = await import("https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm");
     const {
       Output, BufferTarget, Mp4OutputFormat, CanvasSource, AudioBufferSource,
