@@ -2,14 +2,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../content-sections.js", import.meta.url), "utf8");
+const quranSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const worker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 
 for (const slug of ["hadith", "adhkar", "dua", "tafsir", "seerah", "fiqh", "articles", "library"]) {
   assert.match(source, new RegExp(slug + ":"));
 }
 assert.match(source, /\.eq\("status", "published"\)/);
-assert.match(source, /quranContainer\.setAttribute\("aria-busy", "true"\)/);
-assert.match(source, /quranContainer\.setAttribute\("aria-busy", "false"\)/);
+assert.match(quranSource, /quranContainer\.setAttribute\("aria-busy", "true"\)/);
+assert.match(quranSource, /quranContainer\.setAttribute\("aria-busy", "false"\)/);
+assert.match(quranSource, /container\.setAttribute\("aria-busy", "true"\)/);
+assert.match(quranSource, /container\.setAttribute\("aria-busy", "false"\)/);
 assert.match(source, /textContent/);
 assert.doesNotMatch(source, /\.innerHTML\s*=/);
 assert.match(source, /text_en/);
