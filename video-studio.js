@@ -381,7 +381,7 @@ async function exportVideo() {
   try {
     setStatus("جارٍ إكمال تحميل الوسائط المختارة…");
     const pendingLoads = [state.pendingBackgroundLoad, state.pendingAudioLoad].filter(Boolean);
-    if (pendingLoads.length) await Promise.allSettled(pendingLoads);
+    if (pendingLoads.length) await Promise.all(pendingLoads);
     if (state.audioLoadError) {
       throw new Error("تعذر تحميل الملف الصوتي المختار: " + state.audioLoadError);
     }
