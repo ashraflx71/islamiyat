@@ -15,6 +15,7 @@ const state = {
   backgroundUrl: null,
   audioBuffer: null,
   audioName: "",
+  audioLoadError: "",
   duration: 15,
   ratio: "landscape",
   previewFrame: 0,
@@ -300,6 +301,10 @@ async function loadBackground(file) {
 async function loadAudio(file) {
   if (!file) return;
   const loadId = ++state.audioLoadId;
+  state.audioBuffer = null;
+  state.audioName = "";
+  state.audioLoadError = "";
+  $("audio-status").textContent = "جارٍ تحميل الملف الصوتي والتحقق منه...";
   if (!file.type.startsWith("audio/") || file.size > MAX_AUDIO_BYTES) {
     throw new Error("اختر ملفاً صوتياً لا يتجاوز حجمه 40 ميجابايت.");
   }
@@ -377,6 +382,9 @@ async function exportVideo() {
     setStatus("جارٍ إكمال تحميل الوسائط المختارة…");
     const pendingLoads = [state.pendingBackgroundLoad, state.pendingAudioLoad].filter(Boolean);
     if (pendingLoads.length) await Promise.allSettled(pendingLoads);
+    if (state.audioLoadError) {
+      throw new Error("تعذر تحميل الملف الصوتي المختار: " + state.audioLoadError);
+    }
     state.isExporting = true;
     const sceneSnapshot = {
       background: state.background,
@@ -493,6 +501,7 @@ function resetStudio() {
   state.background = null;
   state.audioBuffer = null;
   state.audioName = "";
+  state.audioLoadError = "";
   if (state.backgroundUrl) URL.revokeObjectURL(state.backgroundUrl);
   state.backgroundUrl = null;
   if (state.exportUrl) URL.revokeObjectURL(state.exportUrl);
@@ -513,8 +522,15 @@ $("background-file").addEventListener("change", async (event) => {
   catch (error) { setStatus(error.message); event.target.value = ""; }
 });
 $("audio-file").addEventListener("change", async (event) => {
-  try { await trackPendingLoad("pendingAudioLoad", loadAudio(event.target.files[0])); }
-  catch (error) { setStatus(error.message); event.target.value = ""; }
+  state.audioLoadError = "";
+  try {
+    await trackPendingLoad("pendingAudioLoad", loadAudio(event.target.files[0]));
+  } catch (error) {
+    state.audioLoadError = error instanceof Error ? error.message : "تعذر تحميل الملف الصوتي.";
+    $("audio-status").textContent = state.audioLoadError;
+    setStatus("تعذر تحميل الملف الصوتي. لن يُستخدم ملف صوتي قديم في التصدير.");
+    event.target.value = "";
+  }
 });
 previewButton.addEventListener("click", startPreview);
 exportButton.addEventListener("click", exportVideo);
