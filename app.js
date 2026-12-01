@@ -871,11 +871,29 @@ const Islamiyat = {
         return;
       }
 
-      // Never render a damaged or missing Quran text record.
+      // Require the complete, ordered ayah sequence declared for this Surah.
+      const expectedAyahCount = Number(surah.ayah_count);
+      const hasCompleteAyahSequence =
+        Number.isInteger(expectedAyahCount) &&
+        data.length === expectedAyahCount &&
+        data.every((verse, index) => Number(verse.ayah_number) === index + 1);
+
+      if (!hasCompleteAyahSequence) {
+        console.error("Quran ayah sequence integrity check failed:", {
+          surah: surahNumber,
+          expected: expectedAyahCount,
+          received: data.length
+        });
+        status.textContent = t.quranTextIntegrityError;
+        return;
+      }
+
+      // Reject damaged, blank, or invisible-only text without altering valid source text.
       const corruptedVerse = data.find(verse =>
         typeof verse.text_uthmani !== "string" ||
         verse.text_uthmani.trim().length === 0 ||
-        verse.text_uthmani.includes("\uFFFD")
+        verse.text_uthmani.includes("\uFFFD") ||
+        !/[\\p{L}\\p{N}]/u.test(verse.text_uthmani)
       );
 
       if (corruptedVerse) {
