@@ -33,6 +33,10 @@ assert.match(js, /new AudioContextClass\(\{ sampleRate: 48000 \}\)/, "Audio deco
 assert.match(js, /loadId !== state\.backgroundLoadId \|\| state\.isExporting/, "Obsolete image loads must not restore reset media");
 assert.match(js, /loadId !== state\.audioLoadId \|\| state\.isExporting/, "Obsolete audio loads must not restore reset media");
 assert.match(js, /const sceneSnapshot = \{/, "Export must freeze the selected scene");
+assert.match(js, /Promise\.allSettled\(pendingLoads\)/, "Export must wait for selected media to finish loading");
+assert.match(js, /trackPendingLoad\("pendingBackgroundLoad"/, "Background loads must be tracked while pending");
+assert.match(js, /trackPendingLoad\("pendingAudioLoad"/, "Audio loads must be tracked while pending");
+
 assert.match(js, /timestamp \/ sceneSnapshot\.duration, sceneSnapshot/, "Every export frame must use the frozen scene");
 assert.match(js, /state\.backgroundLoadId\+\+;\s*state\.audioLoadId\+\+;/, "Reset must invalidate pending media loads");
 assert.doesNotMatch(js, /wrapText\(ctx, (?:title|subtitle), [^)]*\)\.slice/, "Text wrapping must not silently discard overflow lines");
@@ -61,6 +65,7 @@ assert.match(imageJs, /URL\.createObjectURL/);
 assert.match(imageJs, /category:\$\("upload-category"\)\.value/);
 assert.match(imageJs, /navigator\.clipboard\.writeText/);
 assert.match(imageCss, /@media/);
+assert.match(imageCss, /\.search:focus-within/, "Image search must expose keyboard focus");
 assert.match(home, /href="\.\/image-kingdom\.html"/);
 assert.match(sw, /\.\/image-kingdom\.html/);
 assert.match(sw, /\.\/image-kingdom\.js/);
