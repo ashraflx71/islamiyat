@@ -21,7 +21,10 @@ const state = {
   previewStartedAt: 0,
   previewing: false,
   animationFrame: 0,
-  exportUrl: null
+  exportUrl: null,
+  backgroundLoadId: 0,
+  audioLoadId: 0,
+  isExporting: false
 };
 
 const FONT_STACK = '"Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif';
@@ -48,26 +51,37 @@ function wrapText(ctx, text, maxWidth) {
   const lines = [];
   let line = "";
   for (const word of words) {
+    if (ctx.measureText(word).width > maxWidth) {
+      if (line) { lines.push(line); line = ""; }
+      let part = "";
+      for (const character of Array.from(word)) {
+        const candidate = part + character;
+        if (part && ctx.measureText(candidate).width > maxWidth) {
+          lines.push(part);
+          part = character;
+        } else part = candidate;
+      }
+      line = part;
+      continue;
+    }
     const candidate = line ? line + " " + word : word;
     if (line && ctx.measureText(candidate).width > maxWidth) {
       lines.push(line);
       line = word;
-    } else {
-      line = candidate;
-    }
+    } else line = candidate;
   }
   if (line) lines.push(line);
   return lines;
 }
 
-function drawBackground(ctx, width, height, progress) {
+function drawBackground(ctx, width, height, progress, background = state.background) {
   const zoom = 1 + Math.sin(progress * Math.PI) * 0.025;
   ctx.save();
   ctx.fillStyle = "#101817";
   ctx.fillRect(0, 0, width, height);
 
-  if (state.background) {
-    const image = state.background;
+  if (background) {
+    const image = background;
     const scale = Math.max(width / image.width, height / image.height) * zoom;
     const drawWidth = image.width * scale;
     const drawHeight = image.height * scale;
@@ -116,20 +130,27 @@ function drawBackground(ctx, width, height, progress) {
   ctx.restore();
 }
 
-function drawScene(targetContext, width, height, progress) {
+function drawScene(targetContext, width, height, progress, scene = null) {
   const ctx = targetContext;
-  drawBackground(ctx, width, height, progress);
+  drawBackground(ctx, width, height, progress, scene ? scene.background : state.background);
 
   const scale = Math.min(width, height);
   const centerX = width / 2;
   const centerY = height / 2;
-  const title = $("video-title").value.trim() || "إسلاميات";
-  const subtitle = $("video-subtitle").value.trim();
+  const title = scene ? scene.title : ($("video-title").value.trim() || "إسلاميات");
+  const subtitle = scene ? scene.subtitle : $("video-subtitle").value.trim();
   const fade = Math.min(1, Math.max(.08, progress * 7));
   const portrait = height > width;
-  const titleSize = Math.round(scale * (portrait ? .078 : .075));
-  const subtitleSize = Math.round(scale * (portrait ? .034 : .031));
-  const titleY = centerY - scale * (portrait ? .075 : .035);
+  let titleSize = Math.round(scale * (portrait ? .078 : .075));
+  let titleLines = [];
+  for (let attempt = 0; attempt < 4; attempt++) {
+    ctx.font = "700 " + titleSize + "px " + FONT_STACK;
+    titleLines = wrapText(ctx, title, width * .76);
+    const fitted = Math.max(Math.round(scale * .018), Math.min(titleSize, scale * .22 / Math.max(1, titleLines.length * 1.3)));
+    if (fitted === titleSize) break;
+    titleSize = fitted;
+  }
+  const titleY = centerY - scale * (portrait ? .12 : .10);
 
   ctx.save();
   ctx.globalAlpha = fade;
@@ -140,14 +161,13 @@ function drawScene(targetContext, width, height, progress) {
   ctx.shadowColor = "rgba(0,0,0,.55)";
   ctx.shadowBlur = scale * .018;
   ctx.font = "700 " + titleSize + "px " + FONT_STACK;
-
-  const titleLines = wrapText(ctx, title, width * .76).slice(0, 2);
-  const titleLineHeight = titleSize * 1.45;
+  titleLines = wrapText(ctx, title, width * .76);
+  const titleLineHeight = titleSize * 1.3;
   titleLines.forEach((line, index) => {
     ctx.fillText(line, centerX, titleY + (index - (titleLines.length - 1) / 2) * titleLineHeight, width * .8);
   });
 
-  const dividerY = titleY + titleLines.length * titleLineHeight * .55 + scale * .065;
+  const dividerY = titleY + titleLines.length * titleLineHeight * .5 + scale * .055;
   ctx.shadowBlur = 0;
   ctx.strokeStyle = "rgba(218,190,130,.9)";
   ctx.lineWidth = Math.max(2, scale * .002);
@@ -156,12 +176,22 @@ function drawScene(targetContext, width, height, progress) {
   ctx.lineTo(centerX + scale * .13, dividerY);
   ctx.stroke();
 
+  const subtitleStartY = dividerY + scale * .085;
+  const subtitleMaxHeight = Math.max(scale * .08, height - subtitleStartY - scale * .17);
+  let subtitleSize = Math.round(scale * (portrait ? .034 : .031));
+  let subtitleLines = [];
+  for (let attempt = 0; attempt < 4; attempt++) {
+    ctx.font = "400 " + subtitleSize + "px " + FONT_STACK;
+    subtitleLines = wrapText(ctx, subtitle, width * .72);
+    const fitted = Math.max(Math.round(scale * .012), Math.min(subtitleSize, subtitleMaxHeight / Math.max(1, subtitleLines.length * 1.5)));
+    if (fitted === subtitleSize) break;
+    subtitleSize = fitted;
+  }
   ctx.font = "400 " + subtitleSize + "px " + FONT_STACK;
   ctx.fillStyle = "#e7e2d6";
-  const subtitleLines = wrapText(ctx, subtitle, width * .72).slice(0, 4);
-  const subtitleStartY = dividerY + scale * .085;
+  subtitleLines = wrapText(ctx, subtitle, width * .72);
   subtitleLines.forEach((line, index) => {
-    ctx.fillText(line, centerX, subtitleStartY + index * subtitleSize * 1.65, width * .78);
+    ctx.fillText(line, centerX, subtitleStartY + index * subtitleSize * 1.5, width * .78);
   });
 
   ctx.font = "600 " + Math.round(scale * .022) + "px " + FONT_STACK;
@@ -230,6 +260,7 @@ function updateFormat() {
 
 async function loadBackground(file) {
   if (!file) return;
+  const loadId = ++state.backgroundLoadId;
   if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > MAX_IMAGE_BYTES) {
     throw new Error("اختر صورة JPG أو PNG أو WebP لا يتجاوز حجمها 15 ميجابايت.");
   }
@@ -246,6 +277,10 @@ async function loadBackground(file) {
     URL.revokeObjectURL(url);
     throw error;
   }
+  if (loadId !== state.backgroundLoadId || state.isExporting) {
+    URL.revokeObjectURL(url);
+    return;
+  }
   if (state.backgroundUrl) URL.revokeObjectURL(state.backgroundUrl);
   state.backgroundUrl = url;
   state.background = image;
@@ -254,15 +289,39 @@ async function loadBackground(file) {
 
 async function loadAudio(file) {
   if (!file) return;
+  const loadId = ++state.audioLoadId;
   if (!file.type.startsWith("audio/") || file.size > MAX_AUDIO_BYTES) {
     throw new Error("اختر ملفاً صوتياً لا يتجاوز حجمه 40 ميجابايت.");
   }
+  const metadataUrl = URL.createObjectURL(file);
+  const metadataAudio = new Audio();
+  try {
+    await new Promise((resolve, reject) => {
+      metadataAudio.onloadedmetadata = resolve;
+      metadataAudio.onerror = () => reject(new Error("تعذر قراءة معلومات الملف الصوتي."));
+      metadataAudio.src = metadataUrl;
+    });
+    if (!Number.isFinite(metadataAudio.duration) || metadataAudio.duration > 120) {
+      throw new Error("الحد الأقصى للصوت في هذه النسخة 120 ثانية لحماية ذاكرة الهاتف.");
+    }
+  } finally {
+    metadataAudio.removeAttribute("src");
+    metadataAudio.load();
+    URL.revokeObjectURL(metadataUrl);
+  }
+  if (loadId !== state.audioLoadId || state.isExporting) return;
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) throw new Error("المتصفح لا يدعم فك ترميز الملفات الصوتية.");
-  const audioContext = new AudioContextClass();
+  const audioContext = new AudioContextClass({ sampleRate: 48000 });
   try {
     const data = await file.arrayBuffer();
-    state.audioBuffer = await audioContext.decodeAudioData(data);
+    const decoded = await audioContext.decodeAudioData(data);
+    const decodedBytes = decoded.length * decoded.numberOfChannels * 4;
+    if (decoded.numberOfChannels > 2 || decodedBytes > 48 * 1024 * 1024) {
+      throw new Error("حجم الصوت بعد فك الترميز أكبر من الحد الآمن لهذا الجهاز.");
+    }
+    if (loadId !== state.audioLoadId || state.isExporting) return;
+    state.audioBuffer = decoded;
     state.audioName = file.name;
     $("audio-status").textContent = "تم تحميل الملف محلياً: " + file.name + " (" + state.audioBuffer.duration.toFixed(1) + " ثانية).";
   } finally {
@@ -296,6 +355,15 @@ async function exportVideo() {
   }
 
   stopPreview();
+  const sceneSnapshot = {
+    background: state.background,
+    audioBuffer: state.audioBuffer,
+    title: $("video-title").value.trim() || "إسلاميات",
+    subtitle: $("video-subtitle").value.trim(),
+    duration: state.duration,
+    ratio: state.ratio
+  };
+  state.isExporting = true;
   exportButton.disabled = true;
   previewButton.disabled = true;
   downloadLink.hidden = true;
@@ -318,7 +386,7 @@ async function exportVideo() {
     }
 
     const resolution = $("resolution").value;
-    const size = dimensionsFor(state.ratio, resolution);
+    const size = dimensionsFor(sceneSnapshot.ratio, resolution);
     const format = new Mp4OutputFormat();
     const videoCodec = await getFirstEncodableVideoCodec(format.getSupportedVideoCodecs(), size);
     if (!videoCodec) throw new Error("لا يوجد ترميز فيديو MP4 مدعوم على هذا الجهاز.");
@@ -341,12 +409,12 @@ async function exportVideo() {
 
     let audioSource = null;
     let audioToExport = null;
-    if (state.audioBuffer) {
+    if (sceneSnapshot.audioBuffer) {
       const audioCodec = await getFirstEncodableAudioCodec(format.getSupportedAudioCodecs());
       if (!audioCodec) throw new Error("لا يوجد ترميز صوت AAC/MP4 مدعوم على هذا الجهاز.");
       audioSource = new AudioBufferSource({ codec: audioCodec, quality: new Quality({ bitrate: 128_000 }) });
       output.addAudioTrack(audioSource);
-      audioToExport = trimAudioBuffer(state.audioBuffer, state.duration);
+      audioToExport = trimAudioBuffer(sceneSnapshot.audioBuffer, sceneSnapshot.duration);
     }
 
     await output.start();
@@ -356,10 +424,10 @@ async function exportVideo() {
       audioSource.close();
     }
 
-    const totalFrames = state.duration * FRAME_RATE;
+    const totalFrames = sceneSnapshot.duration * FRAME_RATE;
     for (let frame = 0; frame < totalFrames; frame++) {
       const timestamp = frame / FRAME_RATE;
-      drawScene(exportContext, size.width, size.height, timestamp / state.duration);
+      drawScene(exportContext, size.width, size.height, timestamp / sceneSnapshot.duration, sceneSnapshot);
       await videoSource.add(timestamp, 1 / FRAME_RATE);
       if (frame % 15 === 0 || frame === totalFrames - 1) {
         const percent = Math.round(((frame + 1) / totalFrames) * 100);
@@ -389,6 +457,7 @@ async function exportVideo() {
     console.error("Islamiyat Video Studio export error:", error);
     setStatus(error instanceof Error ? error.message : "حدث خطأ غير متوقع أثناء التصدير.");
   } finally {
+    state.isExporting = false;
     exportButton.disabled = false;
     previewButton.disabled = false;
     lockedControls.forEach((control) => { control.disabled = false; });
@@ -396,6 +465,9 @@ async function exportVideo() {
 }
 
 function resetStudio() {
+  if (state.isExporting) return;
+  state.backgroundLoadId++;
+  state.audioLoadId++;
   stopPreview();
   $("video-title").value = "نورٌ من القرآن";
   $("video-subtitle").value = "اجعل للقرآن الكريم نصيباً من يومك، تلاوةً وتدبراً وعملاً.";
