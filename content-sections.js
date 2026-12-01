@@ -79,6 +79,11 @@
 
   const groupKeys = ["topics", "items", "sections", "timeline"];
   let libraryStates = [];
+  let libraryErrors = [];
+
+  function renderLibraryError(container) {
+    container.textContent = labels[language()].loadError;
+  }
 
   function language() {
     return document.documentElement.lang === "en" ? "en" : "ar";
@@ -258,9 +263,8 @@
     if (!containers.length) return;
 
     if (!client) {
-      containers.forEach(container => {
-        container.textContent = labels[language()].loadError;
-      });
+      libraryErrors = containers;
+      libraryErrors.forEach(renderLibraryError);
       return;
     }
 
@@ -290,6 +294,7 @@
 
       const categoryIds = new Map((categoriesResult.data || []).map(row => [row.slug, row.id]));
       const items = itemsResult.data || [];
+      libraryErrors = [];
       libraryStates = [];
 
       containers.forEach(container => {
@@ -305,9 +310,8 @@
       });
     } catch (error) {
       console.error("Islamiyat content loading error:", error);
-      containers.forEach(container => {
-        container.textContent = labels[language()].loadError;
-      });
+      libraryErrors = containers;
+      libraryErrors.forEach(renderLibraryError);
     }
   }
 
@@ -325,6 +329,7 @@
 
   const languageObserver = new MutationObserver(() => {
     libraryStates.forEach(renderState);
+    libraryErrors.forEach(renderLibraryError);
   });
   languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
