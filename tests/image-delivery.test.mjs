@@ -53,7 +53,7 @@ test("every photograph has a valid local SVG fallback", () => {
 });
 
 test("service worker caches only successful Pexels images and preserves the new image cache on activation", () => {
-  assert.match(sw, /const CACHE_NAME = "islamiyat-pwa-v16-image-cache-recovery"/);
+  assert.match(sw, /const CACHE_NAME = "islamiyat-pwa-v17-readable-sections"/);
   assert.match(sw, /const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v3"/);
   assert.match(sw, /const MAX_CACHED_IMAGES = 40/);
   assert.match(sw, /keys\.slice\(0, Math\.max\(0, keys\.length - MAX_CACHED_IMAGES\)\)/);
@@ -74,10 +74,17 @@ test("image CSS keeps photographs visible and cropped consistently", () => {
   assert.match(css, /\.section-photo[\s\S]*?object-fit:\s*cover/);
 });
 
+test("readability update preserves larger Arabic text and accessible touch targets", () => {
+  assert.match(css, /ACCESSIBILITY REFRESH/);
+  assert.match(css, /\.content-entry p[\s\S]*?font-size: 19px/);
+  assert.match(css, /\.category-card h3 \{ font-size: 21px/);
+  assert.match(css, /min-height: 50px/);
+});
+
 test("HTML references versioned assets to bypass stale mobile caches", () => {
-  assert.match(html, /style\.css\?v=20261202-image-cache-recovery-1/);
-  assert.match(html, /supabase-config\.js\?v=20261202-image-cache-recovery-1/);
-  assert.match(html, /content-sections\.js\?v=20261202-image-cache-recovery-1/);
-  assert.match(html, /app\.js\?v=20261202-image-cache-recovery-1/);
-  assert.match(html, /pwa\.js\?v=20261202-image-cache-recovery-1/);
+  assert.match(html, /style\.css\?v=20261202-readable-sections-v1/);
+  assert.match(html, /supabase-config\.js\?v=20261202-readable-sections-v1/);
+  assert.match(html, /content-sections\.js\?v=20261202-readable-sections-v1/);
+  assert.match(html, /app\.js\?v=20261202-readable-sections-v1/);
+  assert.match(html, /pwa\.js\?v=20261202-readable-sections-v1/);
 });
