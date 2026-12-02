@@ -5,6 +5,7 @@ on:
     branches:
       - feature/islamiyat-content-libraries
       - integration/islamiyat-libraries-video-images-20261201
+      - fix/final-image-cache-and-sections-20261202
   pull_request:
     branches:
       - main
