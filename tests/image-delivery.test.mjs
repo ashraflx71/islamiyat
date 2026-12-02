@@ -60,7 +60,9 @@ test("service worker caches Pexels images and preserves the image cache on activ
   assert.match(sw, /request\.destination === "image"/);
   assert.match(sw, /url\.hostname === "images\.pexels\.com"/);
   assert.match(sw, /event\.waitUntil\(refresh/);
-  assert.match(sw, /cache\.put\(request, response\.clone\(\)\)\.catch\(\(\) => undefined\)\.then\(\(\) => response\)/);
+  assert.match(sw, /cache\.put\(request, response\.clone\(\)\)/);
+  assert.match(sw, /\.then\(\(\) => cache\.keys\(\)\)/);
+  assert.match(sw, /\.then\(keys => Promise\.all\(/);
   assert.match(sw, /\[CACHE_NAME, IMAGE_CACHE_NAME\]\.includes\(key\)/);
 });
 
