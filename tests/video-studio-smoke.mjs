@@ -76,7 +76,7 @@ const curatedImages = [...imageJs.matchAll(/\{id:"[^"]+",name:"[^"]+",category:"
 assert.equal(curatedImages.length, 14, "Curated gallery must contain 14 attributed photographs");
 const gallerySources = [...imageJs.matchAll(/src:"(https:\/\/images\.pexels\.com\/[^"]+)"/g)].map(match => match[1]);
 assert.equal(gallerySources.length, 14, "Every curated photograph must have one direct CDN source");
-for (const url of gallerySources) assert.match(url, /^https:\/\/images\.pexels\.com\/photos\/(\d+)\/pexels-photo-\\1\.jpeg\?/, "Gallery source must use the canonical Pexels CDN path");
+for (const url of gallerySources) assert.match(url, /^https:\/\/images\.pexels\.com\/photos\/(\d+)\/pexels-photo-\1\.jpeg\?/, "Gallery source must use the canonical Pexels CDN path");
 assert.match(imageJs, /img\.src="\.\/assets\/islamic\/gallery\.svg"/, "Failed gallery photographs must use a local fallback");
 assert.match(home, /href="\.\/image-kingdom\.html"/);
 assert.match(sw, /\.\/image-kingdom\.html/);
