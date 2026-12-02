@@ -23,10 +23,7 @@ BEGIN
     RAISE EXCEPTION 'Expected 6236 existing Quran verses, found %; no changes made.', v_total;
   END IF;
 
-  CREATE TEMP TABLE quran_verse_position_reference
-  (surah_number smallint NOT NULL, ayah_number smallint NOT NULL,
-   juz_number smallint NOT NULL, page_number smallint NOT NULL)
-  ON COMMIT DROP AS
+  CREATE TEMP TABLE quran_verse_position_reference ON COMMIT DROP AS
   SELECT * FROM (VALUES
 (1,1,1,1),
 (1,2,1,1),
