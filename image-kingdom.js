@@ -18,7 +18,7 @@
     {id:"mosque-garden",name:"حديقة مسجد هادئة",category:"nature",author:"Rüveyda Akkaya",page:"https://www.pexels.com/photo/beautiful-mosque-garden-with-minaret-view-39372290/",src:"https://images.pexels.com/photos/39372290/pexels-photo-39372290.jpeg?auto=compress&cs=tinysrgb&w=1000"},
     {id:"courtyard-garden",name:"حديقة فناء مسجد في إسطنبول",category:"nature",author:"Abdullah Öğük",page:"https://www.pexels.com/photo/serene-courtyard-garden-at-istanbul-mosque-32033220/",src:"https://images.pexels.com/photos/32033220/pexels-photo-32033220.jpeg?auto=compress&cs=tinysrgb&w=1000"}
   ];
-  const labels={mosques:"المساجد والعمارة",quran:"المصحف والقرآن",prayer:"السبح وأجواء الذكر"};
+  const labels={mosques:"المساجد والعمارة",haramain:"الحرمين الشريفين",mushaf:"المصاحف والقرآن",ornament:"الزخارف الإسلامية",calligraphy:"الخط العربي",nature:"الطبيعة والتأمل"};
   const STORAGE="islamiyat-gallery-favorites-v1";
   let favorites=new Set();
   try { const saved=JSON.parse(localStorage.getItem(STORAGE)||"[]"); if(Array.isArray(saved)) favorites=new Set(saved); } catch {}
