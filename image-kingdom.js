@@ -1,90 +1,53 @@
 "use strict";
 (() => {
-  const DB_NAME = "islamiyat-image-kingdom", STORE = "images", MAX_FILE = 12 * 1024 * 1024;
   const $ = id => document.getElementById(id);
-  const grid = $("library-grid");
-  let records = [], favoritesOnly = false, objectUrls = [];
-  function openDatabase() {
-    return new Promise((resolve,reject) => {
-      if (!("indexedDB" in window)) return reject(new Error("المتصفح لا يدعم التخزين المحلي المطلوب."));
-      const request = indexedDB.open(DB_NAME,1);
-      request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE,{keyPath:"id",autoIncrement:true}); };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error("تعذر فتح المكتبة المحلية."));
-    });
-  }
-  async function write(action) {
-    const db = await openDatabase();
-    return new Promise((resolve,reject) => {
-      const tx = db.transaction(STORE,"readwrite");
-      let result;
-      try { result = action(tx.objectStore(STORE)); } catch(error) { db.close(); reject(error); return; }
-      tx.oncomplete = () => { db.close(); resolve(result); };
-      tx.onerror = () => { db.close(); reject(tx.error || new Error("تعذر حفظ التغييرات.")); };
-      tx.onabort = () => { db.close(); reject(tx.error || new Error("تم إلغاء العملية.")); };
-    });
-  }
-  async function readAll() {
-    const db = await openDatabase();
-    return new Promise((resolve,reject) => {
-      const tx = db.transaction(STORE,"readonly"), request = tx.objectStore(STORE).getAll();
-      request.onsuccess = () => resolve(request.result || []);
-      request.onerror = () => reject(request.error);
-      tx.oncomplete = () => db.close();
-      tx.onerror = () => { db.close(); reject(tx.error); };
-    });
-  }
-  function categoryName(value) { return ({mosques:"المساجد والعمارة",calligraphy:"الخط والزخرفة",nature:"الطبيعة والتأمل",seasons:"المناسبات الإسلامية",cards:"بطاقات وتصاميم",personal:"صوري الخاصة"})[value] || "صوري الخاصة"; }
-  function render() {
-    objectUrls.forEach(URL.revokeObjectURL); objectUrls = [];
-    const term = $("search-input").value.trim().toLocaleLowerCase(), category = $("category-filter").value;
-    const visible = records.filter(item => (!term || item.name.toLocaleLowerCase().includes(term)) && (category === "all" || item.category === category) && (!favoritesOnly || item.favorite));
-    $("image-count").textContent = String(records.length);
-    $("favorite-count").textContent = String(records.filter(item => item.favorite).length);
+  const images = [
+    {id:"mosque-1",name:"مشهد معماري إسلامي",category:"mosques",src:"https://images.pexels.com/photos/36025130/pexels-photo-36025130.jpeg?auto=compress&cs=tinysrgb&w=1000"},
+    {id:"quran-1",name:"المصحف والقرآن الكريم",category:"mushaf",src:"https://images.pexels.com/photos/36513378/pexels-photo-36513378.jpeg?auto=compress&cs=tinysrgb&w=1000"},
+    {id:"hadith-1",name:"الكتب والتراث الإسلامي",category:"mushaf",src:"https://images.pexels.com/photos/29780228/pexels-photo-29780228.jpeg?auto=compress&cs=tinysrgb&w=1000"},
+    {id:"adhkar-1",name:"أجواء الذكر والسكينة",category:"nature",src:"https://images.pexels.com/photos/36211949/pexels-photo-36211949.jpeg?auto=compress&cs=tinysrgb&w=1000"},
+    {id:"dua-1",name:"مساحة للتأمل والدعاء",category:"nature",src:"https://images.pexels.com/photos/36593822/pexels-photo-36593822.jpeg?auto=compress&cs=tinysrgb&w=1000"},
+    {id:"tafsir-1",name:"مصادر التفسير والمعرفة",category:"mushaf",src:"https://images.pexels.com/photos/34993385/pexels-photo-34993385.jpeg?auto=compress&cs=tinysrgb&w=1000"},
+    {id:"seerah-1",name:"تراث وعمارة إسلامية",category:"mosques",src:"https://images.pexels.com/photos/34925667/pexels-photo-34925667.jpeg?auto=compress&cs=tinysrgb&w=1000"},
+    {id:"fiqh-1",name:"العلوم والمعارف الإسلامية",category:"ornament",src:"https://images.pexels.com/photos/34317177/pexels-photo-34317177.jpeg?auto=compress&cs=tinysrgb&w=1000"},
+    {id:"articles-1",name:"قراءة ومعرفة",category:"calligraphy",src:"https://images.pexels.com/photos/31607767/pexels-photo-31607767.jpeg?auto=compress&cs=tinysrgb&w=1000"},
+    {id:"library-1",name:"مراجع ومكتبة إسلامية",category:"mushaf",src:"https://images.pexels.com/photos/29183998/pexels-photo-29183998.jpeg?auto=compress&cs=tinysrgb&w=1000"}
+  ];
+  const labels={mosques:"المساجد والعمارة",haramain:"الحرمين الشريفين",mushaf:"المصاحف والقرآن",ornament:"الزخارف الإسلامية",calligraphy:"الخط العربي",nature:"الطبيعة والتأمل"};
+  const STORAGE="islamiyat-gallery-favorites-v1";
+  let favorites=new Set();
+  try { const saved=JSON.parse(localStorage.getItem(STORAGE)||"[]"); if(Array.isArray(saved)) favorites=new Set(saved); } catch {}
+  const grid=$("library-grid"), modal=$("image-modal");
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify([...favorites]));}catch{}}
+  function render(){
+    const term=$("search-input").value.trim().toLocaleLowerCase();
+    const category=$("category-filter").value, onlyFav=$("favorites-filter").getAttribute("aria-pressed")==="true";
+    const visible=images.filter(item=>(category==="all"||item.category===category)&&(!onlyFav||favorites.has(item.id))&&(!term||(item.name+" "+labels[item.category]).toLocaleLowerCase().includes(term)));
+    $("image-count").textContent=String(images.length); $("favorite-count").textContent=String(favorites.size);
     grid.replaceChildren();
-    if (!visible.length) {
-      const empty = document.createElement("article"); empty.className = "empty-state";
-      const title = document.createElement("h3"), p = document.createElement("p");
-      title.textContent = records.length ? "لا توجد صور مطابقة" : "مكتبتك بانتظار أول صورة";
-      p.textContent = records.length ? "جرّب تغيير كلمة البحث أو التصنيف." : "أضف صورة تملك حق استخدامها لتبدأ مجموعتك الخاصة.";
-      empty.append(title,p); grid.append(empty); return;
-    }
-    visible.sort((a,b) => b.createdAt-a.createdAt).forEach(item => {
-      const card = document.createElement("article"); card.className = "image-card";
-      const img = document.createElement("img"), url = URL.createObjectURL(item.blob); objectUrls.push(url);
-      img.src = url; img.alt = item.name; img.loading = "lazy";
-      const meta = document.createElement("div"); meta.className = "image-meta";
-      const name = document.createElement("strong"), category = document.createElement("small");
-      name.textContent = item.name; category.textContent = categoryName(item.category); meta.append(name,category);
-      const actions = document.createElement("div"); actions.className = "image-actions";
-      const favorite = document.createElement("button"); favorite.type = "button"; favorite.textContent = item.favorite ? "♥ محفوظة" : "♡ مفضلة"; favorite.setAttribute("aria-pressed",String(Boolean(item.favorite)));
-      favorite.addEventListener("click",async () => { await write(store => { const request = store.get(item.id); request.onsuccess = () => { if (request.result) store.put({...request.result,favorite:!request.result.favorite}); }; }); await refresh(); });
-      const download = document.createElement("button"); download.type = "button"; download.textContent = "تنزيل";
-      download.addEventListener("click",() => { const a = document.createElement("a"); a.href = url; a.download = item.name; a.click(); });
-      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "حذف";
-      remove.addEventListener("click",async () => { if (!window.confirm("هل تريد حذف هذه الصورة من مكتبتك المحلية؟")) return; await write(store => store.delete(item.id)); await refresh(); });
-      actions.append(favorite,download,remove); card.append(img,meta,actions); grid.append(card);
+    if(!visible.length){const empty=document.createElement("article");empty.className="empty-state";const h=document.createElement("h3"),p=document.createElement("p");h.textContent="لا توجد صور مطابقة";p.textContent="غيّر التصنيف أو كلمة البحث، أو ألغِ تصفية المفضلة.";empty.append(h,p);grid.append(empty);return;}
+    visible.forEach(item=>{
+      const card=document.createElement("article");card.className="image-card";
+      const open=document.createElement("button");open.type="button";open.className="gallery-image-button";open.setAttribute("aria-label","عرض "+item.name);
+      const img=document.createElement("img");img.src=item.src;img.alt=item.name;img.loading="lazy";img.decoding="async";
+      img.addEventListener("error",()=>{img.alt="تعذر تحميل الصورة؛ افتح المصدر للتحقق.";img.classList.add("image-unavailable");},{once:true});
+      open.append(img);open.addEventListener("click",()=>showImage(item));
+      const meta=document.createElement("div");meta.className="image-meta";const title=document.createElement("strong"),tag=document.createElement("small");title.textContent=item.name;tag.textContent=labels[item.category];meta.append(title,tag);
+      const actions=document.createElement("div");actions.className="image-actions";
+      const fav=document.createElement("button");fav.type="button";fav.textContent=favorites.has(item.id)?"♥ محفوظة":"♡ المفضلة";fav.setAttribute("aria-pressed",String(favorites.has(item.id)));fav.addEventListener("click",()=>{favorites.has(item.id)?favorites.delete(item.id):favorites.add(item.id);save();render();});
+      const source=document.createElement("a");source.href=item.src;source.target="_blank";source.rel="noopener noreferrer";source.textContent="فتح / تنزيل";source.setAttribute("aria-label","فتح الصورة الأصلية: "+item.name);
+      actions.append(fav,source);card.append(open,meta,actions);grid.append(card);
     });
   }
-  async function refresh() { try { records = await readAll(); render(); } catch(error) { grid.textContent = error.message || "تعذر تحميل المكتبة المحلية."; } }
-  $("image-upload").addEventListener("change",async event => {
-    for (const file of Array.from(event.target.files || [])) {
-      if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > MAX_FILE) { window.alert("تُقبل صور JPG وPNG وWebP حتى 12 ميجابايت للصورة الواحدة."); continue; }
-      try { await write(store => store.add({name:file.name.slice(0,120),blob:file,type:file.type,category:$("upload-category").value,favorite:false,createdAt:Date.now()})); }
-      catch(error) { window.alert(error.message || "تعذر حفظ الصورة. تحقق من مساحة الجهاز."); break; }
-    }
-    event.target.value = ""; await refresh();
+  function showImage(item){$("modal-image").src=item.src;$("modal-image").alt=item.name;$("modal-caption").textContent=item.name+" — "+labels[item.category];$("modal-source").href=item.src;modal.hidden=false;$("modal-close").focus();}
+  function closeModal(){modal.hidden=true;$("modal-image").removeAttribute("src");}
+  $("search-input").addEventListener("input",render);$("category-filter").addEventListener("change",render);
+  $("favorites-filter").addEventListener("click",event=>{const active=event.currentTarget.getAttribute("aria-pressed")!=="true";event.currentTarget.setAttribute("aria-pressed",String(active));event.currentTarget.textContent=active?"♥ عرض الكل":"♡ المفضلة فقط";render();});
+  $("modal-close").addEventListener("click",closeModal);modal.addEventListener("click",event=>{if(event.target===modal)closeModal();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)closeModal();});
+  $("prepare-prompt").addEventListener("click",async()=>{
+    const prompt=["أنشئ تصميماً بصرياً إسلامياً أصيلاً عالي الجودة.","نوع العمل: "+$("design-type").value+".","المقاس: "+$("design-ratio").value+".","الوصف: "+($("design-description").value.trim()||"لوحة متوازنة وهادئة بتفاصيل هندسية راقية."),"الهوية: ألوان رصاصية وفحمية مع لمسات ذهبية معتدلة، تكوين متزن، جودة عالية.","لا تكتب آيات قرآنية أو أحاديث داخل الصورة، ولا تجسد الأنبياء والرسل، واترك مساحة لإضافة النص يدوياً بعد التحقق."].join("\n");
+    const status=$("prompt-status");try{await navigator.clipboard.writeText(prompt);status.textContent="تم نسخ وصف التصميم. هذه الأداة لا تولّد الصور."; }catch{status.textContent="تعذر النسخ التلقائي؛ تحقق من أذونات الحافظة في المتصفح.";}
   });
-  $("search-input").addEventListener("input",render);
-  $("category-filter").addEventListener("change",render);
-  $("favorites-filter").addEventListener("click",event => { favoritesOnly = !favoritesOnly; event.currentTarget.setAttribute("aria-pressed",String(favoritesOnly)); event.currentTarget.textContent = favoritesOnly ? "♥ عرض الكل" : "♡ المفضلة فقط"; render(); });
-  $("prepare-prompt").addEventListener("click",async () => {
-    const prompt = ["أنشئ تصميماً بصرياً إسلامياً أصيلاً عالي الجودة.","نوع العمل: "+$("design-type").value+".","المقاس: "+$("design-ratio").value+".","الوصف: "+($("design-description").value.trim() || "لوحة متوازنة وهادئة بتفاصيل هندسية راقية."), "الهوية: ألوان رصاصية وفحمية مع لمسات ذهبية معتدلة، تكوين متزن، جودة عالية.","قيود: لا تكتب آيات قرآنية أو أحاديث أو نصوصاً دينية داخل الصورة؛ اترك مساحة فارغة لإضافتها يدوياً بعد التحقق. لا تجسد الأنبياء والرسل، ولا تستخدم شعارات أو أعمالاً محمية."].join("\n");
-    const status = $("prompt-status");
-    try { await navigator.clipboard.writeText(prompt); status.textContent = "تم نسخ وصف التصميم. لم يتم توليد صورة؛ ربط التوليد الآمن بالخادم خطوة مستقلة لاحقة."; }
-    catch { status.textContent = "تعذر النسخ التلقائي. استخدم متصفحاً يدعم الحافظة ثم أعد المحاولة."; }
-  });
-  $("year").textContent = String(new Date().getFullYear());
-  refresh();
-  window.addEventListener("pagehide",event => { if (!event.persisted) objectUrls.forEach(URL.revokeObjectURL); });
+  $("year").textContent=String(new Date().getFullYear());render();
 })();
