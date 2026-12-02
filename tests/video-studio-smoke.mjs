@@ -58,14 +58,22 @@ for (const id of imageReferencedIds) {
   assert.ok(imageIds.includes(id), "Image Kingdom JavaScript references missing HTML id: " + id);
 }
 assert.match(imageHtml, /<html lang="ar" dir="rtl">/);
-assert.match(imageHtml, /id="image-upload"/);
+assert.doesNotMatch(imageHtml, /id="image-upload"/, "Curated gallery must not advertise the retired local-upload workflow");
+assert.match(imageHtml, /id="search-input"/);
+assert.match(imageHtml, /id="category-filter"/);
+assert.match(imageHtml, /id="favorites-filter"/);
+assert.match(imageHtml, /id="image-modal"/);
 assert.match(imageHtml, /id="prepare-prompt"/);
-assert.match(imageJs, /indexedDB\.open\(DB_NAME,1\)/);
-assert.match(imageJs, /URL\.createObjectURL/);
-assert.match(imageJs, /category:\$\("upload-category"\)\.value/);
+assert.match(imageJs, /const images = \[/);
+assert.match(imageJs, /const labels=/);
+assert.match(imageJs, /localStorage\.getItem\(STORAGE/);
+assert.match(imageJs, /item\.page/);
 assert.match(imageJs, /navigator\.clipboard\.writeText/);
+assert.match(imageJs, /function showImage\(item\)/);
 assert.match(imageCss, /@media/);
 assert.match(imageCss, /\.search:focus-within/, "Image search must expose keyboard focus");
+const curatedImages = [...imageJs.matchAll(/\{id:"[^"]+",name:"[^"]+",category:"[^"]+",author:"[^"]+",page:"https:\/\/www\.pexels\.com\/photo\/[^"]+",src:"https:\/\/images\.pexels\.com\/photos\/\d+\//g)];
+assert.equal(curatedImages.length, 14, "Curated gallery must contain 14 attributed photographs");
 assert.match(home, /href="\.\/image-kingdom\.html"/);
 assert.match(sw, /\.\/image-kingdom\.html/);
 assert.match(sw, /\.\/image-kingdom\.js/);
