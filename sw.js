@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v15-curated-images";
+const CACHE_NAME = "islamiyat-pwa-v16-curated-gallery";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v2";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
