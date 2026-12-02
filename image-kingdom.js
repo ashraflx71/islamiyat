@@ -44,7 +44,7 @@
       actions.append(fav,source);card.append(open,meta,actions);grid.append(card);
     });
   }
-  function showImage(item){$("modal-image").src=item.src;$("modal-image").alt=item.name;$("modal-caption").textContent=item.name+" — تصوير "+item.credit;$("modal-source").href=item.page;modal.hidden=false;$("modal-close").focus();}
+  function showImage(item){$("modal-image").src=item.src;$("modal-image").alt=item.name;$("modal-caption").textContent=item.name+" — تصوير "+item.credit;$("modal-source").href=item.page;$("modal-source").textContent="صفحة الصورة والمصور على Pexels";modal.hidden=false;$("modal-close").focus();}
   function closeModal(){modal.hidden=true;$("modal-image").removeAttribute("src");}
   $("search-input").addEventListener("input",render);$("category-filter").addEventListener("change",render);
   $("favorites-filter").addEventListener("click",event=>{const active=event.currentTarget.getAttribute("aria-pressed")!=="true";event.currentTarget.setAttribute("aria-pressed",String(active));event.currentTarget.textContent=active?"♥ عرض الكل":"♡ المفضلة فقط";render();});
