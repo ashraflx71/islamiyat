@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const html = readFileSync(resolve(root, "index.html"), "utf8");
+const css = readFileSync(resolve(root, "style.css"), "utf8");
+const sw = readFileSync(resolve(root, "sw.js"), "utf8");
+
+function imageTags() {
+  return [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
+}
+function sourceOf(tag) {
+  return tag.match(/\bsrc="([^"]+)"/)?.[1] ?? "";
+}
+function fallbackOf(tag) {
+  return tag.match(/this\.src='\.\/assets\/islamic\/([^']+)'/)?.[1] ?? "";
+}
+
+test("all ten category cards have distinct compressed Pexels photographs", () => {
+  const cards = imageTags().filter(tag => tag.includes('class="category-photo"'));
+  assert.equal(cards.length, 10, "expected exactly ten category photo elements");
+  const sources = cards.map(sourceOf);
+  assert.equal(new Set(sources).size, 10, "category photographs must not repeat");
+  for (const source of sources) {
+    assert.match(source, /^https:\/\/images\.pexels\.com\/photos\//);
+    assert.match(source, /auto=compress/);
+    assert.match(source, /w=720/);
+  }
+});
+
+test("every photograph has a valid local SVG fallback", () => {
+  const photos = imageTags().filter(tag =>
+    tag.includes('class="hero-photo"') ||
+    tag.includes('class="category-photo"') ||
+    tag.includes('class="section-photo"')
+  );
+  assert.ok(photos.length >= 20);
+  for (const tag of photos) {
+    const fallback = fallbackOf(tag);
+    assert.ok(fallback, `missing fallback on ${tag.slice(0, 100)}`);
+    assert.ok(existsSync(resolve(root, "assets/islamic", fallback)), `missing local fallback: ${fallback}`);
+  }
+});
+
+test("service worker caches Pexels images and preserves the image cache on activation", () => {
+  assert.match(sw, /const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v1"/);
+  assert.match(sw, /request\.destination === "image"/);
+  assert.match(sw, /url\.hostname === "images\.pexels\.com"/);
+  assert.match(sw, /event\.waitUntil\(refresh/);
+  assert.match(sw, /\[CACHE_NAME, IMAGE_CACHE_NAME\]\.includes\(key\)/);
+});
+
+test("image CSS keeps photographs visible and cropped consistently", () => {
+  assert.match(css, /\.hero-photo[\s\S]*?object-fit:\s*cover/);
+  assert.match(css, /\.category-photo[\s\S]*?object-fit:\s*cover/);
+  assert.match(css, /\.section-photo[\s\S]*?object-fit:\s*cover/);
+});
+
+test("HTML references versioned assets to bypass stale mobile caches", () => {
+  assert.match(html, /style\.css\?v=20261202-final-image-delivery-1/);
+  assert.match(html, /content-sections\.js\?v=20261202-final-image-delivery-1/);
+  assert.match(html, /app\.js\?v=20261202-final-image-delivery-1/);
+  assert.match(html, /pwa\.js\?v=20261202-final-image-delivery-1/);
+});
