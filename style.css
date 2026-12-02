@@ -1767,3 +1767,10 @@ body {
 #adhkar > .section-photo, #dua > .section-photo { object-position: center 58% !important; }
 #library > .section-photo, #hadith > .section-photo, #tafsir > .section-photo { object-position: center 52% !important; }
 .image-credits { max-width: 900px; margin: 14px auto 0; padding: 0 16px; color: #e8e9e7; font-size: 12px; line-height: 1.9; }
+
+
+/* FINAL IMAGE DELIVERY: consistent, responsive photographic crops */
+.hero > .hero-photo { width:100%; height:100%; object-fit:cover; }
+.category-card > .category-photo { width:100%; object-fit:cover; object-position:center; }
+.content-section > .section-photo { width:100%; object-fit:cover; object-position:center; }
+.category-photo, .section-photo, .hero-photo { background:#343a40; }
