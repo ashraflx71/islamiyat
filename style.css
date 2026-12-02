@@ -1382,7 +1382,7 @@ main,
 .hero {
   background-image:
     linear-gradient(110deg, rgba(24, 29, 34, .88), rgba(24, 29, 34, .58)),
-    url("https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_Mosque_Egypt_Islam_Architecture.jpg?width=1000");
+    url("https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_Mosque_Egypt_Islam_Architecture.jpg?width=640");
   background-size: cover;
   background-position: center 48%;
 }
@@ -1416,21 +1416,21 @@ main,
 }
 .category-card:nth-child(1)::before,
 .category-card:nth-child(5)::before {
-  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Qur%27an_Manuscript_MET_DP240254.jpg?width=1000");
+  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Qur%27an_Manuscript_MET_DP240254.jpg?width=640");
 }
 .category-card:nth-child(2)::before,
 .category-card:nth-child(6)::before,
 .category-card:nth-child(8)::before {
-  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Umayyad_Mosque_courtyard_and_main_prayer_hall_facade%2C_Damascus.jpg?width=1000");
+  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Umayyad_Mosque_courtyard_and_main_prayer_hall_facade%2C_Damascus.jpg?width=640");
 }
 .category-card:nth-child(3)::before,
 .category-card:nth-child(4)::before,
 .category-card:nth-child(9)::before {
-  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Abu_Hanifa_Mosque_muqarnas.jpg?width=1000");
+  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Abu_Hanifa_Mosque_muqarnas.jpg?width=640");
 }
 .category-card:nth-child(7)::before,
 .category-card:nth-child(10)::before {
-  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Ubudiah_Mosque_interior_dome.jpg?width=1000");
+  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Ubudiah_Mosque_interior_dome.jpg?width=640");
 }
 .category-symbol {
   position: relative;
@@ -1465,19 +1465,19 @@ main,
   background: linear-gradient(0deg, rgba(24,29,34,.36), rgba(24,29,34,.02));
 }
 #quran::before {
-  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Qur%27an_Manuscript_MET_DP240254.jpg?width=1000");
+  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Qur%27an_Manuscript_MET_DP240254.jpg?width=640");
 }
 #hadith::before, #seerah::before {
-  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Umayyad_Mosque_courtyard_and_main_prayer_hall_facade%2C_Damascus.jpg?width=1000");
+  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Umayyad_Mosque_courtyard_and_main_prayer_hall_facade%2C_Damascus.jpg?width=640");
 }
 #adhkar::before, #dua::before {
-  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Abu_Hanifa_Mosque_muqarnas.jpg?width=1000");
+  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Abu_Hanifa_Mosque_muqarnas.jpg?width=640");
 }
 #tafsir::before, #library::before {
-  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Qur%27an_Manuscript_MET_DP240254.jpg?width=1000");
+  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Qur%27an_Manuscript_MET_DP240254.jpg?width=640");
 }
 #fiqh::before, #articles::before {
-  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Ubudiah_Mosque_interior_dome.jpg?width=1000");
+  background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Ubudiah_Mosque_interior_dome.jpg?width=640");
 }
 .content-section > * {
   position: relative;
