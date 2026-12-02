@@ -94,6 +94,6 @@ test("mobile layout keeps the home hero and controls within narrow viewports", (
   assert.match(css, /html,[\s\S]*?overflow-x:\s*clip/);
   assert.match(css, /\.hero-content[\s\S]*?width:\s*min\(100%,\s*760px\)/);
   assert.match(css, /\.hero-content h1[\s\S]*?font-size:\s*clamp/);
-  assert.match(css, /\.install-app-button,[\s\S]*?max-width:\s*100%/);
+  assert.match(css, /\.primary-button,[\s\S]*?\.install-app-button[\s\S]*?max-width:\s*100%/);
   assert.match(html, /style\.css\?v=20261202-mobile-fit-v1/);
 });
