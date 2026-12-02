@@ -27,7 +27,7 @@
   function render(){
     const term=$("search-input").value.trim().toLocaleLowerCase();
     const category=$("category-filter").value, onlyFav=$("favorites-filter").getAttribute("aria-pressed")==="true";
-    const visible=images.filter(item=>(category==="all"||item.category===category)&&(!onlyFav||favorites.has(item.id))&&(!term||(item.name+" "+labels[item.category]+" "+item.credit).toLocaleLowerCase().includes(term)));
+    const visible=images.filter(item=>(category==="all"||item.category===category)&&(!onlyFav||favorites.has(item.id))&&(!term||(item.name+" "+labels[item.category]+" "+item.author).toLocaleLowerCase().includes(term)));
     $("image-count").textContent=String(images.length); $("favorite-count").textContent=String(favorites.size);
     grid.replaceChildren();
     if(!visible.length){const empty=document.createElement("article");empty.className="empty-state";const h=document.createElement("h3"),p=document.createElement("p");h.textContent="لا توجد صور مطابقة";p.textContent="غيّر التصنيف أو كلمة البحث، أو ألغِ تصفية المفضلة.";empty.append(h,p);grid.append(empty);return;}
@@ -37,14 +37,14 @@
       const img=document.createElement("img");img.src=item.src;img.alt=item.name;img.loading="lazy";img.decoding="async";
       img.addEventListener("error",()=>{img.alt="تعذر تحميل الصورة؛ افتح صفحة المصدر للتحقق.";img.classList.add("image-unavailable");},{once:true});
       open.append(img);open.addEventListener("click",()=>showImage(item));
-      const meta=document.createElement("div");meta.className="image-meta";const title=document.createElement("strong"),tag=document.createElement("small");title.textContent=item.name;tag.textContent=labels[item.category]+" · تصوير "+item.credit;const credit=document.createElement("small");credit.textContent="تصوير: "+item.author;meta.append(title,tag,credit);
+      const meta=document.createElement("div");meta.className="image-meta";const title=document.createElement("strong"),tag=document.createElement("small");title.textContent=item.name;tag.textContent=labels[item.category]+" · تصوير "+item.author;const credit=document.createElement("small");credit.textContent="تصوير: "+item.author;meta.append(title,tag,credit);
       const actions=document.createElement("div");actions.className="image-actions";
       const fav=document.createElement("button");fav.type="button";fav.textContent=favorites.has(item.id)?"♥ محفوظة":"♡ المفضلة";fav.setAttribute("aria-pressed",String(favorites.has(item.id)));fav.addEventListener("click",()=>{favorites.has(item.id)?favorites.delete(item.id):favorites.add(item.id);save();render();});
       const source=document.createElement("a");source.href=item.page;source.target="_blank";source.rel="noopener noreferrer";source.textContent="المصدر والترخيص";source.setAttribute("aria-label","صفحة الصورة والترخيص: "+item.name);
       actions.append(fav,source);card.append(open,meta,actions);grid.append(card);
     });
   }
-  function showImage(item){$("modal-image").src=item.src;$("modal-image").alt=item.name;$("modal-caption").textContent=item.name+" — تصوير "+item.credit;$("modal-source").href=item.page;$("modal-source").textContent="صفحة الصورة والمصور على Pexels";modal.hidden=false;$("modal-close").focus();}
+  function showImage(item){$("modal-image").src=item.src;$("modal-image").alt=item.name;$("modal-caption").textContent=item.name+" — تصوير "+item.author;$("modal-source").href=item.page;$("modal-source").textContent="صفحة الصورة والمصور على Pexels";modal.hidden=false;$("modal-close").focus();}
   function closeModal(){modal.hidden=true;$("modal-image").removeAttribute("src");}
   $("search-input").addEventListener("input",render);$("category-filter").addEventListener("change",render);
   $("favorites-filter").addEventListener("click",event=>{const active=event.currentTarget.getAttribute("aria-pressed")!=="true";event.currentTarget.setAttribute("aria-pressed",String(active));event.currentTarget.textContent=active?"♥ عرض الكل":"♡ المفضلة فقط";render();});
