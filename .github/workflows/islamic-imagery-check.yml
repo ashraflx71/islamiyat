@@ -1,0 +1,35 @@
+name: Islamic imagery smoke test
+
+on:
+  pull_request:
+    paths:
+      - "style.css"
+      - "index.html"
+      - ".github/workflows/islamic-imagery-check.yml"
+  workflow_dispatch:
+
+jobs:
+  verify-image-sources:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all remote image sources respond with image content
+        shell: bash
+        run: |
+          set -euo pipefail
+          urls=(
+            "https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=900&q=82"
+            "https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=900&q=82"
+            "https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=900&q=82"
+            "https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=900&q=82"
+            "https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=900&q=82"
+            "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=900&q=82"
+            "https://images.unsplash.com/photo-1564769662533-4f00a87b4056?auto=format&fit=crop&w=900&q=82"
+            "https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=900&q=82"
+            "https://images.unsplash.com/photo-1506784983877-455d9de4b3c5?auto=format&fit=crop&w=900&q=82"
+            "https://images.unsplash.com/photo-1512632578888-169bbbc64f33?auto=format&fit=crop&w=900&q=82"
+          )
+          for url in "${urls[@]}}"; do
+            echo "Checking ${url}"
+            curl --fail --location --silent --show-error --max-time 30 --output /tmp/islamiyat-image --write-out '%{content_type}\n' "${url}" | grep -E '^image/'
+            test -s /tmp/islamiyat-image
+          done
