@@ -97,3 +97,12 @@ test("mobile layout keeps the home hero and controls within narrow viewports", (
   assert.match(css, /\.primary-button,[\s\S]*?\.install-app-button[\s\S]*?max-width:\s*100%/);
   assert.match(html, /style\.css\?v=20261202-mobile-fit-v1/);
 });
+
+
+test("Islamic image kingdom keeps failed-photo fallback when opening the viewer", () => {
+  const gallery = readFileSync(resolve(root, "image-kingdom.js"), "utf8");
+  assert.match(gallery, /item\.imageFailed=true/);
+  assert.match(gallery, /modalImage\.src=item\.imageFailed\?"\.\/assets\/islamic\/gallery\.svg":item\.src/);
+  assert.match(gallery, /modalImage\.onerror=\(\)=>\{/);
+  assert.ok(existsSync(resolve(root, "assets/islamic/gallery.svg")));
+});
