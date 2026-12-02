@@ -1757,3 +1757,13 @@ body {
   .category-card > .category-photo { height:112px !important; }
   .content-section > .section-photo { height:150px !important; }
 }
+
+
+/* Real Pexels photography: refined crops for each Islamic section */
+.hero > .hero-photo { object-position: center 43% !important; }
+.category-photo { object-position: center 44% !important; }
+.content-section > .section-photo { object-position: center 43% !important; }
+#quran > .section-photo { object-position: center 70% !important; }
+#adhkar > .section-photo, #dua > .section-photo { object-position: center 58% !important; }
+#library > .section-photo, #hadith > .section-photo, #tafsir > .section-photo { object-position: center 52% !important; }
+.image-credits { max-width: 900px; margin: 14px auto 0; padding: 0 16px; color: #e8e9e7; font-size: 12px; line-height: 1.9; }
