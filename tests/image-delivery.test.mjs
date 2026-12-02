@@ -105,4 +105,5 @@ test("Islamic image kingdom keeps failed-photo fallback when opening the viewer"
   assert.match(gallery, /modalImage\.src=item\.imageFailed\?"\.\/assets\/islamic\/gallery\.svg":item\.src/);
   assert.match(gallery, /modalImage\.onerror=\(\)=>\{/);
   assert.ok(existsSync(resolve(root, "assets/islamic/gallery.svg")));
+  assert.match(gallery, /render\(\);refreshPersonal\(\);/, "Private IndexedDB images must be restored automatically when the gallery opens");
 });
