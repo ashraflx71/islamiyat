@@ -1507,3 +1507,130 @@ main,
     height: 140px;
   }
 }
+
+
+/* FINAL ACCESSIBILITY PASS — larger Arabic text and stronger readability */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: "Tajawal", Tahoma, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 2;
+  color: #202326;
+}
+
+.main-nav a {
+  font-size: 15px;
+}
+
+.brand-text small {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hero-content > p {
+  font-size: 17px;
+  line-height: 2.15;
+}
+
+.section-heading p,
+.category-card p,
+.content-section > p,
+.about-section > p,
+.value-item p {
+  font-size: 15px;
+  line-height: 2;
+  color: #30363c;
+}
+
+.category-card h3,
+.content-entry h3,
+.content-section h2,
+.about-section h2,
+.section-heading h2 {
+  line-height: 1.7;
+}
+
+.content-entry p,
+.content-entry .content-body,
+.content-entry .content-entry-body,
+.content-list,
+.content-detail {
+  font-size: 17px;
+  line-height: 2.15;
+}
+
+.content-entry .content-source,
+.content-note,
+.quran-verse-metadata,
+.content-library-count,
+.search-hint {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #343a40;
+}
+
+.quran-verse-text {
+  font-size: var(--quran-font-size, 34px);
+  line-height: 2.35;
+  letter-spacing: 0;
+}
+
+.quran-reading-tools button,
+.quran-surah-select,
+.content-library-search,
+.language-button,
+.menu-button {
+  font-size: 16px;
+}
+
+@media (max-width: 520px) {
+  body {
+    font-size: 17px;
+  }
+
+  .brand-text small {
+    font-size: 12px;
+  }
+
+  .hero-content > p {
+    font-size: 16px;
+    line-height: 2.1;
+  }
+
+  .category-card p,
+  .section-heading p,
+  .content-section > p,
+  .about-section > p,
+  .value-item p {
+    font-size: 15px;
+  }
+
+  .category-card h3 {
+    font-size: 16px;
+  }
+
+  .content-entry p,
+  .content-entry .content-body,
+  .content-entry .content-entry-body,
+  .content-list,
+  .content-detail {
+    font-size: 16px;
+    line-height: 2.1;
+  }
+
+  .content-entry .content-source,
+  .content-note,
+  .quran-verse-metadata,
+  .content-library-count {
+    font-size: 14px;
+  }
+
+  .quran-verse-text {
+    font-size: var(--quran-font-size, 32px);
+    line-height: 2.3;
+  }
+}
