@@ -1,5 +1,5 @@
 const CACHE_NAME = "islamiyat-pwa-v14-image-delivery";
-const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v1";
+const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v2";
 const CORE_FILES = [
   "./", "./index.html", "./style.css", "./supabase-config.js",
   "./content-sections.js", "./app.js", "./pwa.js", "./manifest.json",
@@ -42,7 +42,7 @@ self.addEventListener("fetch", event => {
     const refresh = caches.open(IMAGE_CACHE_NAME).then(cache =>
       fetch(request).then(response => {
         if (response.ok || response.type === "opaque") {
-          return cache.put(request, response.clone()).then(() => response);
+          return cache.put(request, response.clone()).catch(() => undefined).then(() => response);
         }
         return response;
       })
