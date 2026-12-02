@@ -5,6 +5,7 @@ on:
     branches:
       - feature/islamiyat-content-libraries
       - integration/islamiyat-libraries-video-images-20261201
+      - fix/final-image-cache-and-sections-20261202
   pull_request:
     branches:
       - main
@@ -29,8 +30,11 @@ jobs:
           node --check content-sections.js
           node --check sw.js
           node --check tests/content-library-smoke.mjs
+          node --check tests/image-delivery.test.mjs
       - name: Run content-library smoke checks
         run: node tests/content-library-smoke.mjs
+      - name: Run Islamic image delivery tests
+        run: node --test tests/image-delivery.test.mjs
       - name: Check manifest JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.json', 'utf8'))"
       - name: Check patch whitespace
