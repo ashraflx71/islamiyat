@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v10-reliable-image-fallback";
+const CACHE_NAME = "islamiyat-pwa-v11-local-islamic-art";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -14,7 +14,18 @@ const CORE_FILES = [
   "./video-studio.js",
   "./image-kingdom.html",
   "./image-kingdom.css",
-  "./image-kingdom.js"
+  "./image-kingdom.js",
+  "./assets/islamic/hero.svg",
+  "./assets/islamic/quran.svg",
+  "./assets/islamic/hadith.svg",
+  "./assets/islamic/adhkar.svg",
+  "./assets/islamic/dua.svg",
+  "./assets/islamic/tafsir.svg",
+  "./assets/islamic/seerah.svg",
+  "./assets/islamic/fiqh.svg",
+  "./assets/islamic/articles.svg",
+  "./assets/islamic/library.svg",
+  "./assets/islamic/gallery.svg"
 ];
 
 self.addEventListener("install", event => {
