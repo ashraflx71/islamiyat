@@ -10,13 +10,13 @@ const css = readFileSync(resolve(root, "style.css"), "utf8");
 const sw = readFileSync(resolve(root, "sw.js"), "utf8");
 
 function imageTags() {
-  return [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
+  return [...html.matchAll(/<img\\b[^>]*>/g)].map(match => match[0]);
 }
 function sourceOf(tag) {
-  return tag.match(/\bsrc="([^"]+)"/)?.[1] ?? "";
+  return tag.match(/\\bsrc="([^"]+)"/)?.[1] ?? "";
 }
 function fallbackOf(tag) {
-  return tag.match(/this\.src='\.\/assets\/islamic\/([^']+)'/)?.[1] ?? "";
+  return tag.match(/this\\.src='\\.\\/assets\\/islamic\\/([^']+)'/)?.[1] ?? "";
 }
 
 test("all ten category cards have distinct compressed Pexels photographs", () => {
@@ -25,18 +25,17 @@ test("all ten category cards have distinct compressed Pexels photographs", () =>
   const sources = cards.map(sourceOf);
   assert.equal(new Set(sources).size, 10, "category photographs must not repeat");
   for (const source of sources) {
-    assert.match(source, /^https:\/\/images\.pexels\.com\/photos\//);
+    assert.match(source, /^https:\\/\\/images\\.pexels\\.com\\/photos\\//);
     assert.match(source, /auto=compress/);
     assert.match(source, /w=720/);
   }
 });
 
-
 test("category photographs are curated from verified Islamic-themed Pexels pages", () => {
   const cards = imageTags().filter(tag => tag.includes('class="category-photo"'));
-  const ids = cards.map(tag => sourceOf(tag).match(/photos\/(\d+)\//)?.[1]);
+  const ids = cards.map(tag => sourceOf(tag).match(/photos\\/(\\d+)\\//)?.[1]);
   assert.deepEqual(ids, ["36513378", "29780228", "36211949", "36593822", "34993385", "34925667", "34317177", "31607767", "29183998", "36025130"]);
-  assert.match(html, /image-credits[\s\S]*pexels\.com\/photo\//);
+  assert.match(html, /image-credits[\\s\\S]*pexels\\.com\\/photo\\//);
 });
 
 test("every photograph has a valid local SVG fallback", () => {
@@ -53,28 +52,32 @@ test("every photograph has a valid local SVG fallback", () => {
   }
 });
 
-test("service worker caches Pexels images and preserves the image cache on activation", () => {
-  assert.match(sw, /const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v2"/);
+test("service worker caches only successful Pexels images and preserves the new image cache on activation", () => {
+  assert.match(sw, /const CACHE_NAME = "islamiyat-pwa-v16-image-cache-recovery"/);
+  assert.match(sw, /const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v3"/);
   assert.match(sw, /const MAX_CACHED_IMAGES = 40/);
-  assert.match(sw, /keys\.slice\(0, Math\.max\(0, keys\.length - MAX_CACHED_IMAGES\)\)/);
-  assert.match(sw, /request\.destination === "image"/);
-  assert.match(sw, /url\.hostname === "images\.pexels\.com"/);
-  assert.match(sw, /event\.waitUntil\(refresh/);
-  assert.match(sw, /cache\.put\(request, response\.clone\(\)\)/);
-  assert.match(sw, /\.then\(\(\) => cache\.keys\(\)\)/);
-  assert.match(sw, /\.then\(keys => Promise\.all\(/);
-  assert.match(sw, /\[CACHE_NAME, IMAGE_CACHE_NAME\]\.includes\(key\)/);
+  assert.match(sw, /keys\\.slice\\(0, Math\\.max\\(0, keys\\.length - MAX_CACHED_IMAGES\\)\\)/);
+  assert.match(sw, /request\\.destination === "image"/);
+  assert.match(sw, /url\\.hostname === "images\\.pexels\\.com"/);
+  assert.match(sw, /event\\.waitUntil\\(refresh/);
+  assert.match(sw, /if \\(response\\.ok\\)\\s*\\{/);
+  assert.doesNotMatch(sw, /response\\.type === "opaque"/);
+  assert.match(sw, /cache\\.put\\(request, response\\.clone\\(\\)\\)/);
+  assert.match(sw, /\\.then\\(\\(\\) => cache\\.keys\\(\\)\\)/);
+  assert.match(sw, /\\.then\\(keys => Promise\\.all\\(/);
+  assert.match(sw, /\\[CACHE_NAME, IMAGE_CACHE_NAME\\]\\.includes\\(key\\)/);
 });
 
 test("image CSS keeps photographs visible and cropped consistently", () => {
-  assert.match(css, /\.hero-photo[\s\S]*?object-fit:\s*cover/);
-  assert.match(css, /\.category-photo[\s\S]*?object-fit:\s*cover/);
-  assert.match(css, /\.section-photo[\s\S]*?object-fit:\s*cover/);
+  assert.match(css, /\\.hero-photo[\\s\\S]*?object-fit:\\s*cover/);
+  assert.match(css, /\\.category-photo[\\s\\S]*?object-fit:\\s*cover/);
+  assert.match(css, /\\.section-photo[\\s\\S]*?object-fit:\\s*cover/);
 });
 
 test("HTML references versioned assets to bypass stale mobile caches", () => {
-  assert.match(html, /style\.css\?v=20261202-curated-islamic-images-2/);
-  assert.match(html, /content-sections\.js\?v=20261202-curated-islamic-images-2/);
-  assert.match(html, /app\.js\?v=20261202-curated-islamic-images-2/);
-  assert.match(html, /pwa\.js\?v=20261202-curated-islamic-images-2/);
+  assert.match(html, /style\\.css\\?v=20261202-image-cache-recovery-1/);
+  assert.match(html, /supabase-config\\.js\\?v=20261202-image-cache-recovery-1/);
+  assert.match(html, /content-sections\\.js\\?v=20261202-image-cache-recovery-1/);
+  assert.match(html, /app\\.js\\?v=20261202-image-cache-recovery-1/);
+  assert.match(html, /pwa\\.js\\?v=20261202-image-cache-recovery-1/);
 });
