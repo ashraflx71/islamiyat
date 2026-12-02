@@ -1746,3 +1746,25 @@ body {
 /* Make the photo bands visually distinct while preserving readable text. */
 .category-photo { opacity: 1 !important; }
 .section-photo { opacity: 1 !important; }
+
+
+/* Local Islamic artwork refresh — guaranteed visible image layers */
+.hero { background: #182326 !important; }
+.hero > .hero-photo {
+  display:block !important; opacity:1 !important; visibility:visible !important;
+  object-fit:cover !important; object-position:center 52% !important;
+}
+.category-card { min-height: 250px; overflow:hidden; }
+.category-card > .category-photo {
+  display:block !important; visibility:visible !important; opacity:1 !important;
+  height:128px !important; object-fit:cover !important;
+}
+.content-section > .section-photo {
+  display:block !important; visibility:visible !important; opacity:1 !important;
+  height:180px !important; object-fit:cover !important;
+}
+.category-card::after,.content-section::after,.hero::after { pointer-events:none; }
+@media(max-width:520px) {
+  .category-card > .category-photo { height:112px !important; }
+  .content-section > .section-photo { height:150px !important; }
+}
