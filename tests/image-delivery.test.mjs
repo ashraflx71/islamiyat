@@ -34,9 +34,9 @@ test("all ten category cards have distinct compressed Pexels photographs", () =>
 
 test("category photographs are curated from verified Islamic-themed Pexels pages", () => {
   const cards = imageTags().filter(tag => tag.includes('class="category-photo"'));
-  const ids = cards.map(tag => sourceOf(tag).match(/photos\\/(\\d+)\\//)?.[1]);
+  const ids = cards.map(tag => sourceOf(tag).match(/photos\/(\d+)\//)?.[1]);
   assert.deepEqual(ids, ["36513378", "29780228", "36211949", "36593822", "34993385", "34925667", "34317177", "31607767", "29183998", "36025130"]);
-  assert.match(html, /image-credits[\\s\\S]*pexels\\.com\\/photo\\//);
+  assert.match(html, /image-credits[\s\S]*pexels\.com\/photo\//);
 });
 
 test("every photograph has a valid local SVG fallback", () => {
