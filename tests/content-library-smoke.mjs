@@ -23,6 +23,7 @@ assert.match(source, /content\.summary_en/);
 assert.match(source, /key \+ "_en"/);
 assert.match(source, /lang === "en"/);
 assert.match(source, /content-library-search/);
+assert.doesNotMatch(source, /function setupQuranFontControls/);
 assert.match(source, /noopener noreferrer/);
 assert.match(source, /\.range\(from, from \+ pageSize - 1\)/);
 assert.doesNotMatch(source, /\.limit\(200\)/);
