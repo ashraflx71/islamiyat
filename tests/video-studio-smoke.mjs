@@ -58,7 +58,14 @@ for (const id of imageReferencedIds) {
   assert.ok(imageIds.includes(id), "Image Kingdom JavaScript references missing HTML id: " + id);
 }
 assert.match(imageHtml, /<html lang="ar" dir="rtl">/);
-assert.doesNotMatch(imageHtml, /id="image-upload"/, "Curated gallery must not advertise the retired local-upload workflow");
+assert.match(imageHtml, /id="image-upload"/, "Private local upload must remain available alongside curated gallery");
+assert.match(imageHtml, /id="personal-grid"/);
+assert.match(imageHtml, /id="personal-search"/);
+assert.match(imageJs, /indexedDB\.open\(DB_NAME,1\)/);
+assert.match(imageJs, /MAX_FILE=12\*1024\*1024/);
+assert.match(imageJs, /URL\.createObjectURL/);
+assert.match(imageJs, /store\.add\(\{name:file\.name/);
+assert.match(imageJs, /function renderPersonal\(\)/);
 assert.match(imageHtml, /id="search-input"/);
 assert.match(imageHtml, /id="category-filter"/);
 assert.match(imageHtml, /id="favorites-filter"/);
