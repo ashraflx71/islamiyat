@@ -46,6 +46,72 @@
   }
   function showImage(item){const modalImage=$("modal-image");modalImage.onerror=()=>{modalImage.onerror=null;modalImage.src="./assets/islamic/gallery.svg";modalImage.classList.add("image-unavailable");};modalImage.classList.remove("image-unavailable");modalImage.src=item.imageFailed?"./assets/islamic/gallery.svg":item.src;modalImage.alt=item.name;$("modal-caption").textContent=item.name+" — تصوير "+item.author;$("modal-source").href=item.page;$("modal-source").textContent="صفحة الصورة والمصور على Pexels";modal.hidden=false;$("modal-close").focus();}
   function closeModal(){modal.hidden=true;$("modal-image").removeAttribute("src");}
+
+  // Private user collection: files stay in this browser's IndexedDB and are never uploaded.
+  const DB_NAME="islamiyat-image-kingdom", STORE="images", MAX_FILE=12*1024*1024;
+  let personalRecords=[], personalUrls=[];
+  function openPersonalDB(){
+    return new Promise((resolve,reject)=>{
+      if(!("indexedDB" in window)) return reject(new Error("المتصفح لا يدعم التخزين المحلي."));
+      const request=indexedDB.open(DB_NAME,1);
+      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE,{keyPath:"id",autoIncrement:true});};
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error||new Error("تعذر فتح المكتبة الخاصة."));
+    });
+  }
+  async function personalWrite(action){
+    const db=await openPersonalDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,"readwrite"); let result;
+      try{result=action(tx.objectStore(STORE));}catch(error){db.close();reject(error);return;}
+      tx.oncomplete=()=>{db.close();resolve(result);};
+      tx.onerror=()=>{db.close();reject(tx.error||new Error("تعذر حفظ التغيير."));};
+      tx.onabort=()=>{db.close();reject(tx.error||new Error("أُلغيت العملية."));};
+    });
+  }
+  async function personalRead(){
+    const db=await openPersonalDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,"readonly"),request=tx.objectStore(STORE).getAll();
+      request.onsuccess=()=>resolve(request.result||[]);
+      request.onerror=()=>reject(request.error||new Error("تعذر قراءة الصور."));
+      tx.oncomplete=()=>db.close();
+      tx.onerror=()=>{db.close();reject(tx.error);};
+    });
+  }
+  const personalCategory=value=>({mosques:"المساجد والعمارة",calligraphy:"الخط والزخرفة",nature:"الطبيعة والتأمل",seasons:"المناسبات الإسلامية",cards:"بطاقات وتصاميم",personal:"صوري الخاصة"})[value]||"صوري الخاصة";
+  function renderPersonal(){
+    personalUrls.forEach(URL.revokeObjectURL);personalUrls=[];
+    const grid=$("personal-grid"); if(!grid)return;
+    const term=($("personal-search")?.value||"").trim().toLocaleLowerCase();
+    const category=$("personal-filter")?.value||"all";
+    const onlyFav=$("personal-favorites")?.getAttribute("aria-pressed")==="true";
+    const visible=personalRecords.filter(item=>(!term||item.name.toLocaleLowerCase().includes(term))&&(category==="all"||item.category===category)&&(!onlyFav||item.favorite));
+    grid.replaceChildren();
+    if(!visible.length){const empty=document.createElement("article");empty.className="empty-state";const h=document.createElement("h3"),p=document.createElement("p");h.textContent=personalRecords.length?"لا توجد صور مطابقة":"مكتبتك الخاصة بانتظار أول صورة";p.textContent=personalRecords.length?"غيّر البحث أو التصنيف أو ألغِ تصفية المفضلة.":"أضف صوراً تملك حق استخدامها لتبدأ مجموعتك.";empty.append(h,p);grid.append(empty);return;}
+    visible.sort((a,b)=>b.createdAt-a.createdAt).forEach(item=>{
+      const card=document.createElement("article");card.className="image-card";
+      const url=URL.createObjectURL(item.blob);personalUrls.push(url);
+      const img=document.createElement("img");img.src=url;img.alt=item.name;img.loading="lazy";img.decoding="async";
+      const meta=document.createElement("div");meta.className="image-meta";const name=document.createElement("strong"),cat=document.createElement("small");name.textContent=item.name;cat.textContent=personalCategory(item.category);meta.append(name,cat);
+      const actions=document.createElement("div");actions.className="image-actions";
+      const fav=document.createElement("button");fav.type="button";fav.textContent=item.favorite?"♥ محفوظة":"♡ المفضلة";fav.setAttribute("aria-pressed",String(Boolean(item.favorite)));
+      fav.addEventListener("click",async()=>{await personalWrite(store=>{const req=store.get(item.id);req.onsuccess=()=>{if(req.result)store.put({...req.result,favorite:!req.result.favorite});};});await refreshPersonal();});
+      const download=document.createElement("button");download.type="button";download.textContent="تنزيل";download.addEventListener("click",()=>{const a=document.createElement("a");a.href=url;a.download=item.name;a.click();});
+      const remove=document.createElement("button");remove.type="button";remove.textContent="حذف";remove.addEventListener("click",async()=>{if(!confirm("هل تريد حذف هذه الصورة من مكتبتك على هذا الجهاز؟"))return;await personalWrite(store=>store.delete(item.id));await refreshPersonal();});
+      actions.append(fav,download,remove);card.append(img,meta,actions);grid.append(card);
+    });
+  }
+  async function refreshPersonal(){try{personalRecords=await personalRead();renderPersonal();}catch(error){$("personal-grid").textContent=error.message||"تعذر تحميل المكتبة الخاصة.";}}
+  $("image-upload").addEventListener("change",async event=>{
+    for(const file of Array.from(event.target.files||[])){
+      if(!/^image\\/(jpeg|png|webp)$/i.test(file.type)||file.size>MAX_FILE){alert("تُقبل صور JPG وPNG وWebP حتى 12 ميجابايت للصورة الواحدة.");continue;}
+      try{await personalWrite(store=>store.add({name:file.name.slice(0,120),blob:file,type:file.type,category:$("upload-category").value,favorite:false,createdAt:Date.now()}));}
+      catch(error){alert(error.message||"تعذر حفظ الصورة. تحقق من مساحة الجهاز.");break;}
+    }
+    event.target.value="";await refreshPersonal();
+  });
+
   $("search-input").addEventListener("input",render);$("category-filter").addEventListener("change",render);
   $("favorites-filter").addEventListener("click",event=>{const active=event.currentTarget.getAttribute("aria-pressed")!=="true";event.currentTarget.setAttribute("aria-pressed",String(active));event.currentTarget.textContent=active?"♥ عرض الكل":"♡ المفضلة فقط";render();});
   $("modal-close").addEventListener("click",closeModal);modal.addEventListener("click",event=>{if(event.target===modal)closeModal();});
