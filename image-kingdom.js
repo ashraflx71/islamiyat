@@ -103,6 +103,9 @@
     });
   }
   async function refreshPersonal(){try{personalRecords=await personalRead();renderPersonal();}catch(error){$("personal-grid").textContent=error.message||"تعذر تحميل المكتبة الخاصة.";}}
+  $("personal-search").addEventListener("input",renderPersonal);
+  $("personal-filter").addEventListener("change",renderPersonal);
+  $("personal-favorites").addEventListener("click",event=>{const active=event.currentTarget.getAttribute("aria-pressed")!=="true";event.currentTarget.setAttribute("aria-pressed",String(active));event.currentTarget.textContent=active?"♥ عرض الكل":"♡ المفضلة فقط";renderPersonal();});
   $("image-upload").addEventListener("change",async event=>{
     for(const file of Array.from(event.target.files||[])){
       if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>MAX_FILE){alert("تُقبل صور JPG وPNG وWebP حتى 12 ميجابايت للصورة الواحدة.");continue;}
