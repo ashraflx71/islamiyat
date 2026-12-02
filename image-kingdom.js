@@ -105,7 +105,7 @@
   async function refreshPersonal(){try{personalRecords=await personalRead();renderPersonal();}catch(error){$("personal-grid").textContent=error.message||"تعذر تحميل المكتبة الخاصة.";}}
   $("image-upload").addEventListener("change",async event=>{
     for(const file of Array.from(event.target.files||[])){
-      if(!/^image\\/(jpeg|png|webp)$/i.test(file.type)||file.size>MAX_FILE){alert("تُقبل صور JPG وPNG وWebP حتى 12 ميجابايت للصورة الواحدة.");continue;}
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>MAX_FILE){alert("تُقبل صور JPG وPNG وWebP حتى 12 ميجابايت للصورة الواحدة.");continue;}
       try{await personalWrite(store=>store.add({name:file.name.slice(0,120),blob:file,type:file.type,category:$("upload-category").value,favorite:false,createdAt:Date.now()}));}
       catch(error){alert(error.message||"تعذر حفظ الصورة. تحقق من مساحة الجهاز.");break;}
     }
