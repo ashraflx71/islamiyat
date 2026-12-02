@@ -261,9 +261,9 @@ const Islamiyat = {
     const decrease = document.getElementById("quran-font-decrease");
     const reset = document.getElementById("quran-font-reset");
     const increase = document.getElementById("quran-font-increase");
-    const minimum = 22;
-    const maximum = 40;
-    const defaultSize = 30;
+    const minimum = 26;
+    const maximum = 46;
+    const defaultSize = 36;
     let fontSize = defaultSize;
 
     try {
