@@ -1913,3 +1913,139 @@ button, a, input, select, textarea { scroll-margin-top: 100px; }
   .category-card { min-height: 245px; }
   .content-section { margin-inline: 8px; padding-inline: 14px; }
 }
+
+/* MOBILE VIEWPORT SAFETY — keep the home hero and controls inside the screen */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+body { min-width: 0; }
+img, video, iframe { max-width: 100%; }
+
+.hero {
+  width: 100%;
+  min-width: 0;
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+.hero::after {
+  background: linear-gradient(90deg, rgba(10, 13, 16, .48), rgba(10, 13, 16, .34));
+}
+.hero-content {
+  display: block;
+  width: min(100%, 760px);
+  max-width: 760px;
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.hero-content h1,
+.hero-content h2,
+.hero-content > p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.hero-content h1 {
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  line-height: 1.4;
+}
+.hero-content h2 {
+  font-size: clamp(1.2rem, 4.5vw, 2rem);
+  line-height: 1.65;
+}
+.hero-content > p {
+  margin-inline: auto;
+  line-height: 2;
+}
+.primary-button,
+.install-app-button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.header-inner,
+.header-actions,
+.brand {
+  min-width: 0;
+}
+.brand-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    min-height: clamp(420px, 72svh, 680px);
+    padding-block: clamp(36px, 8vh, 64px);
+  }
+  .hero-content {
+    margin-inline: auto;
+  }
+  .hero-content > p {
+    font-size: clamp(1rem, 2.8vw, 1.125rem);
+  }
+}
+
+@media (max-width: 520px) {
+  .header-inner {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .brand {
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+  .header-actions {
+    flex: 0 0 auto;
+    gap: 7px;
+  }
+  .brand-text strong { font-size: clamp(1.15rem, 5vw, 1.45rem); }
+  .brand-text small { font-size: 11px; }
+  .language-button,
+  .menu-button {
+    min-height: 44px;
+    padding: 7px 10px;
+  }
+  .hero {
+    min-height: 500px;
+    padding: 38px 16px;
+  }
+  .hero-content h1 { font-size: clamp(2rem, 9vw, 2.8rem); }
+  .hero-content h2 { font-size: clamp(1.15rem, 5vw, 1.55rem); }
+  .hero-content > p { font-size: 16px; line-height: 2; }
+  .install-app-button,
+  .primary-button {
+    width: auto;
+    min-height: 48px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  .content-section,
+  .about-section,
+  .sections-section {
+    width: auto;
+    max-width: calc(100% - 20px);
+    margin-inline: auto;
+  }
+  .content-section { padding-inline: 14px; }
+  .content-items { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 360px) {
+  .header-inner { gap: 5px; padding-inline: 8px; }
+  .brand-symbol { font-size: 25px; }
+  .brand-text strong { font-size: 18px; }
+  .brand-text small { font-size: 10px; }
+  .language-button,
+  .menu-button { padding-inline: 7px; font-size: 14px; }
+  .hero { padding-inline: 12px; }
+  .hero-content h1 { font-size: 2rem; }
+  .hero-content > p { font-size: 15px; }
+}
