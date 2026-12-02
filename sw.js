@@ -39,21 +39,21 @@ self.addEventListener("fetch", event => {
 
   // Cache Pexels photographs after the first successful online load.
   if (request.destination === "image" && url.hostname === "images.pexels.com") {
-    event.respondWith((async () => {
-      const cache = await caches.open(IMAGE_CACHE_NAME);
-      const cached = await cache.match(request);
-      const network = fetch(request).then(response => {
+    const refresh = caches.open(IMAGE_CACHE_NAME).then(cache =>
+      fetch(request).then(response => {
         if (response.ok || response.type === "opaque") {
-          cache.put(request, response.clone()).catch(() => {});
+          return cache.put(request, response.clone()).then(() => response);
         }
         return response;
-      }).catch(() => null);
-      if (cached) {
-        event.waitUntil(network.then(() => undefined));
-        return cached;
-      }
-      return (await network) || new Response("", { status: 504, statusText: "Image unavailable" });
-    })());
+      })
+    );
+    event.waitUntil(refresh.then(() => undefined).catch(() => undefined));
+    event.respondWith(
+      caches.open(IMAGE_CACHE_NAME)
+        .then(cache => cache.match(request))
+        .then(cached => cached || refresh)
+        .catch(() => new Response("", { status: 504, statusText: "Image unavailable" }))
+    );
     return;
   }
 
