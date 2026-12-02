@@ -55,6 +55,8 @@ test("every photograph has a valid local SVG fallback", () => {
 
 test("service worker caches Pexels images and preserves the image cache on activation", () => {
   assert.match(sw, /const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v2"/);
+  assert.match(sw, /const MAX_CACHED_IMAGES = 40/);
+  assert.match(sw, /keys\.slice\(0, Math\.max\(0, keys\.length - MAX_CACHED_IMAGES\)\)/);
   assert.match(sw, /request\.destination === "image"/);
   assert.match(sw, /url\.hostname === "images\.pexels\.com"/);
   assert.match(sw, /event\.waitUntil\(refresh/);
