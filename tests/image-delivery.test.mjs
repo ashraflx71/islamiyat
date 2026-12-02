@@ -31,6 +31,14 @@ test("all ten category cards have distinct compressed Pexels photographs", () =>
   }
 });
 
+
+test("category photographs are curated from verified Islamic-themed Pexels pages", () => {
+  const cards = imageTags().filter(tag => tag.includes('class="category-photo"'));
+  const ids = cards.map(tag => sourceOf(tag).match(/photos\\/(\\d+)\\//)?.[1]);
+  assert.deepEqual(ids, ["36513378", "29780228", "36211949", "36593822", "34993385", "34925667", "34317177", "31607767", "29183998", "36025130"]);
+  assert.match(html, /image-credits[\\s\\S]*pexels\\.com\\/photo\\//);
+});
+
 test("every photograph has a valid local SVG fallback", () => {
   const photos = imageTags().filter(tag =>
     tag.includes('class="hero-photo"') ||
@@ -61,8 +69,8 @@ test("image CSS keeps photographs visible and cropped consistently", () => {
 });
 
 test("HTML references versioned assets to bypass stale mobile caches", () => {
-  assert.match(html, /style\.css\?v=20261202-final-image-delivery-1/);
-  assert.match(html, /content-sections\.js\?v=20261202-final-image-delivery-1/);
-  assert.match(html, /app\.js\?v=20261202-final-image-delivery-1/);
-  assert.match(html, /pwa\.js\?v=20261202-final-image-delivery-1/);
+  assert.match(html, /style\.css\?v=20261202-curated-islamic-images-2/);
+  assert.match(html, /content-sections\.js\?v=20261202-curated-islamic-images-2/);
+  assert.match(html, /app\.js\?v=20261202-curated-islamic-images-2/);
+  assert.match(html, /pwa\.js\?v=20261202-curated-islamic-images-2/);
 });
