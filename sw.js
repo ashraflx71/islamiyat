@@ -1,30 +1,15 @@
-const CACHE_NAME = "islamiyat-pwa-v13-pexels-photo-fallbacks";
+const CACHE_NAME = "islamiyat-pwa-v14-image-delivery";
+const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v1";
 const CORE_FILES = [
-  "./",
-  "./index.html",
-  "./style.css",
-  "./supabase-config.js",
-  "./content-sections.js",
-  "./app.js",
-  "./pwa.js",
-  "./manifest.json",
-  "./icon.svg",
-  "./video-studio.html",
-  "./video-studio.css",
-  "./video-studio.js",
-  "./image-kingdom.html",
-  "./image-kingdom.css",
-  "./image-kingdom.js",
-  "./assets/islamic/hero.svg",
-  "./assets/islamic/quran.svg",
-  "./assets/islamic/hadith.svg",
-  "./assets/islamic/adhkar.svg",
-  "./assets/islamic/dua.svg",
-  "./assets/islamic/tafsir.svg",
-  "./assets/islamic/seerah.svg",
-  "./assets/islamic/fiqh.svg",
-  "./assets/islamic/articles.svg",
-  "./assets/islamic/library.svg",
+  "./", "./index.html", "./style.css", "./supabase-config.js",
+  "./content-sections.js", "./app.js", "./pwa.js", "./manifest.json",
+  "./icon.svg", "./video-studio.html", "./video-studio.css", "./video-studio.js",
+  "./image-kingdom.html", "./image-kingdom.css", "./image-kingdom.js",
+  "./assets/islamic/hero.svg", "./assets/islamic/quran.svg",
+  "./assets/islamic/hadith.svg", "./assets/islamic/adhkar.svg",
+  "./assets/islamic/dua.svg", "./assets/islamic/tafsir.svg",
+  "./assets/islamic/seerah.svg", "./assets/islamic/fiqh.svg",
+  "./assets/islamic/articles.svg", "./assets/islamic/library.svg",
   "./assets/islamic/gallery.svg"
 ];
 
@@ -40,7 +25,8 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        keys.filter(key => ![CACHE_NAME, IMAGE_CACHE_NAME].includes(key))
+          .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -49,8 +35,28 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
+
+  // Cache Pexels photographs after the first successful online load.
+  if (request.destination === "image" && url.hostname === "images.pexels.com") {
+    event.respondWith((async () => {
+      const cache = await caches.open(IMAGE_CACHE_NAME);
+      const cached = await cache.match(request);
+      const network = fetch(request).then(response => {
+        if (response.ok || response.type === "opaque") {
+          cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      }).catch(() => null);
+      if (cached) {
+        event.waitUntil(network.then(() => undefined));
+        return cached;
+      }
+      return (await network) || new Response("", { status: 504, statusText: "Image unavailable" });
+    })());
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
@@ -68,7 +74,6 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Prefer fresh application code, but retain the cached copy for offline use.
   if (["script", "style"].includes(request.destination)) {
     event.respondWith(
       fetch(request)
