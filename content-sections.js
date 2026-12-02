@@ -333,8 +333,15 @@
   });
   languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function bootContentLibraries() {
     setupQuranFontControls();
     load();
-  });
+  }
+
+  // Support normal loading and late execution after a cached-page restore.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootContentLibraries, { once: true });
+  } else {
+    bootContentLibraries();
+  }
 })();
