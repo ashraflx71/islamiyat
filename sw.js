@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v14-image-delivery";
+const CACHE_NAME = "islamiyat-pwa-v15-curated-images";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v2";
 const CORE_FILES = [
   "./", "./index.html", "./style.css", "./supabase-config.js",
