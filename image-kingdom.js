@@ -35,7 +35,7 @@
       const card=document.createElement("article");card.className="image-card";
       const open=document.createElement("button");open.type="button";open.className="gallery-image-button";open.setAttribute("aria-label","عرض "+item.name);
       const img=document.createElement("img");img.src=item.src;img.alt=item.name;img.loading="lazy";img.decoding="async";
-      img.addEventListener("error",()=>{img.alt="صورة إسلامية بديلة";img.src="./assets/islamic/gallery.svg";img.classList.add("image-unavailable");},{once:true});
+      img.addEventListener("error",()=>{item.imageFailed=true;img.alt="صورة إسلامية بديلة";img.src="./assets/islamic/gallery.svg";img.classList.add("image-unavailable");},{once:true});
       open.append(img);open.addEventListener("click",()=>showImage(item));
       const meta=document.createElement("div");meta.className="image-meta";const title=document.createElement("strong"),tag=document.createElement("small");title.textContent=item.name;tag.textContent=labels[item.category]+" · تصوير "+item.author;const credit=document.createElement("small");credit.textContent="تصوير: "+item.author;meta.append(title,tag,credit);
       const actions=document.createElement("div");actions.className="image-actions";
@@ -44,7 +44,7 @@
       actions.append(fav,source);card.append(open,meta,actions);grid.append(card);
     });
   }
-  function showImage(item){$("modal-image").src=item.src;$("modal-image").alt=item.name;$("modal-caption").textContent=item.name+" — تصوير "+item.author;$("modal-source").href=item.page;$("modal-source").textContent="صفحة الصورة والمصور على Pexels";modal.hidden=false;$("modal-close").focus();}
+  function showImage(item){const modalImage=$("modal-image");modalImage.onerror=()=>{modalImage.onerror=null;modalImage.src="./assets/islamic/gallery.svg";modalImage.classList.add("image-unavailable");};modalImage.classList.remove("image-unavailable");modalImage.src=item.imageFailed?"./assets/islamic/gallery.svg":item.src;modalImage.alt=item.name;$("modal-caption").textContent=item.name+" — تصوير "+item.author;$("modal-source").href=item.page;$("modal-source").textContent="صفحة الصورة والمصور على Pexels";modal.hidden=false;$("modal-close").focus();}
   function closeModal(){modal.hidden=true;$("modal-image").removeAttribute("src");}
   $("search-input").addEventListener("input",render);$("category-filter").addEventListener("change",render);
   $("favorites-filter").addEventListener("click",event=>{const active=event.currentTarget.getAttribute("aria-pressed")!=="true";event.currentTarget.setAttribute("aria-pressed",String(active));event.currentTarget.textContent=active?"♥ عرض الكل":"♡ المفضلة فقط";render();});
