@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v16-image-cache-recovery";
+const CACHE_NAME = "islamiyat-pwa-v17-readable-sections";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v3";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
