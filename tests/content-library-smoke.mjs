@@ -27,5 +27,5 @@ assert.doesNotMatch(source, /function setupQuranFontControls/);
 assert.match(source, /noopener noreferrer/);
 assert.match(source, /\.range\(from, from \+ pageSize - 1\)/);
 assert.doesNotMatch(source, /\.limit\(200\)/);
-assert.match(worker, /islamiyat-pwa-v14-image-delivery/);
+assert.match(worker, /islamiyat-pwa-v15-curated-images/);
 console.log("Islamiyat content-library smoke checks passed.");
