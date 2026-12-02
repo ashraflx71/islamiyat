@@ -1378,11 +1378,9 @@ main,
 }
 
 
-/* ISLAMIYAT VISUAL ENHANCEMENT — decorative, responsive remote images */
+/* ISLAMIYAT VISUAL ENHANCEMENT — local artwork is provided by img elements */
 .hero {
-  background-image:
-    linear-gradient(110deg, rgba(24, 29, 34, .88), rgba(24, 29, 34, .58)),
-    url("https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Cairo_Mosque_Egypt_Islam_Architecture.jpg/960px-Cairo_Mosque_Egypt_Islam_Architecture.jpg");
+  background-image: linear-gradient(110deg, rgba(24, 29, 34, .88), rgba(24, 29, 34, .58));
   background-size: cover;
   background-position: center 48%;
 }
