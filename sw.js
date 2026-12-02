@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v7-image-host-fix";
+const CACHE_NAME = "islamiyat-pwa-v9-sections-loader-fix";
 const CORE_FILES = [
   "./",
   "./index.html",
