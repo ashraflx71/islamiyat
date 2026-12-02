@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v11-local-islamic-art";
+const CACHE_NAME = "islamiyat-pwa-v13-pexels-photo-fallbacks";
 const CORE_FILES = [
   "./",
   "./index.html",
