@@ -1378,11 +1378,11 @@ main,
 }
 
 
-/* ISLAMIYAT VISUAL ENHANCEMENT — decorative, responsive remote images */
+/* PREMIUM ISLAMIC VISUAL IDENTITY — distinct image-led category cards */
 .hero {
   background-image:
-    linear-gradient(110deg, rgba(24, 29, 34, .88), rgba(24, 29, 34, .58)),
-    url("https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Cairo_Mosque_Egypt_Islam_Architecture.jpg/960px-Cairo_Mosque_Egypt_Islam_Architecture.jpg");
+    linear-gradient(110deg, rgba(8, 24, 43, .88), rgba(8, 24, 43, .48)),
+    url("https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1800&q=85");
   background-size: cover;
   background-position: center 48%;
 }
@@ -1391,121 +1391,119 @@ main,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(0deg, rgba(20,24,29,.25), transparent 55%);
+  background: linear-gradient(0deg, rgba(8,18,32,.32), transparent 58%);
 }
 .category-card {
   overflow: hidden;
-  padding-top: 142px;
+  isolation: isolate;
+  padding: 190px 20px 28px;
+  min-height: 330px;
+  border: 1px solid rgba(197,164,91,.42);
+  border-radius: 20px;
+  background: linear-gradient(180deg,#10263b 0%,#fff 58%);
+  box-shadow: 0 12px 30px rgba(12,30,48,.10);
+  transition: transform .28s ease, box-shadow .28s ease;
 }
 .category-card::before {
   content: "";
   position: absolute;
+  z-index: -2;
   inset: 0 0 auto;
-  height: 112px;
+  height: 174px;
   background-size: cover;
   background-position: center;
-  background-color: #343a40;
+  background-color: #10263b;
+  transform: scale(1);
+  transition: transform .5s ease;
 }
 .category-card::after {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 0 0 auto;
-  height: 112px;
-  background: linear-gradient(0deg, rgba(20,24,29,.28), rgba(20,24,29,.02));
+  height: 174px;
+  background: linear-gradient(180deg,rgba(5,17,31,.04) 35%,rgba(5,17,31,.64));
   pointer-events: none;
 }
-.category-card:nth-child(1)::before,
-.category-card:nth-child(5)::before {
-  background-image: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Qur%27an_Manuscript_MET_DP240254.jpg/1280px-Qur%27an_Manuscript_MET_DP240254.jpg");
+.category-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 18px 38px rgba(12,30,48,.18);
+  border-color: #c5a45b;
 }
-.category-card:nth-child(2)::before,
-.category-card:nth-child(6)::before,
-.category-card:nth-child(8)::before {
-  background-image: url("https://upload.wikimedia.org/wikipedia/commons/0/08/Umayyad_Mosque_courtyard_and_main_prayer_hall_facade%2C_Damascus.jpg");
-}
-.category-card:nth-child(3)::before,
-.category-card:nth-child(4)::before,
-.category-card:nth-child(9)::before {
-  background-image: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Abu_Hanifa_Mosque_muqarnas.jpg/960px-Abu_Hanifa_Mosque_muqarnas.jpg");
-}
-.category-card:nth-child(7)::before,
-.category-card:nth-child(10)::before {
-  background-image: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Ubudiah_Mosque_interior_dome.jpg/960px-Ubudiah_Mosque_interior_dome.jpg");
-}
+.category-card:hover::before { transform: scale(1.06); }
+.category-card:nth-child(1)::before { background-image:url("https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=900&q=82"); }
+.category-card:nth-child(2)::before { background-image:url("https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=900&q=82"); }
+.category-card:nth-child(3)::before { background-image:url("https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=900&q=82"); }
+.category-card:nth-child(4)::before { background-image:url("https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=900&q=82"); }
+.category-card:nth-child(5)::before { background-image:url("https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=900&q=82"); }
+.category-card:nth-child(6)::before { background-image:url("https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=900&q=82"); }
+.category-card:nth-child(7)::before { background-image:url("https://images.unsplash.com/photo-1564769662533-4f00a87b4056?auto=format&fit=crop&w=900&q=82"); }
+.category-card:nth-child(8)::before { background-image:url("https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=900&q=82"); }
+.category-card:nth-child(9)::before { background-image:url("https://images.unsplash.com/photo-1506784983877-455d9de4b3c5?auto=format&fit=crop&w=900&q=82"); }
+.category-card:nth-child(10)::before { background-image:url("https://images.unsplash.com/photo-1512632578888-169bbbc64f33?auto=format&fit=crop&w=900&q=82"); }
 .category-symbol {
-  position: relative;
-  z-index: 1;
-  margin-top: 0;
+  display:block;
+  position:relative;
+  z-index:1;
+  margin:0 auto 8px;
+  color:#b08b43;
+  font-size:34px;
 }
-.category-card h3,
-.category-card p,
-.category-card .card-arrow {
-  position: relative;
-  z-index: 1;
+.category-card h3,.category-card p,.category-card .card-arrow {
+  position:relative;
+  z-index:1;
 }
+.category-card h3 { color:#17324b; font-size:19px; }
+.category-card p { color:#344454; font-size:15px; }
+.card-arrow { color:#9b762f; }
 .content-section {
-  overflow: hidden;
-  padding-top: 205px;
+  position:relative;
+  overflow:hidden;
+  padding-top:220px;
+  isolation:isolate;
 }
 .content-section::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 170px;
-  background-size: cover;
-  background-position: center 48%;
-  background-color: #343a40;
+  content:"";
+  position:absolute;
+  z-index:-2;
+  inset:0 0 auto;
+  height:184px;
+  background-size:cover;
+  background-position:center 48%;
+  background-color:#10263b;
 }
 .content-section::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 170px;
-  pointer-events: none;
-  background: linear-gradient(0deg, rgba(24,29,34,.36), rgba(24,29,34,.02));
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 0 auto;
+  height:184px;
+  background:linear-gradient(180deg,rgba(5,17,31,.12),rgba(5,17,31,.64));
+  pointer-events:none;
 }
-#quran::before {
-  background-image: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Qur%27an_Manuscript_MET_DP240254.jpg/1280px-Qur%27an_Manuscript_MET_DP240254.jpg");
+#quran::before { background-image:url("https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=1400&q=85"); }
+#hadith::before { background-image:url("https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1400&q=85"); }
+#adhkar::before { background-image:url("https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1400&q=85"); }
+#dua::before { background-image:url("https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=1400&q=85"); }
+#tafsir::before { background-image:url("https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=1400&q=85"); }
+#seerah::before { background-image:url("https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1400&q=85"); }
+#fiqh::before { background-image:url("https://images.unsplash.com/photo-1564769662533-4f00a87b4056?auto=format&fit=crop&w=1400&q=85"); }
+#articles::before { background-image:url("https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1400&q=85"); }
+#library::before { background-image:url("https://images.unsplash.com/photo-1506784983877-455d9de4b3c5?auto=format&fit=crop&w=1400&q=85"); }
+.content-section > * { position:relative; z-index:1; }
+.content-section .content-items,.content-section .quran-content { position:relative; z-index:1; }
+@media (max-width: 700px) {
+  .categories-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+  .category-card { min-height:290px; padding:150px 13px 22px; border-radius:16px; }
+  .category-card::before,.category-card::after { height:136px; }
+  .category-card h3 { font-size:16px; }
+  .category-card p { font-size:14px; line-height:1.8; }
+  .content-section { padding-top:178px; }
+  .content-section::before,.content-section::after { height:148px; }
 }
-#hadith::before, #seerah::before {
-  background-image: url("https://upload.wikimedia.org/wikipedia/commons/0/08/Umayyad_Mosque_courtyard_and_main_prayer_hall_facade%2C_Damascus.jpg");
-}
-#adhkar::before, #dua::before {
-  background-image: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Abu_Hanifa_Mosque_muqarnas.jpg/960px-Abu_Hanifa_Mosque_muqarnas.jpg");
-}
-#tafsir::before, #library::before {
-  background-image: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Qur%27an_Manuscript_MET_DP240254.jpg/1280px-Qur%27an_Manuscript_MET_DP240254.jpg");
-}
-#fiqh::before, #articles::before {
-  background-image: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Ubudiah_Mosque_interior_dome.jpg/960px-Ubudiah_Mosque_interior_dome.jpg");
-}
-.content-section > * {
-  position: relative;
-  z-index: 1;
-}
-.content-section .content-items,
-.content-section .quran-content {
-  position: relative;
-  z-index: 1;
-}
-@media (max-width: 520px) {
-  .hero {
-    background-position: center;
-  }
-  .category-card {
-    padding-top: 132px;
-  }
-  .category-card::before,
-  .category-card::after {
-    height: 102px;
-  }
-  .content-section {
-    padding-top: 170px;
-  }
-  .content-section::before,
-  .content-section::after {
-    height: 140px;
-  }
+@media (max-width: 360px) {
+  .categories-grid { grid-template-columns:1fr; }
+  .category-card { min-height:270px; }
 }
 
 
