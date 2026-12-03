@@ -88,7 +88,7 @@ test("HTML references versioned assets to bypass stale mobile caches", () => {
   assert.match(html, /await loadScript\("supabase-config\.js\?v=20261203-sdk-loader-v3"\)/);
   assert.match(html, /await loadScript\("content-sections\.js\?v=20261203-sdk-loader-v3"\)/);
   assert.match(html, /await loadScript\("app\.js\?v=20261203-sdk-loader-v3"\)/);
-  assert.match(html, /await loadScript\("pwa\.js\?v=20261203-sdk-loader-v3"\)/);
+  assert.match(html, /loadScript\("pwa\.js\?v=20261203-sdk-loader-v3"\)\s*\.catch\(error => console\.warn\("PWA script unavailable:", error\)\)/);
   assert.doesNotMatch(html, /document\.write\(/);
 });
 
