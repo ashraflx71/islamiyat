@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v18-stable-layout";
+const CACHE_NAME = "islamiyat-pwa-v19-homepage-video-studio";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
