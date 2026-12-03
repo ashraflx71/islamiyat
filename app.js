@@ -856,7 +856,8 @@ const Islamiyat = {
         Number(select.value),
         details,
         verses,
-        status
+        status,
+        downloadButton
       );
     });
 
@@ -864,7 +865,8 @@ const Islamiyat = {
       Number(select.value),
       details,
       verses,
-      status
+      status,
+      downloadButton
     );
   },
 
@@ -872,7 +874,7 @@ const Islamiyat = {
    * LOAD VERSES
    */
 
-  async loadSurahVerses(surahNumber, details, verses, status) {
+  async loadSurahVerses(surahNumber, details, verses, status, downloadButton) {
     const client = window.supabaseClient;
     const t = this.translations[this.language];
     const quranContainer = document.getElementById("quran-content");
