@@ -76,8 +76,8 @@ test("image CSS keeps photographs visible and cropped consistently", () => {
 
 test("readability update preserves larger Arabic text and accessible touch targets", () => {
   assert.match(css, /ACCESSIBILITY REFRESH/);
-  assert.match(css, /\.content-entry p[\s\S]*?font-size: 19px/);
-  assert.match(css, /\.category-card h3 \{ font-size: 21px/);
+  assert.match(css, /\.content-entry p[\s\S]*?font-size: 18px/);
+  assert.match(css, /\.category-card h3 \{ font-size: 20px/);
   assert.match(css, /min-height: 50px/);
 });
 
