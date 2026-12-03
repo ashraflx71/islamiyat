@@ -1859,3 +1859,5 @@ img, video, iframe { max-width: 100%; }
   text-align: center;
 }
 .quran-reading-tools button { min-height: 50px; }
+
+.hero-content h1 { font-size: clamp(2rem, 8vw, 3.5rem); }
