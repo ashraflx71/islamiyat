@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v24-install-fix";
+const CACHE_NAME = "islamiyat-pwa-v25-quran-download-install";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
