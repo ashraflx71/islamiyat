@@ -798,7 +798,8 @@ const Islamiyat = {
     const downloadButton = document.createElement("button");
     downloadButton.type = "button";
     downloadButton.className = "quran-download-button";
-    downloadButton.textContent = "⬇ " + t.downloadSurah;
+    downloadButton.textContent = "⬇ تنزيل السورة إلى الهاتف";
+    downloadButton.setAttribute("aria-label", "تنزيل السورة المحددة إلى الهاتف بصيغة TXT");
     downloadButton.disabled = true;
 
     const details = document.createElement("div");
@@ -861,9 +862,15 @@ const Islamiyat = {
         link.click();
         link.remove();
 
-        status.textContent = "بدأ تنزيل السورة بصيغة TXT. ستجد الملف في مجلد «التنزيلات» على هاتفك.";
-        // Keep the Blob URL alive long enough for Android Chrome to start the download.
-        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        status.replaceChildren(document.createTextNode("تم تجهيز ملف السورة. إذا لم يبدأ التنزيل تلقائيًا، اضغط الرابط التالي: "));
+        const fallbackLink = document.createElement("a");
+        fallbackLink.href = objectUrl;
+        fallbackLink.download = "islamiyat-surah-" + selectedSurah.surah_number + ".txt";
+        fallbackLink.textContent = "حفظ السورة على الهاتف";
+        fallbackLink.className = "quran-download-fallback";
+        status.appendChild(fallbackLink);
+        // Keep the download link available briefly for Android browsers.
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 300000);
       } catch (error) {
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         console.error("Islamiyat Quran download error:", error);
