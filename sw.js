@@ -1,9 +1,9 @@
-const CACHE_NAME = "islamiyat-pwa-v19-homepage-video-studio";
+const CACHE_NAME = "islamiyat-pwa-v20-quran-integrity";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
   "./", "./index.html", "./style.css", "./supabase-config.js",
-  "./content-sections.js", "./app.js", "./pwa.js", "./manifest.json",
+  "./content-sections.js", "./quran-integrity.js", "./app.js", "./pwa.js", "./manifest.json",
   "./icon.svg", "./video-studio.html", "./video-studio.css", "./video-studio.js",
   "./image-kingdom.html", "./image-kingdom.css", "./image-kingdom.js",
   "./assets/islamic/hero.svg", "./assets/islamic/quran.svg",
