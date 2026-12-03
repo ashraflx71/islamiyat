@@ -1,5 +1,5 @@
-const CACHE_NAME = "islamiyat-pwa-v17-readable-sections";
-const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v3";
+const CACHE_NAME = "islamiyat-pwa-v18-stable-layout";
+const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
   "./", "./index.html", "./style.css", "./supabase-config.js",
