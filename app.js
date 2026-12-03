@@ -24,7 +24,7 @@ const Islamiyat = {
     ar: {
       brand: "إسلاميات",
       tagline: "نور العلم والذكر والهداية",
-      nav: ["الرئيسية", "الأقسام", "القرآن الكريم", "عن المنصة", "استوديو الفيديو", "مملكة الصور"],
+      nav: ["الرئيسية", "القرآن الكريم", "الأقسام", "عن المنصة", "استوديو الفيديو", "مملكة الصور"],
       languageButton: "English",
       menuLabel: "فتح القائمة",
 
@@ -35,7 +35,7 @@ const Islamiyat = {
       heroDescription:
         "رحلة إيمانية تجمع القرآن الكريم والسنة النبوية والأذكار والأدعية والعلوم الإسلامية في مكان واحد، بمصادر موثوقة وتجربة رقمية تليق بعظمة العلم النافع.",
 
-      discover: "اكتشف أقسام المنصة",
+      discover: "اذهب إلى القرآن الكريم",
 
       searchPlaceholder: "ابحث في أقسام إسلاميات...",
       searchLabel: "بحث",
@@ -131,7 +131,7 @@ const Islamiyat = {
       brand: "Islamiyat",
       tagline: "The Light of Knowledge, Remembrance and Guidance",
 
-      nav: ["Home", "Sections", "The Holy Quran", "About", "Video Studio", "Image Kingdom"],
+      nav: ["Home", "The Holy Quran", "Sections", "About", "Video Studio", "Image Kingdom"],
       languageButton: "العربية",
       menuLabel: "Open menu",
 
@@ -142,7 +142,7 @@ const Islamiyat = {
       heroDescription:
         "A spiritual journey bringing together the Holy Quran, Prophetic Sunnah, remembrance, supplications and Islamic knowledge in one trusted place.",
 
-      discover: "Explore Our Sections",
+      discover: "Go to the Holy Quran",
 
       searchPlaceholder: "Search Islamiyat sections...",
       searchLabel: "Search",
@@ -402,7 +402,7 @@ const Islamiyat = {
       search.setAttribute("aria-label", t.searchLabel);
     }
 
-    this.setText(".section-eyebrow", t.journey, 0);
+    this.setText(".sections-section .section-eyebrow", t.journey);
 
     this.setText(
       ".sections-section .section-heading h2",
