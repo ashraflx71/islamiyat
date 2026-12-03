@@ -24,9 +24,9 @@
     return;
   }
 
-  // iOS does not expose beforeinstallprompt; show the manual Add to Home Screen guide.
-  if (isIOS) installButton.hidden = false;
-  else installButton.hidden = !supportsInstallApi;
+  // Always show the install entry point on mobile. Browsers that support
+  // beforeinstallprompt get the native prompt; others get clear manual steps.
+  installButton.hidden = false;
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
@@ -67,8 +67,7 @@
         return;
       }
 
-      installButton.hidden = true;
-      alert("المتصفح لم يجهّز نافذة التثبيت بعد. افتح الرابط في Google Chrome، ثم من القائمة ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». لا يمكن للموقع تثبيت نفسه دون موافقتك.");
+      alert("لتثبيت إسلاميات على هاتفك: افتح قائمة Chrome ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وافق على الإضافة ليظهر التطبيق على شاشة هاتفك.");
     } catch (error) {
       console.warn("Islamiyat install request:", error);
       alert("تعذر بدء التثبيت الآن. افتح قائمة Chrome ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");

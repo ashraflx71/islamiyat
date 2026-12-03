@@ -801,6 +801,13 @@ const Islamiyat = {
     downloadButton.textContent = "⬇ " + t.downloadSurah;
     downloadButton.disabled = true;
 
+    const fullDownloadButton = document.createElement("button");
+    fullDownloadButton.type = "button";
+    fullDownloadButton.className = "quran-download-button quran-full-download-button";
+    fullDownloadButton.textContent = this.language === "ar"
+      ? "⬇ تنزيل القرآن الكريم كاملًا (114 سورة)"
+      : "⬇ Download the complete Quran (114 Surahs)";
+
     const details = document.createElement("div");
     details.className = "quran-surah-details";
 
@@ -815,6 +822,7 @@ const Islamiyat = {
       label,
       select,
       downloadButton,
+      fullDownloadButton,
       details,
       status,
       verses
@@ -822,6 +830,92 @@ const Islamiyat = {
 
     container.appendChild(wrapper);
 
+
+    fullDownloadButton.addEventListener("click", async () => {
+      fullDownloadButton.disabled = true;
+      const originalLabel = fullDownloadButton.textContent;
+      status.textContent = this.language === "ar"
+        ? "جارٍ تجهيز نص القرآن كاملًا والتحقق من ترتيب الآيات..."
+        : "Preparing and verifying the complete Quran text...";
+      try {
+        const client = window.supabaseClient;
+        if (!client) throw new Error("Supabase client unavailable");
+        const allVerses = [];
+        const pageSize = 1000;
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await client
+            .from("quran_verses")
+            .select("surah_number,ayah_number,text_uthmani")
+            .order("surah_number", { ascending: true })
+            .order("ayah_number", { ascending: true })
+            .range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          if (!Array.isArray(data) || data.length === 0) break;
+          allVerses.push(...data);
+          status.textContent = this.language === "ar"
+            ? "جارٍ تحميل الآيات والتحقق منها: " + allVerses.length
+            : "Loading and verifying verses: " + allVerses.length;
+          if (data.length < pageSize) break;
+        }
+
+        const orderedSurahs = [...this.quranSurahs].sort(
+          (a, b) => Number(a.surah_number) - Number(b.surah_number)
+        );
+        if (orderedSurahs.length !== 114 || allVerses.length !== 6236) {
+          throw new Error("Unexpected Quran record count: " + allVerses.length);
+        }
+
+        const grouped = new Map();
+        for (const verse of allVerses) {
+          const number = Number(verse.surah_number);
+          if (!grouped.has(number)) grouped.set(number, []);
+          grouped.get(number).push(verse);
+        }
+
+        const output = ["إسلاميات | القرآن الكريم كاملًا", "114 سورة | 6236 آية", ""];
+        for (const surahInfo of orderedSurahs) {
+          const number = Number(surahInfo.surah_number);
+          const versesForSurah = grouped.get(number) || [];
+          const integrity = window.IslamiyatQuranIntegrity?.validateVerses(
+            versesForSurah,
+            surahInfo.ayah_count
+          );
+          if (!integrity?.valid) {
+            throw new Error("Quran integrity check failed for surah " + number);
+          }
+          output.push("سورة " + surahInfo.name_ar);
+          output.push(...versesForSurah.map(
+            verse => verse.text_uthmani + " ﴿" + verse.ayah_number + "﴾"
+          ));
+          output.push("");
+        }
+
+        const blob = new Blob(["\uFEFF", output.join("\n")], {
+          type: "text/plain;charset=utf-8"
+        });
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = "islamiyat-holy-quran-complete-114-surahs.txt";
+        link.rel = "noopener";
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        status.textContent = this.language === "ar"
+          ? "تم تجهيز القرآن كاملًا وبدأ التنزيل. افتح مجلد التنزيلات في هاتفك."
+          : "The complete Quran download has started. Check your Downloads folder.";
+      } catch (error) {
+        console.error("Complete Quran download failed:", error);
+        status.textContent = this.language === "ar"
+          ? "لم يكتمل التنزيل حفاظًا على صحة النص. تحقق من اتصال الإنترنت وقاعدة البيانات ثم أعد المحاولة."
+          : "Download stopped to protect Quran accuracy. Check the connection and database, then retry.";
+      } finally {
+        fullDownloadButton.disabled = false;
+        fullDownloadButton.textContent = originalLabel;
+      }
+    });
 
     downloadButton.addEventListener("click", () => {
       const verseTexts = Array.from(
