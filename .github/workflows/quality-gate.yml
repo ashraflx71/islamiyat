@@ -44,5 +44,6 @@ jobs:
       - name: Run project smoke checks
         run: |
           node tests/content-library-smoke.mjs
+          node tests/quran-integrity-smoke.mjs
           node tests/video-studio-smoke.mjs
           node --test tests/image-delivery.test.mjs
