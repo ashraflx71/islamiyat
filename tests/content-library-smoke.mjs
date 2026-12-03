@@ -38,8 +38,10 @@ assert.match(source, /\.range\(from, from \+ pageSize - 1\)/);
 assert.doesNotMatch(source, /\.limit\(200\)/);
 
 // Image-cache recovery contract: only successful image responses are cached.
-assert.match(worker, /islamiyat-pwa-v19-homepage-video-studio/);
+assert.match(worker, /islamiyat-pwa-v20-quran-integrity/);
 assert.match(worker, /islamiyat-pwa-images-v4/);
+assert.match(worker, /\.\/quran-integrity\.js/);
+assert.match(html, /quran-integrity\.js\?v=20261203-quran-guard-v1/);
 assert.match(worker, /if \(response\.ok\)\s*\{/);
 assert.doesNotMatch(worker, /response\.type === "opaque"/);
 
