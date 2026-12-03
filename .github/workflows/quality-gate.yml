@@ -1,0 +1,48 @@
+name: Islamiyat Quality Gate
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: islamiyat-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Syntax, content and asset integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check content-sections.js
+          node --check pwa.js
+          node --check sw.js
+          node --check supabase-config.js
+          node --check video-studio.js
+          node --check image-kingdom.js
+
+      - name: Validate manifest
+        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.json', 'utf8'))"
+
+      - name: Run project smoke checks
+        run: |
+          node tests/content-library-smoke.mjs
+          node tests/video-studio-smoke.mjs
+          node --test tests/image-delivery.test.mjs
