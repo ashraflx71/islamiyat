@@ -31,7 +31,6 @@ test("all ten category cards have distinct compressed Pexels photographs", () =>
   }
 });
 
-
 test("category photographs are curated from verified Islamic-themed Pexels pages", () => {
   const cards = imageTags().filter(tag => tag.includes('class="category-photo"'));
   const ids = cards.map(tag => sourceOf(tag).match(/photos\/(\d+)\//)?.[1]);
@@ -48,18 +47,21 @@ test("every photograph has a valid local SVG fallback", () => {
   assert.ok(photos.length >= 20);
   for (const tag of photos) {
     const fallback = fallbackOf(tag);
-    assert.ok(fallback, `missing fallback on ${tag.slice(0, 100)}`);
-    assert.ok(existsSync(resolve(root, "assets/islamic", fallback)), `missing local fallback: ${fallback}`);
+    assert.ok(fallback, "missing fallback on " + tag.slice(0, 100));
+    assert.ok(existsSync(resolve(root, "assets/islamic", fallback)), "missing local fallback: " + fallback);
   }
 });
 
-test("service worker caches Pexels images and preserves the image cache on activation", () => {
-  assert.match(sw, /const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v2"/);
+test("service worker caches only successful Pexels images and preserves the new image cache on activation", () => {
+  assert.match(sw, /const CACHE_NAME = "islamiyat-pwa-v17-readable-sections"/);
+  assert.match(sw, /const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v3"/);
   assert.match(sw, /const MAX_CACHED_IMAGES = 40/);
   assert.match(sw, /keys\.slice\(0, Math\.max\(0, keys\.length - MAX_CACHED_IMAGES\)\)/);
   assert.match(sw, /request\.destination === "image"/);
   assert.match(sw, /url\.hostname === "images\.pexels\.com"/);
   assert.match(sw, /event\.waitUntil\(refresh/);
+  assert.match(sw, /if \(response\.ok\)\s*\{/);
+  assert.doesNotMatch(sw, /response\.type === "opaque"/);
   assert.match(sw, /cache\.put\(request, response\.clone\(\)\)/);
   assert.match(sw, /\.then\(\(\) => cache\.keys\(\)\)/);
   assert.match(sw, /\.then\(keys => Promise\.all\(/);
@@ -72,9 +74,36 @@ test("image CSS keeps photographs visible and cropped consistently", () => {
   assert.match(css, /\.section-photo[\s\S]*?object-fit:\s*cover/);
 });
 
+test("readability update preserves larger Arabic text and accessible touch targets", () => {
+  assert.match(css, /ACCESSIBILITY REFRESH/);
+  assert.match(css, /\.content-entry p[\s\S]*?font-size: 19px/);
+  assert.match(css, /\.category-card h3 \{ font-size: 21px/);
+  assert.match(css, /min-height: 50px/);
+});
+
 test("HTML references versioned assets to bypass stale mobile caches", () => {
-  assert.match(html, /style\.css\?v=20261202-curated-islamic-images-2/);
-  assert.match(html, /content-sections\.js\?v=20261202-curated-islamic-images-2/);
-  assert.match(html, /app\.js\?v=20261202-curated-islamic-images-2/);
-  assert.match(html, /pwa\.js\?v=20261202-curated-islamic-images-2/);
+  assert.match(html, /style\.css\?v=20261202-mobile-fit-v1/);
+  assert.match(html, /supabase-config\.js\?v=20261202-readable-sections-v1/);
+  assert.match(html, /content-sections\.js\?v=20261202-readable-sections-v1/);
+  assert.match(html, /app\.js\?v=20261202-readable-sections-v1/);
+  assert.match(html, /pwa\.js\?v=20261202-readable-sections-v1/);
+});
+
+test("mobile layout keeps the home hero and controls within narrow viewports", () => {
+  assert.match(css, /MOBILE VIEWPORT SAFETY/);
+  assert.match(css, /html,[\s\S]*?overflow-x:\s*clip/);
+  assert.match(css, /\.hero-content[\s\S]*?width:\s*min\(100%,\s*760px\)/);
+  assert.match(css, /\.hero-content h1[\s\S]*?font-size:\s*clamp/);
+  assert.match(css, /\.primary-button,[\s\S]*?\.install-app-button[\s\S]*?max-width:\s*100%/);
+  assert.match(html, /style\.css\?v=20261202-mobile-fit-v1/);
+});
+
+
+test("Islamic image kingdom keeps failed-photo fallback when opening the viewer", () => {
+  const gallery = readFileSync(resolve(root, "image-kingdom.js"), "utf8");
+  assert.match(gallery, /item\.imageFailed=true/);
+  assert.match(gallery, /modalImage\.src=item\.imageFailed\?"\.\/assets\/islamic\/gallery\.svg":item\.src/);
+  assert.match(gallery, /modalImage\.onerror=\(\)=>\{/);
+  assert.ok(existsSync(resolve(root, "assets/islamic/gallery.svg")));
+  assert.match(gallery, /render\(\);refreshPersonal\(\);/, "Private IndexedDB images must be restored automatically when the gallery opens");
 });
