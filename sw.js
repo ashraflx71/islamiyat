@@ -1,10 +1,10 @@
-const CACHE_NAME = "islamiyat-pwa-v23-green-readable";
+const CACHE_NAME = "islamiyat-pwa-v24-install-fix";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
   "./", "./index.html", "./style.css", "./supabase-config.js",
   "./content-sections.js", "./quran-integrity.js", "./app.js", "./pwa.js", "./manifest.json",
-  "./icon.svg", "./video-studio.html", "./video-studio.css", "./video-studio.js",
+  "./icon.svg", "./icon-192.png", "./icon-512.png", "./video-studio.html", "./video-studio.css", "./video-studio.js",
   "./image-kingdom.html", "./image-kingdom.css", "./image-kingdom.js",
   "./assets/islamic/hero.svg", "./assets/islamic/quran.svg",
   "./assets/islamic/hadith.svg", "./assets/islamic/adhkar.svg",
