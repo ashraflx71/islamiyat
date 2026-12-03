@@ -16,7 +16,8 @@ assert.match(quranSource, /quranContainer\.setAttribute\("aria-busy", "false"\)/
 assert.match(quranSource, /container\.setAttribute\("aria-busy", "true"\)/);
 assert.match(quranSource, /container\.setAttribute\("aria-busy", "false"\)/);
 assert.match(source, /textContent/);
-assert.match(styles, /@media \(max-width: 520px\)/);\nassert.match(styles, /\.content-section/);
+assert.match(styles, /@media \(max-width: 520px\)/);
+assert.match(styles, /\.content-section/);
 assert.match(styles, /\.content-entry/);
 assert.match(styles, /\.category-card/);
 assert.match(quranSource, /const minimum = 22;/);
