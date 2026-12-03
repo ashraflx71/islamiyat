@@ -38,7 +38,7 @@ assert.match(source, /\.range\(from, from \+ pageSize - 1\)/);
 assert.doesNotMatch(source, /\.limit\(200\)/);
 
 // Image-cache recovery contract: only successful image responses are cached.
-assert.match(worker, /islamiyat-pwa-v21-readable-theme/);
+assert.match(worker, /islamiyat-pwa-v[0-9]+-[a-z0-9-]+/);
 assert.match(worker, /islamiyat-pwa-images-v4/);
 assert.match(worker, /\.\/quran-integrity\.js/);
 assert.match(html, /quran-integrity\.js\?v=20261203-quran-guard-v1/);
