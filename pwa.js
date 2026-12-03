@@ -8,7 +8,6 @@
   const isStandalone =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
-  const supportsInstallApi = typeof navigator.install === "function";
 
   if ("serviceWorker" in navigator) {
     const registerServiceWorker = () => {
@@ -24,9 +23,9 @@
     return;
   }
 
-  // iOS does not expose beforeinstallprompt; show the manual Add to Home Screen guide.
-  if (isIOS) installButton.hidden = false;
-  else installButton.hidden = !supportsInstallApi;
+  // Keep a visible manual-install action even when Chrome does not emit
+  // beforeinstallprompt (for example, before its installability checks finish).
+  installButton.hidden = false;
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
@@ -36,8 +35,8 @@
 
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
-    installButton.hidden = true;
     installButton.textContent = "تم تثبيت إسلاميات";
+    installButton.disabled = true;
   });
 
   installButton.addEventListener("click", async () => {
@@ -46,32 +45,24 @@
       return;
     }
 
-    try {
-      if (supportsInstallApi) {
-        await navigator.install();
-        installButton.hidden = true;
-        return;
-      }
-
-      if (deferredPrompt) {
-        const promptEvent = deferredPrompt;
-        deferredPrompt = null;
+    if (deferredPrompt) {
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      try {
         await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
         if (choice && choice.outcome === "accepted") {
           installButton.hidden = true;
         } else {
-          installButton.hidden = true;
-          alert("لم يتم التثبيت. يمكنك المحاولة من قائمة Chrome ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+          alert("لم يتم التثبيت. يمكنك اختيار «تثبيت التطبيق» من قائمة Chrome ⋮.");
         }
-        return;
+      } catch (error) {
+        console.warn("Islamiyat install prompt:", error);
+        alert("تعذر فتح نافذة التثبيت. افتح قائمة Chrome ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
       }
-
-      installButton.hidden = true;
-      alert("المتصفح لم يجهّز نافذة التثبيت بعد. افتح الرابط في Google Chrome، ثم من القائمة ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». لا يمكن للموقع تثبيت نفسه دون موافقتك.");
-    } catch (error) {
-      console.warn("Islamiyat install request:", error);
-      alert("تعذر بدء التثبيت الآن. افتح قائمة Chrome ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+      return;
     }
+
+    alert("لتثبيت إسلاميات على هاتف Android:\n1- افتح الموقع في Google Chrome.\n2- اضغط قائمة النقاط الثلاث ⋮ أعلى المتصفح.\n3- اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n4- اضغط «تثبيت» أو «إضافة».\n\nالتثبيت يضيف الموقع إلى هاتفك، ولا ينزّل ملفات القرآن.");
   });
 })();
