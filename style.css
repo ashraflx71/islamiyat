@@ -2296,3 +2296,52 @@ body { background: #e3efe4; color: #172b20; font-size: 20px; line-height: 2; }
   .hero-content > p { font-size: 18px; }
   .brand-text small { font-size: 11px; }
 }
+
+
+/* 2026-12-03: EXTRA-LARGE READING TYPE ACROSS ALL SECTIONS */
+body { font-size: 22px; line-height: 2.1; }
+.main-nav a { font-size: 17px; }
+.brand-text strong { font-size: 29px; }
+.brand-text small { font-size: 14px; }
+.hero-content > p { font-size: 21px; line-height: 2.15; }
+.search-box input { font-size: 21px; }
+.section-eyebrow { font-size: 19px; }
+.section-heading p, .content-section > p, .about-section > p,
+.category-card p, .value-item p { font-size: 21px; line-height: 2.15; }
+.category-card h3 { font-size: 28px; line-height: 1.7; }
+.content-entry h3 { font-size: 29px; line-height: 1.75; }
+.content-entry p, .content-entry .content-body,
+.content-entry .content-entry-body, .content-body, .content-list,
+.content-subheading { font-size: 22px; line-height: 2.2; }
+.content-detail, .content-entry .content-source, .content-note,
+.quran-status, .quran-verse-metadata { font-size: 18px; line-height: 2.05; }
+.quran-verse-text { font-size: var(--quran-font-size, 39px); line-height: 2.35; }
+.quran-verse { font-size: clamp(30px, 4.5vw, 40px) !important; line-height: 2.25; }
+.initiative-prayer h3 { font-size: 29px; }
+.initiative-prayer p { font-size: 22px; line-height: 2.2; }
+.value-item h3 { font-size: 27px; }
+.site-footer > p, .footer-links a { font-size: 18px; }
+button, input, select, textarea { font-size: 19px; }
+@media (max-width: 560px) {
+  body { font-size: 21px; line-height: 2.15; }
+  .main-nav a { font-size: 19px; }
+  .brand-text strong { font-size: 22px; }
+  .brand-text small { font-size: 12px; }
+  .hero-content > p { font-size: 19px; line-height: 2.15; }
+  .section-heading h2, .content-section h2, .about-section h2 { font-size: 37px; }
+  .section-eyebrow { font-size: 18px; }
+  .section-heading p, .content-section > p, .about-section > p,
+  .category-card p, .value-item p { font-size: 20px; line-height: 2.15; }
+  .category-card h3 { font-size: 27px; }
+  .content-entry h3 { font-size: 28px; }
+  .content-entry p, .content-entry .content-body,
+  .content-entry .content-entry-body, .content-body, .content-list,
+  .content-subheading { font-size: 21px; line-height: 2.2; }
+  .content-detail, .content-entry .content-source, .content-note,
+  .quran-status, .quran-verse-metadata { font-size: 17px; }
+  .quran-verse-text { font-size: var(--quran-font-size, 37px); line-height: 2.25; }
+  .initiative-prayer h3 { font-size: 27px; }
+  .initiative-prayer p { font-size: 20px; }
+  .value-item h3 { font-size: 26px; }
+  .site-footer > p, .footer-links a { font-size: 18px; }
+}
