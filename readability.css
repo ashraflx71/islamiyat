@@ -1,0 +1,19 @@
+/* Strong Arabic typography, readable contrast, and mobile sizing. */
+:root { --text:#171b1e; --muted:#343b40; }
+body { font-family:"Tajawal",Tahoma,Arial,sans-serif; color:#171b1e; font-size:18px; font-weight:600; line-height:2; }
+p, li, label, input, select, button { font-weight:600; }
+.section-heading h2, .content-section h2, .about-section h2, .hero-content h1, .hero-content h2, .category-card h3, .value-item h3, .content-entry h3, .content-subheading, .initiative-prayer h3 { font-weight:800; }
+.section-heading p, .content-section > p, .about-section > p, .category-card p, .value-item p, .content-detail, .content-note, .content-loading, .content-empty, .content-error, .search-hint, .verse-reference { color:#343b40; font-size:16px; font-weight:600; }
+.content-entry { border-right-width:5px; }
+.content-entry p, .content-body, .content-list, .content-detail { color:#20262a; font-size:17px; font-weight:600; line-height:2.1; }
+.quran-verse { font-weight:700; }
+.quran-verse-text { color:#171b1e; font-size:var(--quran-font-size,32px); font-weight:700; line-height:2.25; }
+.quran-reading-tools, .quran-reading-tools button, .main-nav a, .language-button, .menu-button, .primary-button, .install-app-button { font-weight:800; }
+.site-footer, .site-footer p, .footer-links a { font-weight:600; }
+@media (max-width:520px) {
+ body { font-size:17px; }
+ .hero-content > p, .section-heading p, .content-section > p, .about-section > p, .category-card p, .value-item p, .content-detail, .content-entry p, .content-body, .content-list { font-size:16px; }
+ .category-card h3 { font-size:17px; }
+ .quran-verse { font-size:25px !important; }
+ .quran-verse-text { font-size:var(--quran-font-size,29px); line-height:2.2; }
+}
