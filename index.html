@@ -413,20 +413,26 @@
 
   async function start() {
     try {
+      const hasSupabaseClient = () =>
+        Boolean(window.supabase && typeof window.supabase.createClient === "function");
+
       try {
         await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+        if (!hasSupabaseClient()) {
+          throw new Error("Primary Supabase SDK did not expose createClient.");
+        }
       } catch (primaryError) {
         await loadScript("https://unpkg.com/@supabase/supabase-js@2");
-      }
-
-      if (!window.supabase || typeof window.supabase.createClient !== "function") {
-        throw new Error("Supabase SDK did not expose createClient.");
+        if (!hasSupabaseClient()) {
+          throw new Error("Neither Supabase SDK source exposed createClient.");
+        }
       }
 
       await loadScript("supabase-config.js?v=20261203-sdk-loader-v3");
       await loadScript("content-sections.js?v=20261203-sdk-loader-v3");
       await loadScript("app.js?v=20261203-sdk-loader-v3");
-      await loadScript("pwa.js?v=20261203-sdk-loader-v3");
+      loadScript("pwa.js?v=20261203-sdk-loader-v3")
+        .catch(error => console.warn("PWA script unavailable:", error));
     } catch (error) {
       console.error("Islamiyat startup error:", error);
       const quran = document.getElementById("quran-content");
