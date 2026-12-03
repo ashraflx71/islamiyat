@@ -908,8 +908,8 @@ const Islamiyat = {
       const corruptedVerse = data.find(verse =>
         typeof verse.text_uthmani !== "string" ||
         verse.text_uthmani.trim().length === 0 ||
-        verse.text_uthmani.includes("\\uFFFD") ||
-        !/[\\p{L}\\p{N}]/u.test(verse.text_uthmani)
+        verse.text_uthmani.includes("\uFFFD") ||
+        !/[\p{L}\p{N}]/u.test(verse.text_uthmani)
       );
 
       if (corruptedVerse) {
