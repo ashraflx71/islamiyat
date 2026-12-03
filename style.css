@@ -1793,10 +1793,7 @@ body {
   line-height: 2;
   color: #30343b;
 }
-.category-card h3 {
-  font-size: 20px;
-  line-height: 1.65;
-}
+.category-card h3 { font-size: 20px; line-height: 1.65; }
 button, a, input, select, textarea {
   scroll-margin-top: 100px;
 }
@@ -1810,7 +1807,7 @@ html,
 body {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 body { min-width: 0; }
 img, video, iframe { max-width: 100%; }
