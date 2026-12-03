@@ -2224,3 +2224,75 @@ html[dir="ltr"] .quran-verse-text { text-align:center; }
 .content-library-results {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
 }
+
+/* 2026-12-03: GREEN READING THEME + LARGE, CLEAR ARABIC TYPE */
+:root {
+  --green: #174b35; --green-light: #246346; --cream: #e7f1e8;
+  --white: #f8fcf7; --text: #172b20; --muted: #344b3b;
+  --border: #b8cfbc; --gold: #b8954e;
+}
+html { background: #e3efe4; }
+body { background: #e3efe4; color: #172b20; font-size: 20px; line-height: 2; }
+.site-header, .site-footer, .main-nav { background-color: #123f2c; }
+.hero { background-color: #174b35; }
+.sections-section, .content-section, .about-section { background-color: #eaf4eb; }
+.content-section:nth-of-type(even) { background-color: #f1f8f1; }
+.category-card, .content-entry, .value-item, .search-box, .quran-verse-item {
+  background: #f9fdf8; border-color: #b8cfbc;
+}
+.about-section { background: #dcebdd; border-color: #b8cfbc; }
+.section-heading h2, .content-section h2, .about-section h2, .category-card h3,
+.content-entry h3, .value-item h3, .content-subheading { color: #174b35; }
+.section-heading p, .category-card p, .content-section > p, .about-section > p,
+.value-item p, .content-entry p, .content-detail, .content-source, .content-note,
+.content-loading, .content-empty, .content-error { color: #263f2e; }
+.section-eyebrow { color: #496b3f; font-size: 18px; }
+.section-heading h2, .content-section h2, .about-section h2 { font-size: clamp(34px, 4.5vw, 44px); }
+.category-card h3 { font-size: 26px; }
+.category-card p { font-size: 19px; line-height: 2; }
+.content-section > p, .section-heading > p, .about-section > p, .value-item p {
+  font-size: 20px; line-height: 2.05;
+}
+.content-entry h3 { font-size: 27px; line-height: 1.7; }
+.content-entry p, .content-entry .content-body, .content-entry .content-entry-body {
+  font-size: 20px; line-height: 2.15; color: #172b20;
+}
+.content-entry .content-source, .content-detail, .content-note, .quran-status,
+.quran-verse-metadata { font-size: 17px; line-height: 2; color: #344b3b; }
+.content-entry a, .content-entry .content-source a, .content-section a:not(.category-card) {
+  color: #145a35; font-weight: 700;
+}
+.quran-verse-text { color: #173e2b; font-size: var(--quran-font-size, 36px); line-height: 2.3; }
+.quran-verse-item { background: #f9fdf8; }
+.quran-reading-tools { font-size: 19px; }
+.quran-reading-tools button {
+  color: #174b35; background: #f9fdf8; border-color: #6f986f; font-size: 19px;
+}
+.initiative-prayer { background: #f8fcf7; }
+.initiative-prayer h3 { color: #174b35; font-size: 27px; }
+.initiative-prayer p { color: #263f2e; font-size: 20px; line-height: 2.15; }
+.search-box input { font-size: 19px; }
+.search-hint { font-size: 17px; }
+.value-item h3 { font-size: 25px; }
+.site-footer > p, .footer-links a { font-size: 17px; }
+@media (max-width: 560px) {
+  body { font-size: 19px; }
+  .section-heading h2, .content-section h2, .about-section h2 { font-size: 34px; }
+  .section-eyebrow { font-size: 17px; }
+  .category-card { min-height: 220px; }
+  .category-card h3 { font-size: 25px; }
+  .category-card p { font-size: 19px; line-height: 2.05; }
+  .content-section > p, .section-heading > p, .about-section > p, .value-item p {
+    font-size: 19px; line-height: 2.1;
+  }
+  .content-entry h3 { font-size: 26px; }
+  .content-entry p, .content-entry .content-body, .content-entry .content-entry-body {
+    font-size: 19px; line-height: 2.15;
+  }
+  .content-entry .content-source, .content-detail, .content-note, .quran-status,
+  .quran-verse-metadata { font-size: 16px; }
+  .quran-verse-text { font-size: var(--quran-font-size, 34px); }
+  .initiative-prayer p { font-size: 18px; }
+  .hero-content > p { font-size: 18px; }
+  .brand-text small { font-size: 11px; }
+}
