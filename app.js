@@ -54,7 +54,8 @@ const Islamiyat = {
         ["الفقه الإسلامي", "العبادات والمعاملات والأحكام الشرعية."],
         ["المقالات الإسلامية", "موضوعات نافعة ومعرفة إسلامية موثقة."],
         ["المكتبة الإسلامية", "الكتب والمراجع والمصادر العلمية."],
-        ["مملكة الصور الإسلامية", "مكتبة الصور والتصاميم الإسلامية واستوديو الإبداع البصري."]
+        ["مملكة الصور الإسلامية", "مكتبة الصور والتصاميم الإسلامية واستوديو الإبداع البصري."],
+        ["استوديو الفيديو الإسلامي", "أنشئ معاينة لمقطع قصير بخلفيتك وصوتك، وصدّره من جهازك عند دعم المتصفح."]
       ],
 
       quranEyebrow: "كلام الله تعالى",
@@ -159,7 +160,8 @@ const Islamiyat = {
         ["Islamic Jurisprudence", "Worship, transactions and Islamic rulings."],
         ["Islamic Articles", "Useful and documented Islamic knowledge."],
         ["Islamic Library", "Islamic books, references and resources."],
-        ["Islamic Image Kingdom", "An Islamic visual library and creative design workspace."]
+        ["Islamic Image Kingdom", "An Islamic visual library and creative design workspace."],
+        ["Islamic Video Studio", "Create a short-video preview with your own background and audio, then export it when your browser supports it."]
       ],
 
       quranEyebrow: "The Words of Allah",

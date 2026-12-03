@@ -48,4 +48,11 @@ const categoryImages = [...html.matchAll(/<img class="category-photo"[^>]+>/g)].
 assert.equal(categoryImages.length, 10);
 assert.equal(categoryImages.filter(tag => tag.includes("onerror=") && tag.includes("./assets/islamic/")).length, 10);
 
+
+const videoStudio = readFileSync(new URL("../video-studio.html", import.meta.url), "utf8");
+assert.match(html, /<a href="\.\/video-studio\.html" class="card category-card">/);
+assert.match(html, /استوديو الفيديو الإسلامي/);
+assert.match(videoStudio, /id="video-canvas"/);
+assert.match(videoStudio, /id="export-button"/);
+
 console.log("Islamiyat content-library and image-cache smoke checks passed.");
