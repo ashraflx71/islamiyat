@@ -2,7 +2,7 @@ const CACHE_NAME = "islamiyat-pwa-v23-green-readable";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
-  "./", "./index.html", "./style.css", "./readability.css?v=20261203-bold-clear-v1", "./supabase-config.js",
+  "./", "./index.html", "./style.css", "./supabase-config.js",
   "./content-sections.js", "./quran-integrity.js", "./app.js", "./pwa.js", "./manifest.json",
   "./icon.svg", "./video-studio.html", "./video-studio.css", "./video-studio.js",
   "./image-kingdom.html", "./image-kingdom.css", "./image-kingdom.js",
@@ -17,7 +17,9 @@ const CORE_FILES = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(CORE_FILES))
+      .then(cache => cache.addAll(CORE_FILES)
+        .then(() => cache.add("./readability.css?v=20261203-bold-clear-v1").catch(() => undefined))
+      )
       .then(() => self.skipWaiting())
   );
 });
