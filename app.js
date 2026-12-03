@@ -72,7 +72,6 @@ const Islamiyat = {
       loadingVerses: "جارٍ تحميل الآيات...",
       loadedVerses: "تم تحميل الآيات بنجاح.",
       downloadSurah: "تنزيل السورة نصيًا",
-      downloadReady: "تم تجهيز ملف السورة للتنزيل.",
       noSurahs: "لا توجد سور متاحة في قاعدة البيانات.",
       noVerses: "لا توجد آيات مسجلة لهذه السورة.",
       quranError: "تعذر تحميل القرآن الكريم. تحقق من الاتصال وصلاحيات القراءة.",
@@ -181,7 +180,6 @@ const Islamiyat = {
       loadingVerses: "Loading verses...",
       loadedVerses: "Verses loaded successfully.",
       downloadSurah: "Download Surah as text",
-      downloadReady: "The Surah text file is ready to download.",
       noSurahs: "No Surahs available in the database.",
       noVerses: "No verses found for this Surah.",
       quranError: "Unable to load the Quran. Check connection and read permissions.",
@@ -837,9 +835,9 @@ const Islamiyat = {
         surah.name_ar + " - " + surah.ayah_count + " آية",
         "",
         ...verseTexts
-      ].join("\\n");
+      ].join(String.fromCharCode(10));
 
-      const blob = new Blob(["\\uFEFF", fileText], {
+      const blob = new Blob([String.fromCharCode(0xFEFF), fileText], {
         type: "text/plain;charset=utf-8"
       });
       const url = URL.createObjectURL(blob);
@@ -853,6 +851,7 @@ const Islamiyat = {
     });
 
     select.addEventListener("change", () => {
+      downloadButton.disabled = true;
       this.loadSurahVerses(
         Number(select.value),
         details,
