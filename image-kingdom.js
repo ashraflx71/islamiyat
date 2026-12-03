@@ -97,7 +97,7 @@
       const actions=document.createElement("div");actions.className="image-actions";
       const fav=document.createElement("button");fav.type="button";fav.textContent=item.favorite?"♥ محفوظة":"♡ المفضلة";fav.setAttribute("aria-pressed",String(Boolean(item.favorite)));
       fav.addEventListener("click",async()=>{await personalWrite(store=>{const req=store.get(item.id);req.onsuccess=()=>{if(req.result)store.put({...req.result,favorite:!req.result.favorite});};});await refreshPersonal();});
-      const download=document.createElement("button");download.type="button";download.textContent="تنزيل";download.addEventListener("click",()=>{const a=document.createElement("a");a.href=url;a.download=item.name;a.click();});
+      const download=document.createElement("button");download.type="button";download.textContent="⇩ تنزيل الصورة";download.setAttribute("aria-label","تنزيل الصورة: "+item.name);download.addEventListener("click",()=>{const a=document.createElement("a");a.href=url;a.download=item.name;a.click();});
       const remove=document.createElement("button");remove.type="button";remove.textContent="حذف";remove.addEventListener("click",async()=>{if(!confirm("هل تريد حذف هذه الصورة من مكتبتك على هذا الجهاز؟"))return;await personalWrite(store=>store.delete(item.id));await refreshPersonal();});
       actions.append(fav,download,remove);card.append(img,meta,actions);grid.append(card);
     });
