@@ -33,7 +33,9 @@ assert.match(js, /new AudioContextClass\(\{ sampleRate: 48000 \}\)/, "Audio deco
 assert.match(js, /loadId !== state\.backgroundLoadId \|\| state\.isExporting/, "Obsolete image loads must not restore reset media");
 assert.match(js, /loadId !== state\.audioLoadId \|\| state\.isExporting/, "Obsolete audio loads must not restore reset media");
 assert.match(js, /const sceneSnapshot = \{/, "Export must freeze the selected scene");
-assert.match(js, /Promise\.allSettled\(pendingLoads\)/, "Export must wait for selected media to finish loading");
+assert.match(js, /Promise\.all\(pendingLoads\)/, "Export must stop when any selected media load fails");
+assert.doesNotMatch(js, /Promise\.allSettled\(pendingLoads\)/, "Failed media loads must never be silently ignored");
+assert.match(js, /state\.audioLoadError/, "Audio load failures must block export");
 assert.match(js, /trackPendingLoad\("pendingBackgroundLoad"/, "Background loads must be tracked while pending");
 assert.match(js, /trackPendingLoad\("pendingAudioLoad"/, "Audio loads must be tracked while pending");
 
