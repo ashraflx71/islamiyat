@@ -1,13 +1,26 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 
+const helperSource = readFileSync(new URL("../quran-integrity.js", import.meta.url), "utf8");
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const sandbox = {};
+sandbox.globalThis = sandbox;
+vm.runInNewContext(helperSource, sandbox, { filename: "quran-integrity.js" });
 
-assert.match(app, /quranTextIntegrityError:/, "Integrity failures must have a user-facing message");
-assert.match(app, /data\.length === expectedAyahCount/, "Every Surah must have its declared verse count");
-assert.match(app, /Number\(verse\.ayah_number\) === index \+ 1/, "Verses must be complete and ordered");
-assert.ok(app.includes('verse.text_uthmani.includes("\\uFFFD")'), "Replacement characters must be rejected");
-assert.ok(app.includes("!/[\\p{L}\\p{N}]/u.test(verse.text_uthmani)"), "Invisible-only verse text must be rejected");
-assert.match(app, /quranTextIntegrityError/, "The renderer must stop when the integrity check fails");
+const validate = sandbox.IslamiyatQuranIntegrity.validateVerses;
+const validVerses = [
+  { ayah_number: 1, text_uthmani: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" },
+  { ayah_number: 2, text_uthmani: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ" }
+];
 
-console.log("Quran render integrity smoke checks passed.");
+assert.equal(validate(validVerses, 2).valid, true, "Complete ordered Quran text must pass");
+assert.equal(validate(validVerses.slice(0, 1), 2).reason, "count", "Missing verses must fail");
+assert.equal(validate([validVerses[0], { ...validVerses[1], ayah_number: 3 }], 2).reason, "sequence", "Out-of-order or duplicated numbering must fail");
+assert.equal(validate([{ ayah_number: 1, text_uthmani: "" }], 1).reason, "text", "Blank verse text must fail");
+assert.equal(validate([{ ayah_number: 1, text_uthmani: "بِسْمِ \uFFFD اللَّهِ" }], 1).reason, "text", "Replacement characters must fail");
+assert.equal(validate([{ ayah_number: 1, text_uthmani: "۞ ۞" }], 1).reason, "text", "Invisible-only text must fail");
+assert.match(app, /IslamiyatQuranIntegrity\?\.validateVerses\(data, surah\.ayah_count\)/, "The Quran renderer must use the tested integrity validator");
+assert.match(app, /if \(!integrity\?\.valid\)[\s\S]*?status\.textContent = t\.quranTextIntegrityError;[\s\S]*?return;/, "The renderer must stop when validation fails");
+
+console.log("Quran integrity behavior tests passed.");
