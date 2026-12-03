@@ -827,27 +827,44 @@ const Islamiyat = {
       const verseTexts = Array.from(
         verses.querySelectorAll(".quran-verse-text"),
         item => item.textContent.trim()
-      );
-      if (!verseTexts.length) return;
+      ).filter(Boolean);
 
-      const fileText = [
-        "إسلاميات | القرآن الكريم",
-        surah.name_ar + " - " + surah.ayah_count + " آية",
-        "",
-        ...verseTexts
-      ].join(String.fromCharCode(10));
+      if (!verseTexts.length) {
+        status.textContent = "لم تُحمّل آيات السورة بعد. اختر السورة وانتظر اكتمال التحميل.";
+        return;
+      }
 
-      const blob = new Blob([String.fromCharCode(0xFEFF), fileText], {
-        type: "text/plain;charset=utf-8"
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "islamiyat-surah-" + surah.surah_number + ".txt";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      let objectUrl = "";
+      try {
+        const fileText = [
+          "إسلاميات | القرآن الكريم",
+          surah.name_ar + " - " + surah.ayah_count + " آية",
+          "",
+          ...verseTexts
+        ].join("\n");
+
+        const blob = new Blob(["\uFEFF", fileText], {
+          type: "text/plain;charset=utf-8"
+        });
+        objectUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = "islamiyat-surah-" + surah.surah_number + ".txt";
+        link.rel = "noopener";
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        status.textContent = "بدأ تنزيل السورة. ستجد الملف في مجلد «التنزيلات» على هاتفك.";
+        // Android browsers may need more time to take ownership of a Blob URL.
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      } catch (error) {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        console.error("Islamiyat Quran download error:", error);
+        status.textContent = "تعذر تنزيل الملف. حاول فتح الموقع في Chrome ثم أعد المحاولة.";
+      }
     });
 
     select.addEventListener("change", () => {

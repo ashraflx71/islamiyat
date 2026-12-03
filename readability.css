@@ -1,19 +1,85 @@
-/* Strong Arabic typography, readable contrast, and mobile sizing. */
-:root { --text:#171b1e; --muted:#343b40; }
-body { font-family:"Tajawal",Tahoma,Arial,sans-serif; color:#171b1e; font-size:18px; font-weight:600; line-height:2; }
-p, li, label, input, select, button { font-weight:600; }
-.section-heading h2, .content-section h2, .about-section h2, .hero-content h1, .hero-content h2, .category-card h3, .value-item h3, .content-entry h3, .content-subheading, .initiative-prayer h3 { font-weight:800; }
-.section-heading p, .content-section > p, .about-section > p, .category-card p, .value-item p, .content-detail, .content-note, .content-loading, .content-empty, .content-error, .search-hint, .verse-reference { color:#343b40; font-size:16px; font-weight:600; }
-.content-entry { border-right-width:5px; }
-.content-entry p, .content-body, .content-list, .content-detail { color:#20262a; font-size:17px; font-weight:600; line-height:2.1; }
-.quran-verse { font-weight:700; }
-.quran-verse-text { color:#171b1e; font-size:var(--quran-font-size,32px); font-weight:700; line-height:2.25; }
-.quran-reading-tools, .quran-reading-tools button, .main-nav a, .language-button, .menu-button, .primary-button, .install-app-button { font-weight:800; }
-.site-footer, .site-footer p, .footer-links a { font-weight:600; }
-@media (max-width:520px) {
- body { font-size:17px; }
- .hero-content > p, .section-heading p, .content-section > p, .about-section > p, .category-card p, .value-item p, .content-detail, .content-entry p, .content-body, .content-list { font-size:16px; }
- .category-card h3 { font-size:17px; }
- .quran-verse { font-size:25px !important; }
- .quran-verse-text { font-size:var(--quran-font-size,29px); line-height:2.2; }
+/* Strong Arabic typography, readable contrast, and the green identity. */
+:root {
+  --green: #174b35;
+  --green-light: #286347;
+  --gold: #b89445;
+  --cream: #edf5ee;
+  --white: #ffffff;
+  --text: #17231b;
+  --muted: #3e5145;
+  --border: #c9d9cc;
+  --shadow: 0 8px 25px rgba(20, 65, 42, 0.09);
+}
+
+html { color-scheme: light; }
+body {
+  font-family: "Tajawal", Tahoma, Arial, sans-serif;
+  color: #17231b;
+  background: #edf5ee;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 2;
+}
+p, li, label, input, select, button { font-weight: 600; }
+strong, b { font-weight: 800; }
+.section-heading h2, .content-section h2, .about-section h2,
+.hero-content h1, .hero-content h2, .category-card h3,
+.value-item h3, .content-entry h3, .content-subheading,
+.initiative-prayer h3 { font-weight: 800; }
+
+.site-header { background: #174b35; }
+.hero { background: linear-gradient(145deg, #286347, #123b2a); }
+.quran-section { background: linear-gradient(145deg, #f8fcf8, #e6f1e8); }
+.content-section, .category-card { background-color: #fbfdfb; }
+.about-section { color: #17231b; }
+.section-heading h2, .content-section h2, .about-section h2,
+.category-card h3, .content-entry h3, .content-subheading { color: #174b35; }
+
+.section-heading p, .content-section > p, .about-section > p,
+.category-card p, .value-item p, .content-detail, .content-note,
+.content-loading, .content-empty, .content-error, .search-hint,
+.verse-reference {
+  color: #3e5145;
+  font-size: 17px;
+  font-weight: 600;
+}
+.content-entry { border-right-width: 5px; }
+.content-entry p, .content-body, .content-list, .content-detail {
+  color: #202b23;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 2.15;
+}
+.quran-verse { font-weight: 800; }
+.quran-verse-text {
+  color: #17231b;
+  font-size: var(--quran-font-size, 34px);
+  font-weight: 800;
+  line-height: 2.25;
+}
+.quran-reading-tools, .quran-reading-tools button, .main-nav a,
+.language-button, .menu-button, .primary-button, .install-app-button {
+  font-weight: 800;
+}
+.quran-reading-tools button, .install-app-button {
+  min-height: 44px;
+}
+.site-footer, .site-footer p, .footer-links a { font-weight: 600; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #b89445;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  body { font-size: 18px; }
+  .hero-content > p, .section-heading p, .content-section > p,
+  .about-section > p, .category-card p, .value-item p,
+  .content-detail, .content-entry p, .content-body, .content-list {
+    font-size: 17px;
+  }
+  .category-card h3 { font-size: 19px; }
+  .quran-verse { font-size: 27px !important; }
+  .quran-verse-text {
+    font-size: var(--quran-font-size, 31px);
+    line-height: 2.2;
+  }
 }
