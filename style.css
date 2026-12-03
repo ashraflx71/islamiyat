@@ -2142,3 +2142,75 @@ html[dir="ltr"] .content-entry p,
 html[dir="ltr"] .content-entry .content-source,
 html[dir="ltr"] .quran-verse-item,
 html[dir="ltr"] .quran-verse-text { text-align:center; }
+
+
+/* 2026-12-03: centered Arabic hero and mobile-safe masthead */
+.site-header .header-inner { justify-content: space-between; }
+.site-header .brand { flex: 0 1 auto; min-width: 0; }
+.site-header .brand-text { min-width: 0; }
+.site-header .brand-text strong,
+.site-header .brand-text small { white-space: nowrap; }
+.hero {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  isolation: isolate;
+  min-height: clamp(420px, 62vh, 620px);
+}
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(25,30,35,.72), rgba(25,30,35,.82));
+}
+.hero-content {
+  width: min(100%, 820px);
+  margin-inline: auto;
+  padding-inline: 12px;
+  text-align: center;
+}
+.hero-content h1 {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  line-height: 1.35;
+  font-family: "Amiri", "Tajawal", serif;
+  font-size: clamp(44px, 8vw, 76px);
+  margin: 8px 0 4px;
+}
+.hero-content h2 {
+  text-align: center;
+  line-height: 1.7;
+  font-size: clamp(20px, 4vw, 30px);
+}
+.hero-content > p {
+  margin-inline: auto;
+  text-align: center;
+  max-width: 680px;
+  line-height: 2;
+}
+.hero-label { text-align: center; }
+@media (max-width: 520px) {
+  .site-header .header-inner { flex-wrap: nowrap; }
+  .site-header .brand { gap: 7px; }
+  .site-header .brand-symbol { font-size: 26px; }
+  .site-header .brand-text strong { font-size: 18px; }
+  .site-header .brand-text small { font-size: 9px; }
+  .header-actions { flex: 0 0 auto; }
+  .hero { min-height: 440px; padding: 48px 14px; }
+  .hero-content h1 { font-size: clamp(42px, 12vw, 58px); }
+  .hero-content h2 { font-size: 19px; }
+  .hero-content > p { font-size: 14px; }
+}
