@@ -37,11 +37,10 @@ assert.match(source, /noopener noreferrer/);
 assert.match(source, /\.range\(from, from \+ pageSize - 1\)/);
 assert.doesNotMatch(source, /\.limit\(200\)/);
 
-// Image-cache recovery contract: only successful image responses are cached.
+// Image-cache contract: cache readable successes and opaque cross-origin images.
 assert.match(worker, /islamiyat-pwa-v18-stable-layout/);
 assert.match(worker, /islamiyat-pwa-images-v4/);
-assert.match(worker, /if \(response\.ok\)\s*\{/);
-assert.doesNotMatch(worker, /response\.type === "opaque"/);
+assert.match(worker, /if \(response\.ok \|\| response\.type === "opaque"\)\s*\{/);
 
 // The home page must retain separate category photographs and local fallbacks.
 const categoryImages = [...html.matchAll(/<img class="category-photo"[^>]+>/g)].map(match => match[0]);
