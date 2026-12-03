@@ -30,6 +30,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // If jsDelivr is unavailable, load the same official SDK from unpkg
+    // before the page initializes its Supabase client.
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>');
+    }
+  </script>
 </head>
 
 <body>
