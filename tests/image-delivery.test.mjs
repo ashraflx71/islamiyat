@@ -83,10 +83,13 @@ test("readability update preserves larger Arabic text and accessible touch targe
 
 test("HTML references versioned assets to bypass stale mobile caches", () => {
   assert.match(html, /style\.css\?v=\d{8}-[a-z0-9-]+/);
-  assert.match(html, /supabase-config\.js\?v=20261202-readable-sections-v1/);
-  assert.match(html, /content-sections\.js\?v=20261202-readable-sections-v1/);
-  assert.match(html, /app\.js\?v=20261202-readable-sections-v1/);
-  assert.match(html, /pwa\.js\?v=20261202-readable-sections-v1/);
+  assert.match(html, /cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2/);
+  assert.match(html, /unpkg\.com\/@supabase\/supabase-js@2/);
+  assert.match(html, /await loadScript\("supabase-config\.js\?v=20261203-sdk-loader-v3"\)/);
+  assert.match(html, /await loadScript\("content-sections\.js\?v=20261203-sdk-loader-v3"\)/);
+  assert.match(html, /await loadScript\("app\.js\?v=20261203-sdk-loader-v3"\)/);
+  assert.match(html, /await loadScript\("pwa\.js\?v=20261203-sdk-loader-v3"\)/);
+  assert.doesNotMatch(html, /document\.write\(/);
 });
 
 test("mobile layout keeps the home hero and controls within narrow viewports", () => {
