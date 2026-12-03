@@ -29,14 +29,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    // If jsDelivr is unavailable, load the same official SDK from unpkg
-    // before the page initializes its Supabase client.
-    if (!window.supabase || typeof window.supabase.createClient !== "function") {
-      document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
-    }
-  </script>
+  <!-- Runtime scripts are loaded in dependency order after the document is parsed. -->
 </head>
 
 <body>
@@ -405,11 +398,51 @@
   ↑
 </button>
 
-<!-- Supabase configuration must be loaded before app.js -->
-<script src="supabase-config.js?v=20261202-readable-sections-v1"></script>
-<script src="content-sections.js?v=20261202-readable-sections-v1"></script>
-<script src="app.js?v=20261202-readable-sections-v1"></script>
-<script src="pwa.js?v=20261202-readable-sections-v1"></script>
+<!-- Load the SDK and dependent application scripts in a deterministic order. -->
+<script>
+(() => {
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("تعذر تحميل الملف: " + src));
+      document.body.appendChild(script);
+    });
+  }
+
+  async function start() {
+    try {
+      try {
+        await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+      } catch (primaryError) {
+        await loadScript("https://unpkg.com/@supabase/supabase-js@2");
+      }
+
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        throw new Error("Supabase SDK did not expose createClient.");
+      }
+
+      await loadScript("supabase-config.js?v=20261203-sdk-loader-v3");
+      await loadScript("content-sections.js?v=20261203-sdk-loader-v3");
+      await loadScript("app.js?v=20261203-sdk-loader-v3");
+      await loadScript("pwa.js?v=20261203-sdk-loader-v3");
+    } catch (error) {
+      console.error("Islamiyat startup error:", error);
+      const quran = document.getElementById("quran-content");
+      if (quran) {
+        quran.setAttribute("aria-busy", "false");
+        quran.textContent = "تعذر تشغيل خدمات المنصة. تحقق من الاتصال ثم أعد تحميل الصفحة.";
+      }
+      document.querySelectorAll(".content-items").forEach(container => {
+        container.textContent = "تعذر تحميل هذا القسم حاليًا. يرجى إعادة المحاولة.";
+      });
+    }
+  }
+
+  start();
+})();
+</script>
 
 </body>
 </html>
