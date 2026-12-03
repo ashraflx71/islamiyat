@@ -71,6 +71,8 @@ const Islamiyat = {
       loadingSurahs: "جارٍ تحميل سور القرآن الكريم...",
       loadingVerses: "جارٍ تحميل الآيات...",
       loadedVerses: "تم تحميل الآيات بنجاح.",
+      downloadSurah: "تنزيل السورة نصيًا",
+      downloadReady: "تم تجهيز ملف السورة للتنزيل.",
       noSurahs: "لا توجد سور متاحة في قاعدة البيانات.",
       noVerses: "لا توجد آيات مسجلة لهذه السورة.",
       quranError: "تعذر تحميل القرآن الكريم. تحقق من الاتصال وصلاحيات القراءة.",
@@ -178,6 +180,8 @@ const Islamiyat = {
       loadingSurahs: "Loading Quran chapters...",
       loadingVerses: "Loading verses...",
       loadedVerses: "Verses loaded successfully.",
+      downloadSurah: "Download Surah as text",
+      downloadReady: "The Surah text file is ready to download.",
       noSurahs: "No Surahs available in the database.",
       noVerses: "No verses found for this Surah.",
       quranError: "Unable to load the Quran. Check connection and read permissions.",
@@ -793,6 +797,12 @@ const Islamiyat = {
       select.appendChild(option);
     });
 
+    const downloadButton = document.createElement("button");
+    downloadButton.type = "button";
+    downloadButton.className = "quran-download-button";
+    downloadButton.textContent = "⬇ " + t.downloadSurah;
+    downloadButton.disabled = true;
+
     const details = document.createElement("div");
     details.className = "quran-surah-details";
 
@@ -806,12 +816,41 @@ const Islamiyat = {
     wrapper.append(
       label,
       select,
+      downloadButton,
       details,
       status,
       verses
     );
 
     container.appendChild(wrapper);
+
+
+    downloadButton.addEventListener("click", () => {
+      const verseTexts = Array.from(
+        verses.querySelectorAll(".quran-verse-text"),
+        item => item.textContent.trim()
+      );
+      if (!verseTexts.length) return;
+
+      const fileText = [
+        "إسلاميات | القرآن الكريم",
+        surah.name_ar + " - " + surah.ayah_count + " آية",
+        "",
+        ...verseTexts
+      ].join("\\n");
+
+      const blob = new Blob(["\\uFEFF", fileText], {
+        type: "text/plain;charset=utf-8"
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "islamiyat-surah-" + surah.surah_number + ".txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
 
     select.addEventListener("change", () => {
       this.loadSurahVerses(
@@ -883,6 +922,7 @@ const Islamiyat = {
       if (!Array.isArray(data) || data.length === 0) {
         if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
         status.textContent = t.noVerses;
+        downloadButton.disabled = true;
         return;
       }
 
@@ -894,6 +934,7 @@ const Islamiyat = {
         });
         if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
         status.textContent = t.quranTextIntegrityError;
+        downloadButton.disabled = true;
         return;
       }
 
@@ -940,6 +981,7 @@ const Islamiyat = {
       if (requestId !== this.quranRequestId) return;
 
       verses.appendChild(fragment);
+      downloadButton.disabled = false;
 
       status.textContent =
         `${t.loadedVerses} (${data.length})`;
