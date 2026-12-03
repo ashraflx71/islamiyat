@@ -74,6 +74,7 @@ const Islamiyat = {
       noSurahs: "لا توجد سور متاحة في قاعدة البيانات.",
       noVerses: "لا توجد آيات مسجلة لهذه السورة.",
       quranError: "تعذر تحميل القرآن الكريم. تحقق من الاتصال وصلاحيات القراءة.",
+      quranTextIntegrityError: "توقف عرض السورة لحماية النص القرآني: توجد آية ببيانات تالفة. جارٍ مراجعة المصدر وتصحيحها.",
       databaseError: "تعذر الاتصال بقاعدة البيانات.",
 
       hadithEyebrow: "هدي النبي ﷺ",
@@ -180,6 +181,7 @@ const Islamiyat = {
       noSurahs: "No Surahs available in the database.",
       noVerses: "No verses found for this Surah.",
       quranError: "Unable to load the Quran. Check connection and read permissions.",
+      quranTextIntegrityError: "This Surah was not displayed to protect Quran accuracy: a verse record is corrupted and requires source verification.",
       databaseError: "Unable to connect to the database.",
 
       hadithEyebrow: "The Prophet's Guidance ﷺ",
@@ -881,6 +883,42 @@ const Islamiyat = {
       if (!Array.isArray(data) || data.length === 0) {
         if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
         status.textContent = t.noVerses;
+        return;
+      }
+
+      // Require the complete, ordered ayah sequence declared for this Surah.
+      const expectedAyahCount = Number(surah.ayah_count);
+      const hasCompleteAyahSequence =
+        Number.isInteger(expectedAyahCount) &&
+        data.length === expectedAyahCount &&
+        data.every((verse, index) => Number(verse.ayah_number) === index + 1);
+
+      if (!hasCompleteAyahSequence) {
+        console.error("Quran ayah sequence integrity check failed:", {
+          surah: surahNumber,
+          expected: expectedAyahCount,
+          received: data.length
+        });
+        if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
+        status.textContent = t.quranTextIntegrityError;
+        return;
+      }
+
+      // Reject damaged, blank, or invisible-only text without altering valid source text.
+      const corruptedVerse = data.find(verse =>
+        typeof verse.text_uthmani !== "string" ||
+        verse.text_uthmani.trim().length === 0 ||
+        verse.text_uthmani.includes("\\uFFFD") ||
+        !/[\\p{L}\\p{N}]/u.test(verse.text_uthmani)
+      );
+
+      if (corruptedVerse) {
+        console.error("Quran text integrity check failed:", {
+          surah: surahNumber,
+          ayah: corruptedVerse.ayah_number
+        });
+        if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
+        status.textContent = t.quranTextIntegrityError;
         return;
       }
 
