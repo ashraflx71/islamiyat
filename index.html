@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="إسلاميات">
   <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="stylesheet" href="style.css?v=20261203-large-text-v2">
+  <link rel="stylesheet" href="style.css?v=20261203-quran-first-v1">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,8 +47,8 @@
 
     <nav class="main-nav" aria-label="القائمة الرئيسية">
       <a href="#home">الرئيسية</a>
-      <a href="#sections">الأقسام</a>
       <a href="#quran">القرآن الكريم</a>
+      <a href="#sections">الأقسام</a>
       <a href="#about">عن المنصة</a>
       <a href="./video-studio.html">استوديو الفيديو</a>
       <a href="./image-kingdom.html">مملكة الصور</a>
@@ -96,10 +96,42 @@
 
       <button id="install-app" class="install-app-button" type="button" hidden>⬇ تثبيت تطبيق إسلاميات</button>
 
-      <a href="#sections" class="primary-button">
+      <a href="#quran" class="primary-button">
         اكتشف أقسام المنصة <span>←</span>
       </a>
     </div>
+  </section>
+
+  <section class="content-section quran-section" id="quran">
+    <img class="section-photo" src="https://images.pexels.com/photos/36513378/pexels-photo-36513378.jpeg?auto=compress&cs=tinysrgb&w=720" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./assets/islamic/quran.svg';">
+
+    <div class="content-decoration">۞</div>
+
+    <span class="section-eyebrow">كلام الله تعالى</span>
+    <h2>القرآن الكريم</h2>
+
+
+    <div class="quran-reading-tools" role="group" aria-label="أدوات تكبير خط القرآن">
+      <span>حجم الخط:</span>
+      <button type="button" id="quran-font-decrease" aria-label="تصغير خط القرآن">أ−</button>
+      <button type="button" id="quran-font-reset" aria-label="الحجم الافتراضي">افتراضي</button>
+      <button type="button" id="quran-font-increase" aria-label="تكبير خط القرآن">أ+</button>
+    </div>
+
+    <p class="quran-verse">
+      ﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾
+    </p>
+
+    <p class="verse-reference">سورة الرعد - الآية 28</p>
+
+    <div
+      id="quran-content"
+      class="quran-content"
+      aria-live="polite"
+      aria-busy="true">
+      جارٍ تحميل سور القرآن الكريم...
+    </div>
+
   </section>
 
   <section class="search-section" aria-label="البحث">
@@ -216,37 +248,7 @@
     </div>
   </section>
 
-  <section class="content-section quran-section" id="quran">
-    <img class="section-photo" src="https://images.pexels.com/photos/36513378/pexels-photo-36513378.jpeg?auto=compress&cs=tinysrgb&w=720" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./assets/islamic/quran.svg';">
 
-    <div class="content-decoration">۞</div>
-
-    <span class="section-eyebrow">كلام الله تعالى</span>
-    <h2>القرآن الكريم</h2>
-
-
-    <div class="quran-reading-tools" role="group" aria-label="أدوات تكبير خط القرآن">
-      <span>حجم الخط:</span>
-      <button type="button" id="quran-font-decrease" aria-label="تصغير خط القرآن">أ−</button>
-      <button type="button" id="quran-font-reset" aria-label="الحجم الافتراضي">افتراضي</button>
-      <button type="button" id="quran-font-increase" aria-label="تكبير خط القرآن">أ+</button>
-    </div>
-
-    <p class="quran-verse">
-      ﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾
-    </p>
-
-    <p class="verse-reference">سورة الرعد - الآية 28</p>
-
-    <div
-      id="quran-content"
-      class="quran-content"
-      aria-live="polite"
-      aria-busy="true">
-      جارٍ تحميل سور القرآن الكريم...
-    </div>
-
-  </section>
 
   <section class="content-section" id="hadith">
     <img class="section-photo" src="https://images.pexels.com/photos/29780228/pexels-photo-29780228.jpeg?auto=compress&cs=tinysrgb&w=720" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./assets/islamic/hadith.svg';">
