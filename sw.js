@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v20-quran-integrity";
+const CACHE_NAME = "islamiyat-pwa-v21-readable-theme";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
