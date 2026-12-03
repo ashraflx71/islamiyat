@@ -42,7 +42,9 @@ self.addEventListener("fetch", event => {
   if (request.destination === "image" && url.hostname === "images.pexels.com") {
     const refresh = caches.open(IMAGE_CACHE_NAME).then(cache =>
       fetch(request).then(response => {
-        if (response.ok) {
+        // Pexels image requests are commonly no-cors and return opaque responses.
+        // Cache those successful network fetches too, so images remain available offline.
+        if (response.ok || response.type === "opaque") {
           return cache.put(request, response.clone())
             .catch(() => undefined)
             .then(() => cache.keys())
