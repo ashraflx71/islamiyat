@@ -886,36 +886,11 @@ const Islamiyat = {
         return;
       }
 
-      // Require the complete, ordered ayah sequence declared for this Surah.
-      const expectedAyahCount = Number(surah.ayah_count);
-      const hasCompleteAyahSequence =
-        Number.isInteger(expectedAyahCount) &&
-        data.length === expectedAyahCount &&
-        data.every((verse, index) => Number(verse.ayah_number) === index + 1);
-
-      if (!hasCompleteAyahSequence) {
-        console.error("Quran ayah sequence integrity check failed:", {
+      const integrity = window.IslamiyatQuranIntegrity?.validateVerses(data, surah.ayah_count);
+      if (!integrity?.valid) {
+        console.error("Quran verse integrity check failed:", {
           surah: surahNumber,
-          expected: expectedAyahCount,
-          received: data.length
-        });
-        if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
-        status.textContent = t.quranTextIntegrityError;
-        return;
-      }
-
-      // Reject damaged, blank, or invisible-only text without altering valid source text.
-      const corruptedVerse = data.find(verse =>
-        typeof verse.text_uthmani !== "string" ||
-        verse.text_uthmani.trim().length === 0 ||
-        verse.text_uthmani.includes("\uFFFD") ||
-        !/[\p{L}\p{N}]/u.test(verse.text_uthmani)
-      );
-
-      if (corruptedVerse) {
-        console.error("Quran text integrity check failed:", {
-          surah: surahNumber,
-          ayah: corruptedVerse.ayah_number
+          integrity
         });
         if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
         status.textContent = t.quranTextIntegrityError;
