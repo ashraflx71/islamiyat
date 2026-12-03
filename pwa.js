@@ -8,7 +8,6 @@
   const isStandalone =
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
-  const supportsInstallApi = typeof navigator.install === "function";
 
   if ("serviceWorker" in navigator) {
     const registerServiceWorker = () => {
@@ -24,8 +23,7 @@
     return;
   }
 
-  // Always show the install entry point on mobile. Browsers that support
-  // beforeinstallprompt get the native prompt; others get clear manual steps.
+  // Keep the install entry point available until the app is actually installed.
   installButton.hidden = false;
 
   window.addEventListener("beforeinstallprompt", event => {
@@ -46,31 +44,22 @@
       return;
     }
 
-    try {
-      if (supportsInstallApi) {
-        await navigator.install();
-        installButton.hidden = true;
-        return;
-      }
-
-      if (deferredPrompt) {
-        const promptEvent = deferredPrompt;
-        deferredPrompt = null;
+    if (deferredPrompt) {
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      try {
         await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          installButton.hidden = true;
-        } else {
-          installButton.hidden = true;
-          alert("لم يتم التثبيت. يمكنك المحاولة من قائمة Chrome ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+        if (!choice || choice.outcome !== "accepted") {
+          alert("لم يتم التثبيت. يمكنك المحاولة لاحقًا من قائمة Chrome ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
         }
-        return;
+      } catch (error) {
+        console.warn("Islamiyat install prompt:", error);
+        alert("تعذر بدء التثبيت الآن. افتح قائمة Chrome ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
       }
-
-      alert("لتثبيت إسلاميات على هاتفك: افتح قائمة Chrome ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وافق على الإضافة ليظهر التطبيق على شاشة هاتفك.");
-    } catch (error) {
-      console.warn("Islamiyat install request:", error);
-      alert("تعذر بدء التثبيت الآن. افتح قائمة Chrome ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+      return;
     }
+
+    alert("لتثبيت إسلاميات على هاتفك: افتح قائمة Chrome ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وافق على الإضافة ليظهر التطبيق على شاشة هاتفك.");
   });
 })();
