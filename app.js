@@ -890,7 +890,7 @@ const Islamiyat = {
           output.push("");
         }
 
-        const blob = new Blob(["\\uFEFF", output.join("\\n")], {
+        const blob = new Blob(["\uFEFF", output.join("\n")], {
           type: "text/plain;charset=utf-8"
         });
         const objectUrl = URL.createObjectURL(blob);
