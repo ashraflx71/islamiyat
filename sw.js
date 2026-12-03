@@ -1,8 +1,8 @@
-const CACHE_NAME = "islamiyat-pwa-v22-quran-download";
+const CACHE_NAME = "islamiyat-pwa-v23-green-readable";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
-  "./", "./index.html", "./style.css", "./supabase-config.js",
+  "./", "./index.html", "./style.css", "./readability.css?v=20261203-bold-clear-v1", "./supabase-config.js",
   "./content-sections.js", "./quran-integrity.js", "./app.js", "./pwa.js", "./manifest.json",
   "./icon.svg", "./video-studio.html", "./video-studio.css", "./video-studio.js",
   "./image-kingdom.html", "./image-kingdom.css", "./image-kingdom.js",
@@ -38,7 +38,6 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  // Cache Pexels photographs after the first successful online load.
   if (request.destination === "image" && url.hostname === "images.pexels.com") {
     const refresh = caches.open(IMAGE_CACHE_NAME).then(cache =>
       fetch(request).then(response => {
