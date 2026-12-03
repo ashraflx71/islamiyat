@@ -22,14 +22,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="إسلاميات">
   <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="stylesheet" href="style.css?v=20261203-centered-redesign-v1">
+  <link rel="stylesheet" href="style.css?v=20261203-content-library-layout-v2">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Runtime scripts are loaded in dependency order after the document is parsed. -->
 </head>
 
 <body>
@@ -398,11 +398,57 @@
   ↑
 </button>
 
-<!-- Supabase configuration must be loaded before app.js -->
-<script src="supabase-config.js?v=20261202-readable-sections-v1"></script>
-<script src="content-sections.js?v=20261202-readable-sections-v1"></script>
-<script src="app.js?v=20261202-readable-sections-v1"></script>
-<script src="pwa.js?v=20261202-readable-sections-v1"></script>
+<!-- Load the SDK and dependent application scripts in a deterministic order. -->
+<script>
+(() => {
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("تعذر تحميل الملف: " + src));
+      document.body.appendChild(script);
+    });
+  }
+
+  async function start() {
+    try {
+      const hasSupabaseClient = () =>
+        Boolean(window.supabase && typeof window.supabase.createClient === "function");
+
+      try {
+        await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+        if (!hasSupabaseClient()) {
+          throw new Error("Primary Supabase SDK did not expose createClient.");
+        }
+      } catch (primaryError) {
+        await loadScript("https://unpkg.com/@supabase/supabase-js@2");
+        if (!hasSupabaseClient()) {
+          throw new Error("Neither Supabase SDK source exposed createClient.");
+        }
+      }
+
+      await loadScript("supabase-config.js?v=20261203-sdk-loader-v3");
+      await loadScript("content-sections.js?v=20261203-sdk-loader-v3");
+      await loadScript("app.js?v=20261203-sdk-loader-v3");
+      loadScript("pwa.js?v=20261203-sdk-loader-v3")
+        .catch(error => console.warn("PWA script unavailable:", error));
+    } catch (error) {
+      console.error("Islamiyat startup error:", error);
+      const quran = document.getElementById("quran-content");
+      if (quran) {
+        quran.setAttribute("aria-busy", "false");
+        quran.textContent = "تعذر تشغيل خدمات المنصة. تحقق من الاتصال ثم أعد تحميل الصفحة.";
+      }
+      document.querySelectorAll(".content-items").forEach(container => {
+        container.textContent = "تعذر تحميل هذا القسم حاليًا. يرجى إعادة المحاولة.";
+      });
+    }
+  }
+
+  start();
+})();
+</script>
 
 </body>
 </html>

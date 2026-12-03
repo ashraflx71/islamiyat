@@ -6,9 +6,14 @@
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
+    const registerServiceWorker = () => {
       navigator.serviceWorker.register("./sw.js").catch(error => console.warn("PWA service worker:", error));
-    });
+    };
+    if (document.readyState === "complete") {
+      registerServiceWorker();
+    } else {
+      window.addEventListener("load", registerServiceWorker, { once: true });
+    }
   }
 
   if (isStandalone || !installButton) return;

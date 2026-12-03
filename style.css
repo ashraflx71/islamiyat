@@ -2214,3 +2214,13 @@ html[dir="ltr"] .quran-verse-text { text-align:center; }
   .hero-content h2 { font-size: 19px; }
   .hero-content > p { font-size: 14px; }
 }
+
+/* Keep the library toolbar and its results stacked across the full section width. */
+.content-items > .content-library-tools,
+.content-items > .content-library-results {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.content-library-results {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
