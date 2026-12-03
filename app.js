@@ -950,8 +950,14 @@ const Islamiyat = {
  * ==========================================
  */
 
-document.addEventListener("DOMContentLoaded", () => {
+function startIslamiyatApplication() {
   Islamiyat.init();
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startIslamiyatApplication, { once: true });
+} else {
+  startIslamiyatApplication();
+}
 
 window.Islamiyat = Islamiyat;
