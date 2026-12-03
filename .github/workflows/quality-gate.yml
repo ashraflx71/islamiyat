@@ -32,6 +32,7 @@ jobs:
         run: |
           node --check app.js
           node --check content-sections.js
+          node --check quran-integrity.js
           node --check pwa.js
           node --check sw.js
           node --check supabase-config.js
