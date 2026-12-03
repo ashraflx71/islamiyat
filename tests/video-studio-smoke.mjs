@@ -36,6 +36,7 @@ assert.match(js, /const sceneSnapshot = \{/, "Export must freeze the selected sc
 assert.match(js, /Promise\.all\(pendingLoads\)/, "Export must stop when any selected media load fails");
 assert.doesNotMatch(js, /Promise\.allSettled\(pendingLoads\)/, "Failed media loads must never be silently ignored");
 assert.match(js, /state\.audioLoadError/, "Audio load failures must block export");
+assert.match(js, /if \(state\.audioLoadError\) \{\s*throw new Error/, "Export must throw before starting when the selected audio failed to load");
 assert.match(js, /trackPendingLoad\("pendingBackgroundLoad"/, "Background loads must be tracked while pending");
 assert.match(js, /trackPendingLoad\("pendingAudioLoad"/, "Audio loads must be tracked while pending");
 
