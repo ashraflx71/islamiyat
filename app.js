@@ -824,12 +824,16 @@ const Islamiyat = {
 
 
     downloadButton.addEventListener("click", () => {
+      const selectedSurah = surahs.find(
+        item => Number(item.surah_number) === Number(select.value)
+      );
+
       const verseTexts = Array.from(
         verses.querySelectorAll(".quran-verse-text"),
         item => item.textContent.trim()
       ).filter(Boolean);
 
-      if (!verseTexts.length) {
+      if (!selectedSurah || !verseTexts.length) {
         status.textContent = "لم تُحمّل آيات السورة بعد. اختر السورة وانتظر اكتمال التحميل.";
         return;
       }
@@ -838,7 +842,7 @@ const Islamiyat = {
       try {
         const fileText = [
           "إسلاميات | القرآن الكريم",
-          surah.name_ar + " - " + surah.ayah_count + " آية",
+          selectedSurah.name_ar + " - " + selectedSurah.ayah_count + " آية",
           "",
           ...verseTexts
         ].join("\n");
@@ -850,20 +854,20 @@ const Islamiyat = {
 
         const link = document.createElement("a");
         link.href = objectUrl;
-        link.download = "islamiyat-surah-" + surah.surah_number + ".txt";
+        link.download = "islamiyat-surah-" + selectedSurah.surah_number + ".txt";
         link.rel = "noopener";
         link.style.display = "none";
         document.body.appendChild(link);
         link.click();
         link.remove();
 
-        status.textContent = "بدأ تنزيل السورة. ستجد الملف في مجلد «التنزيلات» على هاتفك.";
-        // Android browsers may need more time to take ownership of a Blob URL.
+        status.textContent = "بدأ تنزيل السورة بصيغة TXT. ستجد الملف في مجلد «التنزيلات» على هاتفك.";
+        // Keep the Blob URL alive long enough for Android Chrome to start the download.
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
       } catch (error) {
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         console.error("Islamiyat Quran download error:", error);
-        status.textContent = "تعذر تنزيل الملف. حاول فتح الموقع في Chrome ثم أعد المحاولة.";
+        status.textContent = "تعذر إنشاء ملف التنزيل. افتح الموقع في Chrome وحدّث الصفحة ثم أعد المحاولة.";
       }
     });
 
