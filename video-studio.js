@@ -523,9 +523,12 @@ $("background-file").addEventListener("change", async (event) => {
 });
 $("audio-file").addEventListener("change", async (event) => {
   state.audioLoadError = "";
+  const loadId = state.audioLoadId + 1;
   try {
     await trackPendingLoad("pendingAudioLoad", loadAudio(event.target.files[0]));
   } catch (error) {
+    // Ignore a late failure from an older selection after a newer file was chosen.
+    if (loadId !== state.audioLoadId) return;
     state.audioLoadError = error instanceof Error ? error.message : "تعذر تحميل الملف الصوتي.";
     $("audio-status").textContent = state.audioLoadError;
     setStatus("تعذر تحميل الملف الصوتي. لن يُستخدم ملف صوتي قديم في التصدير.");
