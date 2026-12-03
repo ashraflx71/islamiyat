@@ -52,7 +52,7 @@ test("every photograph has a valid local SVG fallback", () => {
   }
 });
 
-test("service worker caches only successful Pexels images and preserves the new image cache on activation", () => {
+test("service worker caches readable and opaque Pexels images and preserves the image cache on activation", () => {
   assert.match(sw, /const CACHE_NAME = "islamiyat-pwa-v18-stable-layout"/);
   assert.match(sw, /const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4"/);
   assert.match(sw, /const MAX_CACHED_IMAGES = 40/);
@@ -60,8 +60,7 @@ test("service worker caches only successful Pexels images and preserves the new 
   assert.match(sw, /request\.destination === "image"/);
   assert.match(sw, /url\.hostname === "images\.pexels\.com"/);
   assert.match(sw, /event\.waitUntil\(refresh/);
-  assert.match(sw, /if \(response\.ok\)\s*\{/);
-  assert.doesNotMatch(sw, /response\.type === "opaque"/);
+  assert.match(sw, /if \(response\.ok \|\| response\.type === "opaque"\)\s*\{/);
   assert.match(sw, /cache\.put\(request, response\.clone\(\)\)/);
   assert.match(sw, /\.then\(\(\) => cache\.keys\(\)\)/);
   assert.match(sw, /\.then\(keys => Promise\.all\(/);
@@ -82,7 +81,7 @@ test("readability update preserves larger Arabic text and accessible touch targe
 });
 
 test("HTML references versioned assets to bypass stale mobile caches", () => {
-  assert.match(html, /style\.css\?v=20261202-mobile-fit-v1/);
+  assert.match(html, /style\.css\?v=20261203-centered-redesign-v1/);
   assert.match(html, /supabase-config\.js\?v=20261202-readable-sections-v1/);
   assert.match(html, /content-sections\.js\?v=20261202-readable-sections-v1/);
   assert.match(html, /app\.js\?v=20261202-readable-sections-v1/);
