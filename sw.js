@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v33-native-rest-loader";
+const CACHE_NAME = "islamiyat-pwa-v34-simple-download-guide";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 
@@ -12,8 +12,8 @@ const CORE_FILES = [
   "./content-sections.js?v=20261204-citations-justice-v1",
   "./quran-integrity.js?v=20261203-quran-guard-v1",
   "./offline-storage.js?v=20261204-offline-quran-v1",
-  "./app.js?v=20261204-offline-quran-v1",
-  "./pwa.js?v=20261203-android-install-v3",
+  "./app.js?v=20261204-simple-download-guide-v1",
+  "./pwa.js?v=20261204-simple-download-guide-v1",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",

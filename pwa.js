@@ -22,7 +22,14 @@
   }
 
   if (isStandalone) {
-    installButton.hidden = true;
+    // Keep the action visible in an installed app instead of hiding it.
+    installButton.hidden = false;
+    installButton.disabled = false;
+    installButton.textContent = "إسلاميات مثبت بالفعل";
+    installButton.setAttribute("aria-label", "تطبيق إسلاميات مثبت بالفعل");
+    installButton.addEventListener("click", () => {
+      alert("تطبيق إسلاميات مثبت بالفعل على هذا الجهاز. يمكنك فتحه من شاشة الهاتف الرئيسية.");
+    });
     return;
   }
 
@@ -30,7 +37,7 @@
   // beforeinstallprompt. The visitor can follow the browser's manual steps.
   installButton.hidden = false;
   installButton.disabled = false;
-  installButton.setAttribute("aria-label", "تثبيت تطبيق إسلاميات على الهاتف");
+  installButton.setAttribute("aria-label", "تنزيل أو تثبيت تطبيق إسلاميات على الهاتف");
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
@@ -47,11 +54,11 @@
 
   const showManualSteps = () => {
     if (isAndroid) {
-      alert("لتثبيت إسلاميات على هاتف Android:\n1- افتح الموقع في Google Chrome.\n2- اضغط قائمة النقاط الثلاث ⋮ أعلى المتصفح.\n3- اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n4- اضغط «تثبيت» أو «إضافة».\n\nإذا لم يظهر الخيار، حدّث الصفحة وتأكد أنك تفتح الموقع من Chrome مباشرة.");
+      alert("لتثبيت إسلاميات على هاتف Android:\n1- افتح الموقع في Google Chrome.\n2- اضغط قائمة النقاط الثلاث ⋮ أعلى المتصفح.\n3- اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n4- اضغط «تثبيت» أو «إضافة».\n\nبعد التثبيت، افتح التطبيق مرة مع وجود الإنترنت.\n\nلحفظ القرآن للقراءة دون إنترنت:\n1- افتح قسم القرآن الكريم.\n2- اختر السورة المطلوبة.\n3- اضغط زر «تنزيل السورة المحددة وحفظها دون إنترنت».\n\nيتم حفظ السور واحدة تلو الأخرى. تثبيت التطبيق وحده لا يعني تنزيل القرآن كاملًا.\n\nإذا لم يظهر خيار التثبيت، افتح الموقع مباشرة في Chrome وحدّث الصفحة.");
     } else if (isIOS) {
-      alert("لتثبيت إسلاميات على iPhone أو iPad:\n1- افتح الموقع في Safari.\n2- اضغط زر المشاركة.\n3- اختر «إضافة إلى الشاشة الرئيسية».\n4- اضغط «إضافة».");
+      alert("لتثبيت إسلاميات على iPhone أو iPad:\n1- افتح الموقع في Safari.\n2- اضغط زر المشاركة.\n3- اختر «إضافة إلى الشاشة الرئيسية».\n4- اضغط «إضافة».\n\nافتح التطبيق مرة مع الإنترنت. ولحفظ القرآن دون إنترنت، افتح قسم القرآن واحفظ كل سورة من زر التنزيل الخاص بها.");
     } else {
-      alert("افتح قائمة المتصفح وابحث عن «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+      alert("افتح قائمة المتصفح وابحث عن «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n\nبعد التثبيت، افتح إسلاميات مع الإنترنت. ولحفظ القرآن دون إنترنت، افتح قسم القرآن واختر السورة ثم اضغط زر تنزيل السورة. تُحفظ السور واحدة تلو الأخرى.");
     }
   };
 
