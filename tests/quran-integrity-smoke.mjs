@@ -24,3 +24,9 @@ assert.match(app, /IslamiyatQuranIntegrity\?\.validateVerses\(data, surah\.ayah_
 assert.match(app, /if \(!integrity\?\.valid\)[\s\S]*?status\.textContent = t\.quranTextIntegrityError;[\s\S]*?return;/, "The renderer must stop when validation fails");
 
 console.log("Quran integrity behavior tests passed.");
+
+assert.match(app, /Alafasy_128kbps/, "Only Mishary Alafasy recitation source should be configured");
+assert.match(app, /setupQuranAudio\(data, surahNumber, verses, status\)/, "Validated Quran verses must initialize the audio read-along player");
+assert.match(app, /audio\.addEventListener\("ended"/, "Read-along playback must continue to the next verse");
+assert.match(app, /is-playing/, "The verse currently being recited must be highlighted");
+assert.match(app, /quran-verse-play/, "Each verse must provide a direct listen button");
