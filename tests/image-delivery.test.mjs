@@ -117,5 +117,6 @@ test("latest image overrides preserve the full photo inside each image frame", (
   assert.match(css, /2026-12-04: show complete photographs without cutting off their edges/);
   assert.match(css, /\.hero-photo\s*\{[\s\S]*?object-fit:\s*contain\s*!important/);
   assert.match(css, /\.category-photo,[\s\S]*?object-fit:\s*contain\s*!important/);
-  assert.match(css, /\.content-section \.section-photo[\s\S]*?object-fit:\s*contain\s*!important/);\n  assert.match(css, /\.hero-photo\s*\{[\s\S]*?opacity:\s*1\s*!important/);
+  assert.match(css, /\.content-section \.section-photo[\s\S]*?object-fit:\s*contain\s*!important/);
+  assert.match(css, /\.hero-photo\s*\{[\s\S]*?opacity:\s*1\s*!important/);
 });
