@@ -240,12 +240,25 @@ function previewTick(now) {
   state.animationFrame = requestAnimationFrame(previewTick);
 }
 
+function isIslamicContentApproved() {
+  const category = $("content-category").value;
+  const confirmation = $("islamic-content-confirmation");
+  const allowedCategories = new Set(["quran", "hadith", "adhkar", "tafsir", "seerah", "fiqh", "education"]);
+  if (!allowedCategories.has(category) || !confirmation.checked) {
+    setStatus("لا يمكن إنشاء المعاينة قبل اختيار مجال إسلامي والتأكيد أن محتوى الفيديو إسلامي وهادف.");
+    confirmation.focus();
+    return false;
+  }
+  return true;
+}
+
 function startPreview() {
   if (state.previewing) {
     stopPreview();
     drawPreview(state.previewFrame);
     return;
   }
+  if (!isIslamicContentApproved()) return;
   stopPreview();
   state.previewing = true;
   state.previewFrame = 0;
@@ -359,6 +372,7 @@ function trimAudioBuffer(buffer, duration) {
 }
 
 async function exportVideo() {
+  if (!isIslamicContentApproved()) return;
   if (state.duration > MAX_VIDEO_SECONDS) {
     setStatus("المدة القصوى في هذه النسخة 60 ثانية.");
     return;
@@ -498,6 +512,8 @@ function resetStudio() {
   $("background-file").value = "";
   $("audio-file").value = "";
   $("rights-confirmation").checked = false;
+  $("content-category").value = "quran";
+  $("islamic-content-confirmation").checked = false;
   state.background = null;
   state.audioBuffer = null;
   state.audioName = "";
@@ -541,4 +557,4 @@ $("reset-button").addEventListener("click", resetStudio);
 $("current-year").textContent = String(new Date().getFullYear());
 
 updateFormat();
-setStatus("الاستوديو جاهز. أضف نصك وخلفيتك وصوتك ثم ابدأ المعاينة.");
+setStatus("الاستوديو مخصص للفيديوهات الإسلامية فقط. اختر مجال المحتوى وأكد الالتزام بالسياسة للمتابعة.");
