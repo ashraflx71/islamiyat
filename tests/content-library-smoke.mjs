@@ -80,7 +80,7 @@ assert.match(html, /app\.js\?v=20261204-(?:offline-quran|simple-download-guide)-
 
 // Offline Quran storage must be loaded before the app and included in the service-worker shell.
 assert.ok(html.includes("offline-storage.js?v=20261204-offline-libraries-v1"));
-assert.match(worker, /\.\/offline-storage\\.js\\?v=20261204-offline-libraries-v1/);
+assert.ok(worker.includes("./offline-storage.js?v=20261204-offline-libraries-v1"));
 assert.match(quranSource, /IslamiyatOfflineStore\?\.saveVerses/);
 assert.match(quranSource, /IslamiyatOfflineStore\?\.getVerses/);
 assert.match(offlineStorage, /indexedDB\.open\(DATABASE_NAME, DATABASE_VERSION\)/);
