@@ -76,7 +76,7 @@ assert.match(quranSource, /quran-surah-search/);
 assert.match(quranSource, /t\.searchSurah/);
 assert.match(styles, /\.quran-surah-search/);
 assert.match(html, /content-sections\.js\?v=20261204-citations-justice-v1/);
-assert.match(html, /app\.js\?v=20261204-offline-quran-v1/);
+assert.match(html, /app\.js\?v=20261204-(?:offline-quran|simple-download-guide)-v1/);
 
 // Offline Quran storage must be loaded before the app and included in the service-worker shell.
 assert.match(html, /offline-storage\.js\?v=20261204-offline-quran-v1/);
