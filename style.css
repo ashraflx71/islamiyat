@@ -2627,3 +2627,21 @@ button, input, select, textarea { font-size: 19px; }
   .quran-audio-controls { margin: 16px 0; padding: 12px; }
   .quran-audio-actions button { flex: 1 1 30%; padding-inline: 8px; font-size: 13px; }
 }
+
+
+/* On-device offline Quran text save action */
+.quran-offline-save {
+  width: 100%;
+  max-width: 520px;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: #f4f0e4;
+  color: #252a2e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quran-offline-save:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
