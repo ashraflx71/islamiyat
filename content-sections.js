@@ -346,7 +346,8 @@
         const slug = container.dataset.contentSlug;
         const allowedTypes = sectionMap[slug] || [];
         const categoryId = categoryIds.get(slug);
-        const sectionItems = slug === "articles" ? mergeJusticeArticles(items) : items;\n        const matches = sectionItems.filter(item => {
+        const sectionItems = slug === "articles" ? mergeJusticeArticles(items) : items;
+        const matches = sectionItems.filter(item => {
           if (slug === "library") return Boolean(categoryId) && item.category_id === categoryId;
           return allowedTypes.includes(item.content_type) &&
             (!categoryId || !item.category_id || item.category_id === categoryId);
