@@ -28,6 +28,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check content-sections.js
+          node --check offline-storage.js
           node --check sw.js
           node --check tests/content-library-smoke.mjs
           node --check tests/image-delivery.test.mjs
