@@ -2,69 +2,114 @@
 
 /*
  * ISLAMIYAT
- * Supabase Configuration
- * Version: 1.1.0
+ * Lightweight read-only Supabase REST client.
+ * Avoids depending on a third-party SDK CDN for core content.
+ * Version: 2.0.0
  */
-
 (function () {
   const CONFIG = Object.freeze({
     url: "https://gbvbrvalkttjmwfbkhva.supabase.co",
     publishableKey: "sb_publishable_-toTeZAsWaW_EzM4oX8GZw_qUlwdoyW"
   });
 
-  if (window.supabaseClient) {
-    console.info("ISLAMIYAT: Client already initialized.");
-    return;
-  }
+  if (window.supabaseClient) return;
 
-  if (
-    !window.supabase ||
-    typeof window.supabase.createClient !== "function"
-  ) {
-    console.error("ISLAMIYAT: Supabase library unavailable.");
+  class ReadQuery {
+    constructor(table) {
+      this.table = table;
+      this.params = new URLSearchParams();
+      this.offset = null;
+      this.limit = null;
+    }
 
-    window.ISLAMIYAT_SUPABASE = {
-      initialized: false,
-      error: "SUPABASE_LIBRARY_UNAVAILABLE"
-    };
+    select(columns) {
+      this.params.set("select", columns || "*");
+      return this;
+    }
 
-    return;
-  }
+    eq(column, value) {
+      this.params.set(column, "eq." + String(value));
+      return this;
+    }
 
-  try {
-    const client = window.supabase.createClient(
-      CONFIG.url,
-      CONFIG.publishableKey,
-      {
-        auth: {
-          autoRefreshToken: true,
-          persistSession: true,
-          detectSessionInUrl: true
-        },
-        global: {
+    order(column, options) {
+      const direction = options && options.ascending === false ? "desc" : "asc";
+      this.params.set("order", column + "." + direction);
+      return this;
+    }
+
+    range(from, to) {
+      this.offset = Math.max(0, Number(from) || 0);
+      this.limit = Math.max(0, Number(to) - this.offset + 1);
+      return this;
+    }
+
+    async execute() {
+      const params = new URLSearchParams(this.params);
+      if (this.offset !== null) params.set("offset", String(this.offset));
+      if (this.limit !== null) params.set("limit", String(this.limit));
+
+      const endpoint = CONFIG.url + "/rest/v1/" +
+        encodeURIComponent(this.table) + "?" + params.toString();
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "GET",
           headers: {
-            "X-Client-Info": "islamiyat-web/1.1.0"
-          }
+            "apikey": CONFIG.publishableKey,
+            "Authorization": "Bearer " + CONFIG.publishableKey,
+            "Accept": "application/json"
+          },
+          cache: "no-store"
+        });
+
+        const body = await response.json().catch(() => null);
+        if (!response.ok) {
+          const message = body && (body.message || body.error || body.hint);
+          return {
+            data: null,
+            error: {
+              message: message || ("Supabase request failed (" + response.status + ")"),
+              status: response.status,
+              details: body
+            }
+          };
         }
+
+        return { data: Array.isArray(body) ? body : [], error: null };
+      } catch (error) {
+        return {
+          data: null,
+          error: {
+            message: error && error.message
+              ? error.message
+              : "تعذر الاتصال بخدمة المحتوى.",
+            status: 0
+          }
+        };
       }
-    );
+    }
 
-    window.supabaseClient = client;
-
-    window.ISLAMIYAT_SUPABASE = {
-      initialized: true,
-      version: "1.1.0",
-      project: "islamiyat"
-    };
-
-    console.info("ISLAMIYAT: Supabase client initialized.");
-
-  } catch (error) {
-    console.error("ISLAMIYAT: Initialization failed.", error);
-
-    window.ISLAMIYAT_SUPABASE = {
-      initialized: false,
-      error: "INITIALIZATION_FAILED"
-    };
+    then(resolve, reject) {
+      return this.execute().then(resolve, reject);
+    }
   }
+
+  window.supabaseClient = Object.freeze({
+    from(table) {
+      if (!/^[a-zA-Z0-9_]+$/.test(String(table))) {
+        throw new Error("Invalid table name.");
+      }
+      return new ReadQuery(table);
+    }
+  });
+
+  window.ISLAMIYAT_SUPABASE = Object.freeze({
+    initialized: true,
+    version: "2.0.0",
+    project: "islamiyat",
+    transport: "native-read-only-rest"
+  });
+
+  console.info("ISLAMIYAT: Native read-only data client initialized.");
 })();
