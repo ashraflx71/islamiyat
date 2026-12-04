@@ -76,6 +76,6 @@ assert.match(quranSource, /quran-surah-search/);
 assert.match(quranSource, /t\.searchSurah/);
 assert.match(styles, /\.quran-surah-search/);
 assert.match(html, /content-sections\.js\?v=20261204-citations-justice-v1/);
-assert.match(html, /app\.js\?v=20261204-surah-search-v1/);
+assert.match(html, /app\.js\?v=20261204-mishary-read-along-v1/);
 
 console.log("Islamiyat content-library and image-cache smoke checks passed.");
