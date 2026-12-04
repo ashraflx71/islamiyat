@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const pwa = readFileSync(new URL("../pwa.js", import.meta.url), "utf8");
+const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 
 assert.doesNotMatch(app, /fullDownloadButton|downloadButton|تنزيل السورة|تنزيل القرآن الكريم كاملًا/, "Quran download controls must be removed");
 assert.match(html, /id="install-app"/, "A single app installation button must be present");
@@ -12,4 +13,8 @@ assert.doesNotMatch(html, /تنزيل السورة|تنزيل القرآن ال�
 assert.match(pwa, /beforeinstallprompt/, "Native browser installation prompt must be supported");
 assert.match(pwa, /showManualSteps/, "Manual installation instructions must remain available");
 
-console.log("Quran install-only controls smoke checks passed.");
+const stylesheetUrl = html.match(/href="(style\.css\?[^"]+)"/)?.[1];
+assert.ok(stylesheetUrl, "The homepage must load a versioned main stylesheet");
+assert.ok(sw.includes(`"${stylesheetUrl}"`), "The service worker must precache the exact stylesheet URL used by the homepage");
+
+console.log("Quran install-only controls and PWA cache consistency checks passed.");
