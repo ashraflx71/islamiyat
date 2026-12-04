@@ -63,6 +63,7 @@ const Islamiyat = {
       quranNote: "جارٍ تجهيز القرآن الكريم...",
 
       selectSurah: "اختر السورة",
+      searchSurah: "اكتب اسم السورة أو رقمها للبحث...",
       verses: "آية",
       juz: "الجزء",
       page: "الصفحة",
@@ -170,6 +171,7 @@ const Islamiyat = {
       quranNote: "Loading the Holy Quran...",
 
       selectSurah: "Select a Surah",
+      searchSurah: "Search by Surah name or number...",
       verses: "Verses",
       juz: "Juz",
       page: "Page",
@@ -773,8 +775,15 @@ const Islamiyat = {
     label.htmlFor = "quran-surah-select";
     label.textContent = t.selectSurah;
 
-    const select = document.createElement("select");
+    const search = document.createElement("input");
+    search.type = "search";
+    search.id = "quran-surah-search";
+    search.className = "quran-surah-search";
+    search.placeholder = t.searchSurah;
+    search.setAttribute("aria-label", t.searchSurah);
+    search.autocomplete = "off";
 
+    const select = document.createElement("select");
     select.id = "quran-surah-select";
     select.className = "quran-surah-select";
 
@@ -805,6 +814,7 @@ const Islamiyat = {
 
     wrapper.append(
       label,
+      search,
       select,
       details,
       status,
@@ -813,6 +823,23 @@ const Islamiyat = {
 
     container.appendChild(wrapper);
 
+
+    search.addEventListener("input", () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      Array.from(select.options).forEach(option => {
+        const matches = !query || option.textContent.toLocaleLowerCase().includes(query) ||
+          option.value.includes(query);
+        option.hidden = !matches;
+      });
+      const selected = select.selectedOptions[0];
+      if (selected && selected.hidden) {
+        const firstMatch = Array.from(select.options).find(option => !option.hidden);
+        if (firstMatch) {
+          select.value = firstMatch.value;
+          select.dispatchEvent(new Event("change"));
+        }
+      }
+    });
 
     select.addEventListener("change", () => {
       this.loadSurahVerses(
