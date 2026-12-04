@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v28-resilient-precache";
+const CACHE_NAME = "islamiyat-pwa-v29-resilient-precache";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 
@@ -6,7 +6,7 @@ const MAX_CACHED_IMAGES = 40;
 const CORE_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=20261203-quran-first-v2",
+  "./style.css?v=20261204-full-images-v2",
   "./readability.css?v=20261203-bold-clear-v1",
   "./supabase-config.js?v=20261203-sdk-loader-v3",
   "./content-sections.js?v=20261203-sdk-loader-v3",
