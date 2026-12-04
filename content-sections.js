@@ -26,6 +26,7 @@
       noResults: "لا توجد نتائج تطابق عبارة البحث.",
       loadError: "تعذر تحميل المكتبة حاليًا. يرجى المحاولة لاحقًا.",
       source: "المصدر",
+      openReference: "عرض المصدر",
       narrator: "الراوي",
       reference: "التخريج والمرجع",
       explanation: "الشرح",
@@ -52,6 +53,7 @@
       noResults: "No results match your search.",
       loadError: "The library could not be loaded. Please try again later.",
       source: "Source",
+      openReference: "Open source",
       narrator: "Narrator",
       reference: "Reference",
       explanation: "Explanation",
@@ -179,19 +181,30 @@
     appendContent(body, item.content, t, lang);
     if (body.childNodes.length) article.appendChild(body);
 
-    if (item.source_name || item.authenticity_status) {
-      const source = document.createElement("p");
+    const reference = typeof content.reference === "string" ? content.reference.trim() : "";
+    if (item.source_name || reference || (typeof item.source_url === "string" && /^https:\/\//i.test(item.source_url))) {
+      const source = document.createElement("div");
       source.className = "content-source";
-      source.textContent = [item.source_name, item.authenticity_status]
-        .filter(value => typeof value === "string" && value.trim()).join(" — ");
-
+      if (item.source_name) {
+        const sourceName = document.createElement("span");
+        sourceName.className = "content-source-name";
+        sourceName.textContent = item.source_name;
+        source.appendChild(sourceName);
+      }
+      if (reference) {
+        const citation = document.createElement("span");
+        citation.className = "content-source-reference";
+        citation.textContent = reference;
+        source.appendChild(citation);
+      }
       if (typeof item.source_url === "string" && /^https:\/\//i.test(item.source_url)) {
         const link = document.createElement("a");
         link.href = item.source_url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = t.source;
-        source.append(" ", link);
+        link.textContent = t.openReference;
+        link.setAttribute("aria-label", t.openReference + (item.source_name ? ": " + item.source_name : ""));
+        source.appendChild(link);
       }
       article.appendChild(source);
     }
@@ -205,9 +218,41 @@
       item.summary,
       item.summary_en,
       item.source_name,
-      item.authenticity_status,
       JSON.stringify(item.content || {})
     ].filter(Boolean).join(" ").toLocaleLowerCase();
+  }
+
+  // Combine the two published justice-and-excellence entries into one visitor-facing article.
+  // Both records cite the same Quranic passage; all distinct educational paragraphs are retained.
+  function mergeJusticeArticles(items) {
+    const isJusticeArticle = item => item.content_type === "article" &&
+      /العدل\s*والإحسان|العدل والإحسان/.test([item.title, item.summary].filter(Boolean).join(" "));
+    const matches = items.filter(isJusticeArticle);
+    if (matches.length < 2) return items;
+    const primary = matches.find(item => item.slug === "article-justice-and-kindness") || matches[0];
+    const mergedContent = { ...(primary.content && typeof primary.content === "object" ? primary.content : {}) };
+    const paragraphs = [];
+    matches.forEach(item => {
+      const values = item.content && Array.isArray(item.content.paragraphs) ? item.content.paragraphs : [];
+      values.forEach(paragraph => {
+        if (typeof paragraph === "string" && paragraph.trim() && !paragraphs.includes(paragraph.trim())) {
+          paragraphs.push(paragraph.trim());
+        }
+      });
+    });
+    mergedContent.paragraphs = paragraphs;
+    mergedContent.reference = "سورة النحل، الآية 90";
+    const merged = {
+      ...primary,
+      title: "العدل والإحسان في الحياة اليومية",
+      summary: "معنى العدل والإحسان وتطبيقاتهما في البيت والعمل والمعاملات، في ضوء الآية 90 من سورة النحل.",
+      content: mergedContent
+    };
+    const ids = new Set(matches.map(item => item.id));
+    const firstIndex = items.findIndex(item => ids.has(item.id));
+    const result = items.filter(item => !ids.has(item.id));
+    result.splice(Math.max(0, firstIndex), 0, merged);
+    return result;
   }
 
   function renderState(state) {
@@ -301,7 +346,7 @@
         const slug = container.dataset.contentSlug;
         const allowedTypes = sectionMap[slug] || [];
         const categoryId = categoryIds.get(slug);
-        const matches = items.filter(item => {
+        const sectionItems = slug === "articles" ? mergeJusticeArticles(items) : items;\n        const matches = sectionItems.filter(item => {
           if (slug === "library") return Boolean(categoryId) && item.category_id === categoryId;
           return allowedTypes.includes(item.content_type) &&
             (!categoryId || !item.category_id || item.category_id === categoryId);
