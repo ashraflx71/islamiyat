@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v34-simple-download-guide";
+const CACHE_NAME = "islamiyat-pwa-v35-offline-content-libraries";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 
@@ -9,9 +9,9 @@ const CORE_FILES = [
   "./style.css?v=20261204-mishary-read-along-v1",
   "./readability.css?v=20261203-bold-clear-v1",
   "./supabase-config.js?v=20261204-native-rest-v1",
-  "./content-sections.js?v=20261204-citations-justice-v1",
+  "./content-sections.js?v=20261204-offline-libraries-v1",
   "./quran-integrity.js?v=20261203-quran-guard-v1",
-  "./offline-storage.js?v=20261204-offline-quran-v1",
+  "./offline-storage.js?v=20261204-offline-libraries-v1",
   "./app.js?v=20261204-simple-download-guide-v1",
   "./pwa.js?v=20261204-simple-download-guide-v1",
   "./manifest.json",

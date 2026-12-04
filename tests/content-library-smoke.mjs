@@ -75,15 +75,26 @@ assert.match(source, /openReference/);
 assert.match(quranSource, /quran-surah-search/);
 assert.match(quranSource, /t\.searchSurah/);
 assert.match(styles, /\.quran-surah-search/);
-assert.match(html, /content-sections\.js\?v=20261204-citations-justice-v1/);
+assert.ok(html.includes("content-sections.js?v=20261204-offline-libraries-v1"));
 assert.match(html, /app\.js\?v=20261204-(?:offline-quran|simple-download-guide)-v1/);
 
-// Offline Quran storage must be loaded before the app and included in the service-worker shell.
-assert.match(html, /offline-storage\.js\?v=20261204-offline-quran-v1/);
-assert.match(worker, /\.\/offline-storage\.js\?v=20261204-offline-quran-v1/);
+// Offline storage must be available before content libraries initialize and before Quran app startup.
+const storageLoad = html.indexOf('await loadScript("offline-storage.js?v=20261204-offline-libraries-v1")');
+const librariesLoad = html.indexOf('await loadScript("content-sections.js?v=20261204-offline-libraries-v1")');
+const quranAppLoad = html.indexOf('await loadScript("app.js?v=20261204-simple-download-guide-v1")');
+assert.ok(storageLoad >= 0 && librariesLoad > storageLoad && quranAppLoad > librariesLoad,
+  "offline storage must load before content libraries and the Quran app");
+assert.ok(worker.includes("./offline-storage.js?v=20261204-offline-libraries-v1"));
 assert.match(quranSource, /IslamiyatOfflineStore\?\.saveVerses/);
 assert.match(quranSource, /IslamiyatOfflineStore\?\.getVerses/);
 assert.match(offlineStorage, /indexedDB\.open\(DATABASE_NAME, DATABASE_VERSION\)/);
+assert.match(offlineStorage, /const LIBRARY_STORE = "libraries"/);
+assert.match(offlineStorage, /async function saveLibrary\(slug, items\)/);
+assert.match(offlineStorage, /async function getLibrary\(slug\)/);
+assert.match(source, /showCachedLibraries\(containers, cachedBySlug\)/);
+assert.match(source, /offlineStore\.saveLibrary\(slug, matches\)/);
+assert.match(source, /offlineStore\.getLibrary\(slug\)/);
+assert.match(source, /containers\.filter\(container => !cachedBySlug\.has/);
 assert.match(offlineStorage, /createIndex\("by_surah"/);
 
 console.log("Islamiyat content-library, image-cache and offline Quran smoke checks passed.");
