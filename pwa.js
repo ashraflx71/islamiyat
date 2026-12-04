@@ -22,7 +22,14 @@
   }
 
   if (isStandalone) {
-    installButton.hidden = true;
+    // Keep the action visible in an installed app instead of hiding it.
+    installButton.hidden = false;
+    installButton.disabled = false;
+    installButton.textContent = "إسلاميات مثبت بالفعل";
+    installButton.setAttribute("aria-label", "تطبيق إسلاميات مثبت بالفعل");
+    installButton.addEventListener("click", () => {
+      alert("تطبيق إسلاميات مثبت بالفعل على هذا الجهاز. يمكنك فتحه من شاشة الهاتف الرئيسية.");
+    });
     return;
   }
 
