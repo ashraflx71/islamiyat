@@ -6,6 +6,7 @@ const quranSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const worker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../style.css", import.meta.url), "utf8");
+const offlineStorage = readFileSync(new URL("../offline-storage.js", import.meta.url), "utf8");
 const expansionDrafts = readFileSync(new URL("../supabase/seed/fourth-content-expansion-drafts.sql", import.meta.url), "utf8");
 
 for (const slug of ["hadith", "adhkar", "dua", "tafsir", "seerah", "fiqh", "articles", "library"]) {
@@ -60,7 +61,6 @@ const categoryImages = [...html.matchAll(/<img class="category-photo"[^>]+>/g)].
 assert.equal(categoryImages.length, 10);
 assert.equal(categoryImages.filter(tag => tag.includes("onerror=") && tag.includes("./assets/islamic/")).length, 10);
 
-
 const videoStudio = readFileSync(new URL("../video-studio.html", import.meta.url), "utf8");
 assert.match(html, /<a href="\.\/video-studio\.html" class="card category-card">/);
 assert.match(html, /استوديو الفيديو الإسلامي/);
@@ -76,6 +76,14 @@ assert.match(quranSource, /quran-surah-search/);
 assert.match(quranSource, /t\.searchSurah/);
 assert.match(styles, /\.quran-surah-search/);
 assert.match(html, /content-sections\.js\?v=20261204-citations-justice-v1/);
-assert.match(html, /app\.js\?v=20261204-mishary-read-along-v1/);
+assert.match(html, /app\.js\?v=20261204-offline-quran-v1/);
 
-console.log("Islamiyat content-library and image-cache smoke checks passed.");
+// Offline Quran storage must be loaded before the app and included in the service-worker shell.
+assert.match(html, /offline-storage\.js\?v=20261204-offline-quran-v1/);
+assert.match(worker, /\.\/offline-storage\.js\?v=20261204-offline-quran-v1/);
+assert.match(quranSource, /IslamiyatOfflineStore\?\.saveVerses/);
+assert.match(quranSource, /IslamiyatOfflineStore\?\.getVerses/);
+assert.match(offlineStorage, /indexedDB\.open\(DATABASE_NAME, DATABASE_VERSION\)/);
+assert.match(offlineStorage, /createIndex\("by_surah"/);
+
+console.log("Islamiyat content-library, image-cache and offline Quran smoke checks passed.");
