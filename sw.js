@@ -38,7 +38,8 @@ const OPTIONAL_FILES = [
   "./assets/islamic/fiqh.svg",
   "./assets/islamic/articles.svg",
   "./assets/islamic/library.svg",
-  "./assets/islamic/gallery.svg"
+  "./assets/islamic/gallery.svg",
+  "./assets/islamic/home-hero.webp"
 ];
 
 self.addEventListener("install", event => {
