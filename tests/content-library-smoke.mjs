@@ -84,6 +84,13 @@ assert.match(worker, /\.\/offline-storage\.js\?v=20261204-offline-quran-v1/);
 assert.match(quranSource, /IslamiyatOfflineStore\?\.saveVerses/);
 assert.match(quranSource, /IslamiyatOfflineStore\?\.getVerses/);
 assert.match(offlineStorage, /indexedDB\.open\(DATABASE_NAME, DATABASE_VERSION\)/);
+assert.match(offlineStorage, /const LIBRARY_STORE = "libraries"/);
+assert.match(offlineStorage, /async function saveLibrary\(slug, items\)/);
+assert.match(offlineStorage, /async function getLibrary\(slug\)/);
+assert.match(source, /showCachedLibraries\(containers, cachedBySlug\)/);
+assert.match(source, /offlineStore\.saveLibrary\(slug, matches\)/);
+assert.match(source, /offlineStore\.getLibrary\(slug\)/);
+assert.match(source, /containers\.filter\(container => !cachedBySlug\.has/);
 assert.match(offlineStorage, /createIndex\("by_surah"/);
 
 console.log("Islamiyat content-library, image-cache and offline Quran smoke checks passed.");
