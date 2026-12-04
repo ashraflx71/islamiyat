@@ -435,9 +435,14 @@
           throw new Error("Primary Supabase SDK did not expose createClient.");
         }
       } catch (primaryError) {
-        await loadScript("https://unpkg.com/@supabase/supabase-js@2");
-        if (!hasSupabaseClient()) {
-          throw new Error("Neither Supabase SDK source exposed createClient.");
+        try {
+          await loadScript("https://unpkg.com/@supabase/supabase-js@2");
+          if (!hasSupabaseClient()) {
+            throw new Error("Neither Supabase SDK source exposed createClient.");
+          }
+        } catch (fallbackError) {
+          // Offline mode can still use the locally cached Quran text.
+          console.warn("Supabase SDK unavailable; starting available offline features.", fallbackError);
         }
       }
 
