@@ -6,11 +6,21 @@ const quranSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const worker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../style.css", import.meta.url), "utf8");
+const expansionDrafts = readFileSync(new URL("../supabase/seed/fourth-content-expansion-drafts.sql", import.meta.url), "utf8");
 
 for (const slug of ["hadith", "adhkar", "dua", "tafsir", "seerah", "fiqh", "articles", "library"]) {
   assert.match(source, new RegExp(slug + ":"));
 }
 assert.match(source, /\.eq\("status", "published"\)/);
+
+// The expansion pack must add sourced hadith and articles as unpublished drafts only.
+assert.match(expansionDrafts, /"category_slug":"hadith"/);
+assert.match(expansionDrafts, /"category_slug":"articles"/);
+assert.match(expansionDrafts, /"source_url":"https:\/\/sunnah\.com\//);
+assert.match(expansionDrafts, /"source_url":"https:\/\/quran\.com\//);
+assert.match(expansionDrafts, /authenticity_status text/);
+assert.match(expansionDrafts, /s\.authenticity_status,\x27draft\x27,NULL/);
+assert.doesNotMatch(expansionDrafts, /\x27published\x27/);
 assert.match(quranSource, /quranContainer\.setAttribute\("aria-busy", "true"\)/);
 assert.match(quranSource, /quranContainer\.setAttribute\("aria-busy", "false"\)/);
 assert.match(quranSource, /container\.setAttribute\("aria-busy", "true"\)/);
