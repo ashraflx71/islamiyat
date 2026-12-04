@@ -6,9 +6,10 @@
  */
 (() => {
   const DATABASE_NAME = "islamiyat-offline";
-  const DATABASE_VERSION = 1;
+  const DATABASE_VERSION = 2;
   const SURAH_STORE = "surahs";
   const VERSE_STORE = "verses";
+  const LIBRARY_STORE = "libraries";
 
   function openDatabase() {
     return new Promise((resolve, reject) => {
@@ -22,6 +23,9 @@
         const database = request.result;
         if (!database.objectStoreNames.contains(SURAH_STORE)) {
           database.createObjectStore(SURAH_STORE, { keyPath: "surah_number" });
+        }
+        if (!database.objectStoreNames.contains(LIBRARY_STORE)) {
+          database.createObjectStore(LIBRARY_STORE, { keyPath: "slug" });
         }
         if (!database.objectStoreNames.contains(VERSE_STORE)) {
           const verses = database.createObjectStore(VERSE_STORE, {
@@ -97,10 +101,27 @@
     });
   }
 
+  async function saveLibrary(slug, items) {
+    if (typeof slug !== "string" || !slug.trim() || !Array.isArray(items)) return;
+    const safeItems = items.filter(item => item && typeof item === "object" && !Array.isArray(item));
+    await withStore(LIBRARY_STORE, "readwrite", store => store.put({
+      slug: slug.trim(),
+      items: safeItems,
+      saved_at: new Date().toISOString()
+    }));
+  }
+
+  async function getLibrary(slug) {
+    if (typeof slug !== "string" || !slug.trim()) return null;
+    return withStore(LIBRARY_STORE, "readonly", store => store.get(slug.trim()));
+  }
+
   window.IslamiyatOfflineStore = Object.freeze({
     saveSurahs,
     getSurahs,
     saveVerses,
-    getVerses
+    getVerses,
+    saveLibrary,
+    getLibrary
   });
 })();
