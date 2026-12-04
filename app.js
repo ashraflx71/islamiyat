@@ -838,8 +838,8 @@ const Islamiyat = {
     offlineSave.type = "button";
     offlineSave.className = "quran-offline-save";
     offlineSave.textContent = this.language === "ar"
-      ? "⬇ حفظ السورة على هذا الجهاز للقراءة دون إنترنت"
-      : "⬇ Save this Surah on this device for offline reading";
+      ? "⬇ تنزيل السورة المحددة وحفظها دون إنترنت"
+      : "⬇ Download the selected Surah for offline reading";
     offlineSave.addEventListener("click", () => {
       this.loadSurahVerses(Number(select.value), details, verses, status, true);
     });
