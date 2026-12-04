@@ -795,20 +795,6 @@ const Islamiyat = {
       select.appendChild(option);
     });
 
-    const downloadButton = document.createElement("button");
-    downloadButton.type = "button";
-    downloadButton.className = "quran-download-button";
-    downloadButton.textContent = "⬇ تنزيل السورة إلى الهاتف";
-    downloadButton.setAttribute("aria-label", "تنزيل السورة المحددة إلى الهاتف بصيغة TXT");
-    downloadButton.disabled = true;
-
-    const fullDownloadButton = document.createElement("button");
-    fullDownloadButton.type = "button";
-    fullDownloadButton.className = "quran-download-button quran-full-download-button";
-    fullDownloadButton.textContent = this.language === "ar"
-      ? "⬇ تنزيل القرآن الكريم كاملًا (114 سورة)"
-      : "⬇ Download the complete Quran (114 Surahs)";
-
     const details = document.createElement("div");
     details.className = "quran-surah-details";
 
@@ -822,8 +808,6 @@ const Islamiyat = {
     wrapper.append(
       label,
       select,
-      downloadButton,
-      fullDownloadButton,
       details,
       status,
       verses
@@ -832,201 +816,12 @@ const Islamiyat = {
     container.appendChild(wrapper);
 
 
-    fullDownloadButton.addEventListener("click", async () => {
-      if (fullDownloadButton.disabled) return;
-      fullDownloadButton.disabled = true;
-      const originalLabel = fullDownloadButton.textContent;
-      let objectUrl = "";
-      status.textContent = this.language === "ar"
-        ? "جارٍ تحميل القرآن الكريم كاملًا والتحقق من جميع السور والآيات..."
-        : "Loading and verifying all Quran surahs and verses...";
-
-      try {
-        const client = window.supabaseClient;
-        if (!client) throw new Error("Supabase client unavailable");
-
-        const allVerses = [];
-        const pageSize = 1000;
-        for (let offset = 0; ; offset += pageSize) {
-          const { data, error } = await client
-            .from("quran_verses")
-            .select("surah_number,ayah_number,text_uthmani")
-            .order("surah_number", { ascending: true })
-            .order("ayah_number", { ascending: true })
-            .range(offset, offset + pageSize - 1);
-
-          if (error) throw error;
-          if (!Array.isArray(data)) throw new Error("Invalid Quran response");
-          if (data.length === 0) break;
-
-          allVerses.push(...data);
-          status.textContent = this.language === "ar"
-            ? "جارٍ تحميل الآيات والتحقق منها: " + allVerses.length + " من 6236"
-            : "Loading and verifying verses: " + allVerses.length + " of 6236";
-
-          if (data.length < pageSize) break;
-          if (allVerses.length > 6236) throw new Error("Unexpected extra Quran records");
-        }
-
-        const orderedSurahs = [...this.quranSurahs].sort(
-          (a, b) => Number(a.surah_number) - Number(b.surah_number)
-        );
-        const expectedTotal = orderedSurahs.reduce(
-          (sum, item) => sum + Number(item.ayah_count || 0),
-          0
-        );
-
-        if (
-          orderedSurahs.length !== 114 ||
-          orderedSurahs.some((item, index) => Number(item.surah_number) !== index + 1) ||
-          expectedTotal !== 6236 ||
-          allVerses.length !== 6236
-        ) {
-          throw new Error("Unexpected Quran surah or verse count");
-        }
-
-        const grouped = new Map();
-        for (const verse of allVerses) {
-          const number = Number(verse.surah_number);
-          if (!grouped.has(number)) grouped.set(number, []);
-          grouped.get(number).push(verse);
-        }
-
-        const output = [
-          "إسلاميات | القرآن الكريم كاملًا",
-          "114 سورة | 6236 آية",
-          ""
-        ];
-
-        for (const surahInfo of orderedSurahs) {
-          const number = Number(surahInfo.surah_number);
-          const versesForSurah = grouped.get(number) || [];
-          const integrity = window.IslamiyatQuranIntegrity?.validateVerses(
-            versesForSurah,
-            surahInfo.ayah_count
-          );
-
-          if (!integrity?.valid) {
-            throw new Error("Quran integrity check failed for surah " + number);
-          }
-
-          output.push("سورة " + surahInfo.name_ar);
-          output.push(...versesForSurah.map(
-            verse => verse.text_uthmani + " ﴿" + verse.ayah_number + "﴾"
-          ));
-          output.push("");
-        }
-
-        const blob = new Blob(["\uFEFF", output.join("\n")], {
-          type: "text/plain;charset=utf-8"
-        });
-        objectUrl = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-        link.href = objectUrl;
-        link.download = "islamiyat-holy-quran-complete-114-surahs.txt";
-        link.rel = "noopener";
-        link.style.display = "none";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        status.replaceChildren(
-          document.createTextNode(this.language === "ar"
-            ? "تم تجهيز ملف القرآن كاملًا. إذا لم يبدأ التنزيل تلقائيًا، اضغط هنا: "
-            : "The complete Quran file is ready. If the download did not start, tap here: ")
-        );
-
-        const fallbackLink = document.createElement("a");
-        fallbackLink.href = objectUrl;
-        // Android Chrome may ignore the download attribute on a Blob URL.
-        // Open the generated text file in a tab so visitors can save it from
-        // Chrome's menu even when automatic downloads are blocked.
-        fallbackLink.target = "_blank";
-        fallbackLink.rel = "noopener";
-        fallbackLink.textContent = this.language === "ar"
-          ? "فتح ملف القرآن الكريم وحفظه على الهاتف"
-          : "Open the complete Quran file and save it";
-        fallbackLink.className = "quran-download-fallback";
-        status.appendChild(fallbackLink);
-
-        // Keep the Blob URL alive for the lifetime of this page.
-        window.addEventListener("pagehide", () => URL.revokeObjectURL(objectUrl), { once: true });
-      } catch (error) {
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        console.error("Complete Quran download failed:", error);
-        status.textContent = this.language === "ar"
-          ? "لم يكتمل التنزيل حفاظًا على صحة النص القرآني. تحقق من الاتصال والبيانات ثم أعد المحاولة."
-          : "The download was stopped to protect Quran accuracy. Check the connection and data, then retry.";
-      } finally {
-        fullDownloadButton.disabled = false;
-        fullDownloadButton.textContent = originalLabel;
-      }
-    });
-
-    downloadButton.addEventListener("click", () => {
-      const selectedSurah = surahs.find(
-        item => Number(item.surah_number) === Number(select.value)
-      );
-
-      const verseTexts = Array.from(
-        verses.querySelectorAll(".quran-verse-text"),
-        item => item.textContent.trim()
-      ).filter(Boolean);
-
-      if (!selectedSurah || !verseTexts.length) {
-        status.textContent = "لم تُحمّل آيات السورة بعد. اختر السورة وانتظر اكتمال التحميل.";
-        return;
-      }
-
-      let objectUrl = "";
-      try {
-        const fileText = [
-          "إسلاميات | القرآن الكريم",
-          selectedSurah.name_ar + " - " + selectedSurah.ayah_count + " آية",
-          "",
-          ...verseTexts
-        ].join("\n");
-
-        const blob = new Blob(["\uFEFF", fileText], {
-          type: "text/plain;charset=utf-8"
-        });
-        objectUrl = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-        link.href = objectUrl;
-        link.download = "islamiyat-surah-" + selectedSurah.surah_number + ".txt";
-        link.rel = "noopener";
-        link.style.display = "none";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        status.replaceChildren(document.createTextNode("تم تجهيز ملف السورة. إذا لم يبدأ التنزيل تلقائيًا، اضغط الرابط التالي: "));
-        const fallbackLink = document.createElement("a");
-        fallbackLink.href = objectUrl;
-        // Open the file instead of relying on Android's Blob download handling.
-        fallbackLink.target = "_blank";
-        fallbackLink.rel = "noopener";
-        fallbackLink.textContent = "فتح ملف السورة وحفظه على الهاتف";
-        fallbackLink.className = "quran-download-fallback";
-        status.appendChild(fallbackLink);
-        window.addEventListener("pagehide", () => URL.revokeObjectURL(objectUrl), { once: true });
-      } catch (error) {
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        console.error("Islamiyat Quran download error:", error);
-        status.textContent = "تعذر إنشاء ملف التنزيل. افتح الموقع في Chrome وحدّث الصفحة ثم أعد المحاولة.";
-      }
-    });
-
     select.addEventListener("change", () => {
-      downloadButton.disabled = true;
       this.loadSurahVerses(
         Number(select.value),
         details,
         verses,
-        status,
-        downloadButton
+        status
       );
     });
 
@@ -1034,8 +829,7 @@ const Islamiyat = {
       Number(select.value),
       details,
       verses,
-      status,
-      downloadButton
+      status
     );
   },
 
@@ -1043,7 +837,7 @@ const Islamiyat = {
    * LOAD VERSES
    */
 
-  async loadSurahVerses(surahNumber, details, verses, status, downloadButton) {
+  async loadSurahVerses(surahNumber, details, verses, status) {
     const client = window.supabaseClient;
     const t = this.translations[this.language];
     const quranContainer = document.getElementById("quran-content");
@@ -1092,7 +886,6 @@ const Islamiyat = {
       if (!Array.isArray(data) || data.length === 0) {
         if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
         status.textContent = t.noVerses;
-        downloadButton.disabled = true;
         return;
       }
 
@@ -1151,7 +944,6 @@ const Islamiyat = {
       if (requestId !== this.quranRequestId) return;
 
       verses.appendChild(fragment);
-      downloadButton.disabled = false;
 
       status.textContent =
         `${t.loadedVerses} (${data.length})`;
