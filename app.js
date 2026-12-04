@@ -907,6 +907,12 @@ const Islamiyat = {
     heading.textContent = this.language === "ar"
       ? "التلاوة الصوتية: الشيخ مشاري راشد العفاسي — رواية حفص"
       : "Recitation: Sheikh Mishary Rashid Alafasy — Hafs";
+    const source = document.createElement("a");
+    source.href = "https://everyayah.com/data/Alafasy_128kbps/";
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "EveryAyah.com";
+    source.setAttribute("aria-label", this.language === "ar" ? "مصدر ملفات التلاوة: EveryAyah" : "Recitation audio source: EveryAyah");
 
     const actions = document.createElement("div");
     actions.className = "quran-audio-actions";
@@ -961,7 +967,7 @@ const Islamiyat = {
       nowPlaying.textContent = this.language === "ar" ? "تعذر تحميل ملف التلاوة من المصدر الصوتي." : "Unable to load the recitation audio from its source.";
     });
 
-    host.replaceChildren(heading, actions, audio, nowPlaying);
+    host.replaceChildren(heading, source, actions, audio, nowPlaying);
     verseContainer.querySelectorAll(".quran-verse-play").forEach(button => {
       button.addEventListener("click", () => playAt(Number(button.dataset.ayahIndex)));
     });
