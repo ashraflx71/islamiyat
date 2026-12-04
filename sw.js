@@ -2,17 +2,16 @@ const CACHE_NAME = "islamiyat-pwa-v28-resilient-precache";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 
-// These files are required for the main reading experience and application shell.
-// Keep optional pages and decorative assets out of this all-or-nothing list.
+// Keep cache keys identical to the versioned URLs requested by index.html.
 const CORE_FILES = [
   "./",
   "./index.html",
-  "./style.css",
+  "./style.css?v=20261203-quran-first-v2",
   "./readability.css?v=20261203-bold-clear-v1",
-  "./supabase-config.js",
-  "./content-sections.js",
-  "./quran-integrity.js",
-  "./app.js",
+  "./supabase-config.js?v=20261203-sdk-loader-v3",
+  "./content-sections.js?v=20261203-sdk-loader-v3",
+  "./quran-integrity.js?v=20261203-quran-guard-v1",
+  "./app.js?v=20261203-sdk-loader-v3",
   "./pwa.js?v=20261203-android-install-v3",
   "./manifest.json",
   "./icon.svg",
