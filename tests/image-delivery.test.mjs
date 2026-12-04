@@ -81,17 +81,28 @@ test("readability update preserves larger Arabic text and accessible touch targe
   assert.match(css, /min-height: 50px/);
 });
 
-test("HTML references versioned assets to bypass stale mobile caches", () => {
+test("HTML loads local data client without external SDK CDN dependencies", () => {
   assert.match(html, /style\.css\?v=\d{8}-[a-z0-9-]+/);
-  assert.match(html, /cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2/);
-  assert.match(html, /unpkg\.com\/@supabase\/supabase-js@2/);
-  assert.match(html, /await loadScript\("supabase-config\.js\?v=20261203-sdk-loader-v3"\)/);
+  assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2/);
+  assert.doesNotMatch(html, /unpkg\.com\/@supabase\/supabase-js@2/);
+  assert.match(html, /await loadScript\("supabase-config\.js\?v=20261204-native-rest-v1"\)/);
   assert.match(html, /await loadScript\("content-sections\.js\?v=20261204-citations-justice-v1"\)/);
   assert.match(html, /await loadScript\("offline-storage\.js\?v=20261204-offline-quran-v1"\)[\s\S]*?await loadScript\("app\.js\?v=20261204-offline-quran-v1"\)/);
-  assert.match(html, /Supabase SDK unavailable; starting available offline features[\s\S]*?await loadScript\("offline-storage\.js/);
   assert.match(html, /<script src="\.\/pwa\.js\?v=\d{8}-[a-z0-9-]+" defer><\/script>/);
   assert.doesNotMatch(html, /loadScript\("pwa\.js/);
   assert.doesNotMatch(html, /document\.write\(/);
+});
+
+test("native Supabase data client is read-only and supports Quran and library queries", () => {
+  const config = readFileSync(resolve(root, "supabase-config.js"), "utf8");
+  assert.match(config, /method:\s*"GET"/);
+  assert.match(config, /"apikey":\s*CONFIG\.publishableKey/);
+  assert.match(config, /select\(columns\)/);
+  assert.match(config, /eq\(column, value\)/);
+  assert.match(config, /order\(column, options\)/);
+  assert.match(config, /range\(from, to\)/);
+  assert.match(config, /transport:\s*"native-read-only-rest"/);
+  assert.doesNotMatch(config, /method:\s*"(POST|PATCH|PUT|DELETE)"/);
 });
 
 test("mobile layout keeps the home hero and controls within narrow viewports", () => {

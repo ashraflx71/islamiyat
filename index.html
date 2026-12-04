@@ -411,7 +411,7 @@
   ↑
 </button>
 
-<!-- Load the SDK and dependent application scripts in a deterministic order. -->
+<!-- Load the local read-only data client without relying on an external SDK CDN. -->
 <script>
 (() => {
   function loadScript(src) {
@@ -426,27 +426,7 @@
 
   async function start() {
     try {
-      const hasSupabaseClient = () =>
-        Boolean(window.supabase && typeof window.supabase.createClient === "function");
-
-      try {
-        await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
-        if (!hasSupabaseClient()) {
-          throw new Error("Primary Supabase SDK did not expose createClient.");
-        }
-      } catch (primaryError) {
-        try {
-          await loadScript("https://unpkg.com/@supabase/supabase-js@2");
-          if (!hasSupabaseClient()) {
-            throw new Error("Neither Supabase SDK source exposed createClient.");
-          }
-        } catch (fallbackError) {
-          // Offline mode can still use the locally cached Quran text.
-          console.warn("Supabase SDK unavailable; starting available offline features.", fallbackError);
-        }
-      }
-
-      await loadScript("supabase-config.js?v=20261203-sdk-loader-v3");
+      await loadScript("supabase-config.js?v=20261204-native-rest-v1");
       await loadScript("content-sections.js?v=20261204-citations-justice-v1");
       await loadScript("quran-integrity.js?v=20261203-quran-guard-v1");
       await loadScript("offline-storage.js?v=20261204-offline-quran-v1");
