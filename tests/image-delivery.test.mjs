@@ -68,10 +68,10 @@ test("service worker caches only successful Pexels images and preserves the new 
   assert.match(sw, /\[CACHE_NAME, IMAGE_CACHE_NAME\]\.includes\(key\)/);
 });
 
-test("image CSS keeps photographs visible and cropped consistently", () => {
-  assert.match(css, /\.hero-photo[\s\S]*?object-fit:\s*cover/);
-  assert.match(css, /\.category-photo[\s\S]*?object-fit:\s*cover/);
-  assert.match(css, /\.section-photo[\s\S]*?object-fit:\s*cover/);
+test("image CSS keeps photographs fully visible without cropping", () => {
+  assert.match(css, /\.hero-photo[\s\S]*?object-fit:\s*contain\s*!important/);
+  assert.match(css, /\.category-photo[\s\S]*?object-fit:\s*contain\s*!important/);
+  assert.match(css, /\.section-photo[\s\S]*?object-fit:\s*contain\s*!important/);
 });
 
 test("readability update preserves larger Arabic text and accessible touch targets", () => {
