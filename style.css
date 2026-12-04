@@ -2514,21 +2514,20 @@ button, input, select, textarea { font-size: 19px; }
   }
 }
 
-
-/* 2026-12-04: show complete photographs without cutting off their edges */
-.hero-photo,
+/* 2026-12-04: final visible full-image treatment for the home page */
+.hero-photo {
+  object-fit: contain !important;
+  object-position: center center !important;
+  opacity: 1 !important;
+}
+.hero::before {
+  background: linear-gradient(180deg, rgba(25,30,35,.42), rgba(25,30,35,.56)) !important;
+}
 .category-photo,
 .content-section .section-photo {
   object-fit: contain !important;
   object-position: center center !important;
-  background-color: #e7f1e8;
-}
-.hero-photo {
-  background-color: #123f2c;
-}
-.category-photo {
-  background-color: rgba(231, 241, 232, .88);
 }
 .content-section .section-photo {
-  background-color: #f8fcf7;
+  opacity: 1 !important;
 }
