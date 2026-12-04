@@ -2591,3 +2591,39 @@ button, input, select, textarea { font-size: 19px; }
   }
   .content-entry .content-source { font-size: 15px; }
 }
+
+
+/* Quran read-along audio: verse-by-verse Mishary Alafasy playback */
+.quran-audio-controls {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  margin: 20px auto;
+  padding: 16px;
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  background: #f8f7f2;
+  text-align: center;
+}
+.quran-audio-credit { margin: 0; color: #202326; font-weight: 700; }
+.quran-audio-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.quran-audio-actions button, .quran-verse-play {
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  background: #fff;
+  color: #202326;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quran-audio-actions button:focus-visible, .quran-verse-play:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.quran-audio-element { display: block; width: 100%; min-height: 42px; }
+.quran-audio-now-playing { margin: 0; color: #3f454b; font-size: 14px; }
+.quran-verse-item.is-playing { border-color: var(--gold); background: #fff9e9; box-shadow: 0 0 0 2px rgba(197,164,91,.22); }
+.quran-verse-play { margin: 0 0 12px; font-size: 13px; }
+@media (max-width: 520px) {
+  .quran-audio-controls { margin: 16px 0; padding: 12px; }
+  .quran-audio-actions button { flex: 1 1 30%; padding-inline: 8px; font-size: 13px; }
+}
