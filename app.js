@@ -841,7 +841,7 @@ const Islamiyat = {
       ? "⬇ حفظ السورة على هذا الجهاز للقراءة دون إنترنت"
       : "⬇ Save this Surah on this device for offline reading";
     offlineSave.addEventListener("click", () => {
-      this.loadSurahVerses(Number(select.value), details, verses, status);
+      this.loadSurahVerses(Number(select.value), details, verses, status, true);
     });
 
     const details = document.createElement("div");
@@ -1011,7 +1011,7 @@ const Islamiyat = {
     });
   },
 
-  async loadSurahVerses(surahNumber, details, verses, status) {
+  async loadSurahVerses(surahNumber, details, verses, status, saveForOffline = false) {
     this.stopQuranAudio();
     const client = window.supabaseClient;
     const t = this.translations[this.language];
@@ -1042,6 +1042,7 @@ const Islamiyat = {
     try {
       let data = null;
       let loadedFromOffline = false;
+      let cachedLocally = false;
 
       if (client) {
         try {
@@ -1058,6 +1059,7 @@ const Islamiyat = {
           if (Array.isArray(data) && data.length) {
             try {
               await window.IslamiyatOfflineStore?.saveVerses(data);
+              cachedLocally = true;
             } catch (storageError) {
               console.warn("Islamiyat could not cache Quran verses:", storageError);
             }
@@ -1144,9 +1146,15 @@ const Islamiyat = {
       verses.appendChild(fragment);
       this.setupQuranAudio(data, surahNumber, verses, status);
 
-      status.textContent = loadedFromOffline
-        ? `${this.language === "ar" ? "تُعرض نسخة محفوظة على هذا الجهاز دون إنترنت" : "Showing the copy saved on this device offline"} (${data.length})`
-        : `${t.loadedVerses} (${data.length})`;
+      if (saveForOffline) {
+        status.textContent = cachedLocally || loadedFromOffline
+          ? (this.language === "ar" ? "تم حفظ السورة على هذا الجهاز، ويمكن قراءتها دون إنترنت." : "This Surah is saved on this device for offline reading.")
+          : (this.language === "ar" ? "تعذر حفظ السورة محلياً. تحقق من مساحة التخزين وإعدادات المتصفح." : "Could not save this Surah locally. Check browser storage and available space.");
+      } else {
+        status.textContent = loadedFromOffline
+          ? `${this.language === "ar" ? "تُعرض نسخة محفوظة على هذا الجهاز دون إنترنت" : "Showing the copy saved on this device offline"} (${data.length})`
+          : `${t.loadedVerses} (${data.length})`;
+      }
 
       if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
 
