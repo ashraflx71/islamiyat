@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const pwa = readFileSync(new URL("../pwa.js", import.meta.url), "utf8");
+const supabaseConfig = readFileSync(new URL("../supabase-config.js", import.meta.url), "utf8");
 
+assert.match(supabaseConfig, /currentOrder \+ "," \+ nextOrder/, "Multiple order clauses must be preserved for stable Quran pagination");
 assert.match(app, /تنزيل السورة المحددة وحفظها دون إنترنت/, "The selected-Surah offline save control must be clearly labelled");
 assert.match(app, /quran-full-download-button/, "A separate complete-Quran download action must be available");
 assert.match(app, /\.range\(offset, offset \+ pageSize - 1\)/, "The complete Quran must be fetched in bounded pages");
