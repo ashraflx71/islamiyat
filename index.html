@@ -18,7 +18,7 @@
 
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.json">
-  <script src="./pwa.js?v=20261203-android-install-v3" defer></script>
+  <script src="./pwa.js?v=20261204-simple-download-guide-v1" defer></script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -97,7 +97,7 @@
         بمصادر موثوقة وتجربة رقمية تليق بعظمة العلم النافع.
       </p>
 
-      <button id="install-app" class="install-app-button hero-install-app-button quran-install-app-button" type="button" aria-label="تثبيت تطبيق إسلاميات على الهاتف">⬇ تثبيت تطبيق إسلاميات على الهاتف</button>
+      <button id="install-app" class="install-app-button hero-install-app-button quran-install-app-button" type="button" aria-label="تنزيل أو تثبيت تطبيق إسلاميات على الهاتف">⬇ تنزيل / تثبيت إسلاميات على الهاتف</button>
 
       <a href="#quran" class="primary-button">
         اذهب إلى القرآن الكريم <span>←</span>
@@ -430,7 +430,7 @@
       await loadScript("content-sections.js?v=20261204-citations-justice-v1");
       await loadScript("quran-integrity.js?v=20261203-quran-guard-v1");
       await loadScript("offline-storage.js?v=20261204-offline-quran-v1");
-      await loadScript("app.js?v=20261204-offline-quran-v1");
+      await loadScript("app.js?v=20261204-simple-download-guide-v1");
     } catch (error) {
       console.error("Islamiyat startup error:", error);
       const quran = document.getElementById("quran-content");
