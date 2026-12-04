@@ -834,6 +834,16 @@ const Islamiyat = {
       select.appendChild(option);
     });
 
+    const offlineSave = document.createElement("button");
+    offlineSave.type = "button";
+    offlineSave.className = "quran-offline-save";
+    offlineSave.textContent = this.language === "ar"
+      ? "⬇ حفظ السورة على هذا الجهاز للقراءة دون إنترنت"
+      : "⬇ Save this Surah on this device for offline reading";
+    offlineSave.addEventListener("click", () => {
+      this.loadSurahVerses(Number(select.value), details, verses, status);
+    });
+
     const details = document.createElement("div");
     details.className = "quran-surah-details";
 
@@ -853,6 +863,7 @@ const Islamiyat = {
       label,
       search,
       select,
+      offlineSave,
       details,
       status,
       audioControls,
