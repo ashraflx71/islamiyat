@@ -4,7 +4,7 @@
  * ISLAMIYAT
  * Lightweight read-only Supabase REST client.
  * Avoids depending on a third-party SDK CDN for core content.
- * Version: 2.0.0
+ * Version: 2.0.1
  */
 (function () {
   const CONFIG = Object.freeze({
@@ -63,7 +63,13 @@
           cache: "no-store"
         });
 
-        const body = await response.json().catch(() => null);
+        let body = null;
+        try {
+          body = await response.json();
+        } catch (parseError) {
+          if (response.ok) throw parseError;
+        }
+
         if (!response.ok) {
           const message = body && (body.message || body.error || body.hint);
           return {
@@ -76,7 +82,11 @@
           };
         }
 
-        return { data: Array.isArray(body) ? body : [], error: null };
+        if (!Array.isArray(body)) {
+          throw new Error("Supabase returned an invalid content response.");
+        }
+
+        return { data: body, error: null };
       } catch (error) {
         return {
           data: null,
@@ -106,7 +116,7 @@
 
   window.ISLAMIYAT_SUPABASE = Object.freeze({
     initialized: true,
-    version: "2.0.0",
+    version: "2.0.1",
     project: "islamiyat",
     transport: "native-read-only-rest"
   });
