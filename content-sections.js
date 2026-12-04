@@ -276,6 +276,13 @@
   }
 
   function setupLibrary(container, items) {
+    let state = libraryStates.find(entry => entry.container === container);
+    if (state) {
+      state.items = items;
+      renderState(state);
+      return;
+    }
+
     const tools = document.createElement("div");
     tools.className = "content-library-tools";
 
@@ -293,7 +300,7 @@
     tools.append(input, count);
     container.replaceChildren(tools, results);
 
-    const state = { container, items, input, count, results, query: "" };
+    state = { container, items, input, count, results, query: "" };
     libraryStates.push(state);
     input.addEventListener("input", () => {
       state.query = input.value;
@@ -302,13 +309,38 @@
     renderState(state);
   }
 
+  function showCachedLibraries(containers, cachedBySlug) {
+    containers.forEach(container => {
+      const slug = container.dataset.contentSlug;
+      const cached = cachedBySlug.get(slug);
+      if (cached && Array.isArray(cached.items)) {
+        setupLibrary(container, cached.items);
+      }
+    });
+  }
+
   async function load() {
     const client = window.supabaseClient;
     const containers = Array.from(document.querySelectorAll(".content-items[data-content-slug]"));
     if (!containers.length) return;
 
+    const offlineStore = window.IslamiyatOfflineStore;
+    const cachedBySlug = new Map();
+    if (offlineStore?.getLibrary) {
+      await Promise.all(containers.map(async container => {
+        const slug = container.dataset.contentSlug;
+        try {
+          const cached = await offlineStore.getLibrary(slug);
+          if (cached && Array.isArray(cached.items)) cachedBySlug.set(slug, cached);
+        } catch (error) {
+          console.warn("Islamiyat local library read failed:", slug, error);
+        }
+      }));
+    }
+    showCachedLibraries(containers, cachedBySlug);
+
     if (!client) {
-      libraryErrors = containers;
+      libraryErrors = containers.filter(container => !cachedBySlug.has(container.dataset.contentSlug));
       libraryErrors.forEach(renderLibraryError);
       return;
     }
@@ -340,8 +372,6 @@
       const categoryIds = new Map((categoriesResult.data || []).map(row => [row.slug, row.id]));
       const items = itemsResult.data || [];
       libraryErrors = [];
-      libraryStates = [];
-
       containers.forEach(container => {
         const slug = container.dataset.contentSlug;
         const allowedTypes = sectionMap[slug] || [];
@@ -353,14 +383,18 @@
             (!categoryId || !item.category_id || item.category_id === categoryId);
         });
         setupLibrary(container, matches);
+        if (offlineStore?.saveLibrary) {
+          offlineStore.saveLibrary(slug, matches).catch(error => {
+            console.warn("Islamiyat local library save failed:", slug, error);
+          });
+        }
       });
     } catch (error) {
       console.error("Islamiyat content loading error:", error);
-      libraryErrors = containers;
+      libraryErrors = containers.filter(container => !cachedBySlug.has(container.dataset.contentSlug));
       libraryErrors.forEach(renderLibraryError);
     }
   }
-
 
   const languageObserver = new MutationObserver(() => {
     libraryStates.forEach(renderState);
