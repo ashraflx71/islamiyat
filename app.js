@@ -71,7 +71,6 @@ const Islamiyat = {
       loadingSurahs: "جارٍ تحميل سور القرآن الكريم...",
       loadingVerses: "جارٍ تحميل الآيات...",
       loadedVerses: "تم تحميل الآيات بنجاح.",
-      downloadSurah: "تنزيل السورة نصيًا",
       noSurahs: "لا توجد سور متاحة في قاعدة البيانات.",
       noVerses: "لا توجد آيات مسجلة لهذه السورة.",
       quranError: "تعذر تحميل القرآن الكريم. تحقق من الاتصال وصلاحيات القراءة.",
@@ -179,7 +178,6 @@ const Islamiyat = {
       loadingSurahs: "Loading Quran chapters...",
       loadingVerses: "Loading verses...",
       loadedVerses: "Verses loaded successfully.",
-      downloadSurah: "Download Surah as text",
       noSurahs: "No Surahs available in the database.",
       noVerses: "No verses found for this Surah.",
       quranError: "Unable to load the Quran. Check connection and read permissions.",
@@ -897,7 +895,6 @@ const Islamiyat = {
         });
         if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
         status.textContent = t.quranTextIntegrityError;
-        downloadButton.disabled = true;
         return;
       }
 
