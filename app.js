@@ -939,15 +939,19 @@ const Islamiyat = {
 
         const fallbackLink = document.createElement("a");
         fallbackLink.href = objectUrl;
-        fallbackLink.download = "islamiyat-holy-quran-complete-114-surahs.txt";
+        // Android Chrome may ignore the download attribute on a Blob URL.
+        // Open the generated text file in a tab so visitors can save it from
+        // Chrome's menu even when automatic downloads are blocked.
+        fallbackLink.target = "_blank";
+        fallbackLink.rel = "noopener";
         fallbackLink.textContent = this.language === "ar"
-          ? "حفظ القرآن الكريم كاملًا على الهاتف"
-          : "Save the complete Quran to this device";
+          ? "فتح ملف القرآن الكريم وحفظه على الهاتف"
+          : "Open the complete Quran file and save it";
         fallbackLink.className = "quran-download-fallback";
         status.appendChild(fallbackLink);
 
-        // Keep the fallback link alive long enough for Android browsers.
-        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 300000);
+        // Keep the Blob URL alive for the lifetime of this page.
+        window.addEventListener("pagehide", () => URL.revokeObjectURL(objectUrl), { once: true });
       } catch (error) {
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         console.error("Complete Quran download failed:", error);
@@ -1001,12 +1005,13 @@ const Islamiyat = {
         status.replaceChildren(document.createTextNode("تم تجهيز ملف السورة. إذا لم يبدأ التنزيل تلقائيًا، اضغط الرابط التالي: "));
         const fallbackLink = document.createElement("a");
         fallbackLink.href = objectUrl;
-        fallbackLink.download = "islamiyat-surah-" + selectedSurah.surah_number + ".txt";
-        fallbackLink.textContent = "حفظ السورة على الهاتف";
+        // Open the file instead of relying on Android's Blob download handling.
+        fallbackLink.target = "_blank";
+        fallbackLink.rel = "noopener";
+        fallbackLink.textContent = "فتح ملف السورة وحفظه على الهاتف";
         fallbackLink.className = "quran-download-fallback";
         status.appendChild(fallbackLink);
-        // Keep the download link available briefly for Android browsers.
-        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 300000);
+        window.addEventListener("pagehide", () => URL.revokeObjectURL(objectUrl), { once: true });
       } catch (error) {
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         console.error("Islamiyat Quran download error:", error);
