@@ -2531,3 +2531,63 @@ button, input, select, textarea { font-size: 19px; }
 .content-section .section-photo {
   opacity: 1 !important;
 }
+
+
+/* Mobile-friendly Quran chapter search and readable source citations */
+.quran-surah-search {
+  display: block;
+  width: min(100%, 620px);
+  min-height: 54px;
+  margin: 14px auto 10px;
+  padding: 12px 16px;
+  border: 1px solid #b8cfbc;
+  border-radius: 14px;
+  background: #fff;
+  color: #172b20;
+  text-align: right;
+}
+.quran-surah-search:focus-visible {
+  outline: 3px solid #b8954e;
+  outline-offset: 3px;
+}
+.quran-surah-select {
+  display: block;
+  width: min(100%, 620px);
+  min-height: 58px;
+  margin: 8px auto 18px;
+  padding: 10px 14px;
+  background: #fff;
+  color: #172b20;
+  font-size: 18px;
+}
+.content-entry .content-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #dce5dc;
+  font-size: 16px;
+}
+.content-source-name { font-weight: 800; }
+.content-source-reference { color: #48594d; }
+.content-entry .content-source a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 6px 14px;
+  border: 1px solid #b8cfbc;
+  border-radius: 10px;
+  background: #f3f8f3;
+  text-decoration: none;
+}
+@media (max-width: 560px) {
+  .quran-surah-search, .quran-surah-select {
+    width: 100%;
+    min-height: 58px;
+    font-size: 17px;
+  }
+  .content-entry .content-source { font-size: 15px; }
+}
