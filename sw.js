@@ -1,4 +1,4 @@
-const CACHE_NAME = "islamiyat-pwa-v31-mishary-read-along";
+const CACHE_NAME = "islamiyat-pwa-v32-offline-quran";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 
@@ -11,7 +11,8 @@ const CORE_FILES = [
   "./supabase-config.js?v=20261203-sdk-loader-v3",
   "./content-sections.js?v=20261204-citations-justice-v1",
   "./quran-integrity.js?v=20261203-quran-guard-v1",
-  "./app.js?v=20261204-mishary-read-along-v1",
+  "./offline-storage.js?v=20261204-offline-quran-v1",
+  "./app.js?v=20261204-offline-quran-v1",
   "./pwa.js?v=20261203-android-install-v3",
   "./manifest.json",
   "./icon.svg",
