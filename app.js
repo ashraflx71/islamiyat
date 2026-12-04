@@ -1058,8 +1058,12 @@ const Islamiyat = {
           data = response.data;
           if (Array.isArray(data) && data.length) {
             try {
-              await window.IslamiyatOfflineStore?.saveVerses(data);
-              cachedLocally = true;
+              if (window.IslamiyatOfflineStore?.saveVerses) {
+                await window.IslamiyatOfflineStore.saveVerses(data);
+                cachedLocally = true;
+              } else {
+                throw new Error("Local Quran storage is unavailable.");
+              }
             } catch (storageError) {
               console.warn("Islamiyat could not cache Quran verses:", storageError);
             }
