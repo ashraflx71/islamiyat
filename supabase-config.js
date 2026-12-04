@@ -34,7 +34,9 @@
 
     order(column, options) {
       const direction = options && options.ascending === false ? "desc" : "asc";
-      this.params.set("order", column + "." + direction);
+      const nextOrder = column + "." + direction;
+      const currentOrder = this.params.get("order");
+      this.params.set("order", currentOrder ? currentOrder + "," + nextOrder : nextOrder);
       return this;
     }
 
