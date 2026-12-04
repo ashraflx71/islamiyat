@@ -936,6 +936,14 @@ const Islamiyat = {
     nowPlaying.textContent = this.language === "ar" ? "اختر آية للاستماع أو ابدأ التلاوة." : "Choose a verse or start recitation.";
 
     const pad = value => String(value).padStart(3, "0");
+    const updateVerseHighlight = activeIndex => {
+      verseContainer.querySelectorAll(".quran-verse-item").forEach((item, itemIndex) => {
+        const active = itemIndex === activeIndex;
+        item.classList.toggle("is-playing", active);
+        const button = item.querySelector(".quran-verse-play");
+        if (button) button.setAttribute("aria-pressed", String(active));
+      });
+    };
     const playAt = index => {
       if (index < 0 || index >= this.quranAudioVerses.length || this.quranAudio !== audio) return;
       this.quranAudioIndex = index;
@@ -944,26 +952,29 @@ const Islamiyat = {
       nowPlaying.textContent = this.language === "ar"
         ? `يُتلى الآن: الآية ${verse.ayah_number} — مشاري العفاسي`
         : `Now playing: verse ${verse.ayah_number} — Mishary Alafasy`;
-      verseContainer.querySelectorAll(".quran-verse-item").forEach((item, itemIndex) => {
-        item.classList.toggle("is-playing", itemIndex === index);
-        const button = item.querySelector(".quran-verse-play");
-        if (button) button.setAttribute("aria-pressed", String(itemIndex === index));
-      });
+      updateVerseHighlight(-1);
       const active = verseContainer.children[index];
       if (active) active.scrollIntoView({ behavior: "smooth", block: "nearest" });
       audio.load();
       audio.play().catch(() => {
+        updateVerseHighlight(-1);
         nowPlaying.textContent = this.language === "ar"
           ? "تعذر تشغيل التلاوة. تحقق من الاتصال ثم اضغط تشغيل مرة أخرى."
           : "Playback failed. Check your connection and try again.";
       });
     };
 
+    audio.addEventListener("play", () => updateVerseHighlight(this.quranAudioIndex));
+    audio.addEventListener("pause", () => updateVerseHighlight(-1));
     audio.addEventListener("ended", () => {
       if (this.quranAudioIndex < this.quranAudioVerses.length - 1) playAt(this.quranAudioIndex + 1);
-      else nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
+      else {
+        updateVerseHighlight(-1);
+        nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
+      }
     });
     audio.addEventListener("error", () => {
+      updateVerseHighlight(-1);
       nowPlaying.textContent = this.language === "ar" ? "تعذر تحميل ملف التلاوة من المصدر الصوتي." : "Unable to load the recitation audio from its source.";
     });
 
