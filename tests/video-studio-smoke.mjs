@@ -23,6 +23,9 @@ for (const id of referencedIds) {
 assert.match(html, /<html lang="ar" dir="rtl">/);
 assert.match(html, /type="module" src="\.\/video-studio\.js"/);
 assert.match(html, /id="rights-confirmation"/);
+assert.match(html, /id="content-category"/, "Video Studio must require an Islamic content category");
+assert.match(html, /id="islamic-content-confirmation"/, "Video Studio must require explicit Islamic-only confirmation");
+assert.match(html, /هذا الاستوديو للمحتوى الإسلامي فقط/);
 assert.match(js, /mediabunny@1\.66\.5/);
 assert.match(js, /new Mp4OutputFormat\(\)/);
 assert.match(js, /MAX_VIDEO_SECONDS = 60/);
