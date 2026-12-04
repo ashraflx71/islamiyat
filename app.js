@@ -721,14 +721,24 @@ const Islamiyat = {
 
     container.setAttribute("aria-busy", "true");
 
+    container.textContent = t.loadingSurahs;
+
     if (!client) {
+      try {
+        const savedSurahs = await window.IslamiyatOfflineStore?.getSurahs();
+        if (Array.isArray(savedSurahs) && savedSurahs.length) {
+          this.quranSurahs = savedSurahs;
+          this.renderQuranBrowser(container, savedSurahs, savedSurahs[0].surah_number);
+          container.setAttribute("aria-busy", "false");
+          return;
+        }
+      } catch (storageError) {
+        console.warn("Islamiyat offline Quran index unavailable:", storageError);
+      }
       container.setAttribute("aria-busy", "false");
       container.textContent = t.databaseError;
-      console.error("Islamiyat: Supabase client is unavailable.");
       return;
     }
-
-    container.textContent = t.loadingSurahs;
 
     try {
       const { data, error } = await client
@@ -748,6 +758,12 @@ const Islamiyat = {
 
       this.quranSurahs = data;
 
+      try {
+        await window.IslamiyatOfflineStore?.saveSurahs(data);
+      } catch (storageError) {
+        console.warn("Islamiyat could not cache the Surah list:", storageError);
+      }
+
       this.renderQuranBrowser(
         container,
         data,
@@ -755,11 +771,22 @@ const Islamiyat = {
       );
 
     } catch (error) {
-      container.setAttribute("aria-busy", "false");
       console.error("Islamiyat Quran loading error:", error);
 
-      container.textContent =
-        this.translations[this.language].quranError;
+      try {
+        const savedSurahs = await window.IslamiyatOfflineStore?.getSurahs();
+        if (Array.isArray(savedSurahs) && savedSurahs.length) {
+          this.quranSurahs = savedSurahs;
+          this.renderQuranBrowser(container, savedSurahs, savedSurahs[0].surah_number);
+          container.setAttribute("aria-busy", "false");
+          return;
+        }
+      } catch (storageError) {
+        console.warn("Islamiyat offline Quran index unavailable:", storageError);
+      }
+
+      container.setAttribute("aria-busy", "false");
+      container.textContent = this.translations[this.language].quranError;
     }
   },
 
@@ -981,12 +1008,6 @@ const Islamiyat = {
 
     if (quranContainer) quranContainer.setAttribute("aria-busy", "true");
 
-    if (!client) {
-      if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
-      status.textContent = t.databaseError;
-      return;
-    }
-
     const surah = this.quranSurahs.find(
       item => Number(item.surah_number) === Number(surahNumber)
     );
@@ -1008,17 +1029,40 @@ const Islamiyat = {
     status.textContent = t.loadingVerses;
 
     try {
-      const { data, error } = await client
-        .from("quran_verses")
-        .select(
-          "surah_number,ayah_number,text_uthmani,juz_number,page_number,hizb_quarter,sajda"
-        )
-        .eq("surah_number", surahNumber)
-        .order("ayah_number", { ascending: true });
+      let data = null;
+      let loadedFromOffline = false;
+
+      if (client) {
+        try {
+          const response = await client
+            .from("quran_verses")
+            .select(
+              "surah_number,ayah_number,text_uthmani,juz_number,page_number,hizb_quarter,sajda"
+            )
+            .eq("surah_number", surahNumber)
+            .order("ayah_number", { ascending: true });
+
+          if (response.error) throw response.error;
+          data = response.data;
+          if (Array.isArray(data) && data.length) {
+            try {
+              await window.IslamiyatOfflineStore?.saveVerses(data);
+            } catch (storageError) {
+              console.warn("Islamiyat could not cache Quran verses:", storageError);
+            }
+          }
+        } catch (networkError) {
+          console.warn("Islamiyat online Quran request failed; trying local copy.", networkError);
+          data = await window.IslamiyatOfflineStore?.getVerses(surahNumber);
+          loadedFromOffline = Array.isArray(data) && data.length > 0;
+          if (!loadedFromOffline) throw networkError;
+        }
+      } else {
+        data = await window.IslamiyatOfflineStore?.getVerses(surahNumber);
+        loadedFromOffline = Array.isArray(data) && data.length > 0;
+      }
 
       if (requestId !== this.quranRequestId) return;
-
-      if (error) throw error;
 
       if (!Array.isArray(data) || data.length === 0) {
         if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
@@ -1089,8 +1133,9 @@ const Islamiyat = {
       verses.appendChild(fragment);
       this.setupQuranAudio(data, surahNumber, verses, status);
 
-      status.textContent =
-        `${t.loadedVerses} (${data.length})`;
+      status.textContent = loadedFromOffline
+        ? `${this.language === "ar" ? "تُعرض نسخة محفوظة على هذا الجهاز دون إنترنت" : "Showing the copy saved on this device offline"} (${data.length})`
+        : `${t.loadedVerses} (${data.length})`;
 
       if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
 
