@@ -114,7 +114,7 @@ test("Islamic image kingdom keeps failed-photo fallback when opening the viewer"
 
 
 test("latest image overrides preserve the full photo inside each image frame", () => {
-  assert.match(css, /2026-12-04: show complete photographs without cutting off their edges/);
+  assert.match(css, /2026-12-04: final visible full-image treatment for the home page/);
   assert.match(css, /\.hero-photo\s*\{[\s\S]*?object-fit:\s*contain\s*!important/);
   assert.match(css, /\.category-photo,[\s\S]*?object-fit:\s*contain\s*!important/);
   assert.match(css, /\.content-section \.section-photo[\s\S]*?object-fit:\s*contain\s*!important/);
