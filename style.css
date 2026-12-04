@@ -2473,3 +2473,43 @@ button, input, select, textarea { font-size: 19px; }
     font-size: 19px;
   }
 }
+
+
+/* Main hero install action: prominent, green, and immediately visible */
+.hero .hero-install-app-button {
+  display: flex;
+  width: min(100%, 560px);
+  min-height: 64px;
+  margin: 22px auto 12px;
+  padding: 16px 22px;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #ffffff;
+  border-radius: 16px;
+  background: #16803c;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .22);
+  font-size: clamp(18px, 4vw, 22px);
+  font-weight: 900;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.hero .hero-install-app-button:hover {
+  background: #0f6b31;
+  transform: translateY(-2px);
+}
+.hero .hero-install-app-button:focus-visible {
+  outline: 4px solid #f2c94c;
+  outline-offset: 4px;
+}
+.hero .hero-install-app-button[hidden] {
+  display: none !important;
+}
+@media (max-width: 520px) {
+  .hero .hero-install-app-button {
+    width: 100%;
+    min-height: 66px;
+    margin: 18px auto 12px;
+    font-size: 19px;
+  }
+}

@@ -7,7 +7,7 @@ const pwa = readFileSync(new URL("../pwa.js", import.meta.url), "utf8");
 
 assert.doesNotMatch(app, /fullDownloadButton|downloadButton|تنزيل السورة|تنزيل القرآن الكريم كاملًا/, "Quran download controls must be removed");
 assert.match(html, /id="install-app"/, "A single app installation button must be present");
-assert.match(html, /quran-install-app-button/, "The installation button must be placed in the Quran section");
+assert.match(html, /hero-install-app-button/, "The installation button must be prominent in the homepage hero");
 assert.doesNotMatch(html, /تنزيل السورة|تنزيل القرآن الكريم كاملًا/, "The page must not advertise Quran file downloads");
 assert.match(pwa, /beforeinstallprompt/, "Native browser installation prompt must be supported");
 assert.match(pwa, /showManualSteps/, "Manual installation instructions must remain available");
