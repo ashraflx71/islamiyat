@@ -2428,3 +2428,48 @@ button, input, select, textarea { font-size: 19px; }
     font-size: 17px;
   }
 }
+
+/* High-visibility green install button for mobile visitors */
+.quran-section .quran-install-app-button {
+  display: flex;
+  width: min(100%, 560px);
+  min-height: 62px;
+  margin: 22px auto 26px;
+  padding: 15px 22px;
+  border: 3px solid #ffffff;
+  border-radius: 16px;
+  background: #16803c;
+  color: #ffffff;
+  font-size: clamp(18px, 4vw, 22px);
+  font-weight: 900;
+  line-height: 1.5;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 5px 0 #0b5427, 0 9px 22px rgba(0, 0, 0, .2);
+  position: relative;
+  z-index: 2;
+}
+.quran-section .quran-install-app-button:hover {
+  background: #0f6b31;
+  transform: translateY(-2px);
+}
+.quran-section .quran-install-app-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #0b5427, 0 5px 12px rgba(0, 0, 0, .18);
+}
+.quran-section .quran-install-app-button:focus-visible {
+  outline: 4px solid #f2c94c;
+  outline-offset: 4px;
+}
+.quran-section .quran-install-app-button[hidden] {
+  display: none !important;
+}
+@media (max-width: 520px) {
+  .quran-section .quran-install-app-button {
+    width: 100%;
+    min-height: 64px;
+    margin: 18px auto 24px;
+    font-size: 19px;
+  }
+}
