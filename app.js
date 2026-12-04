@@ -19,6 +19,11 @@ const Islamiyat = {
 
   quranRequestId: 0,
 
+  quranAudio: null,
+  quranAudioVerses: [],
+  quranAudioIndex: -1,
+  quranAudioSurah: 0,
+
   translations: {
 
     ar: {
@@ -808,6 +813,11 @@ const Islamiyat = {
     const status = document.createElement("p");
     status.className = "quran-status";
 
+    const audioControls = document.createElement("div");
+    audioControls.className = "quran-audio-controls";
+    audioControls.id = "quran-audio-controls";
+    audioControls.setAttribute("aria-label", this.language === "ar" ? "مشغل تلاوة القرآن" : "Quran recitation player");
+
     const verses = document.createElement("div");
     verses.className = "quran-verses";
     verses.id = "quran-verses";
@@ -818,6 +828,7 @@ const Islamiyat = {
       select,
       details,
       status,
+      audioControls,
       verses
     );
 
@@ -862,7 +873,102 @@ const Islamiyat = {
    * LOAD VERSES
    */
 
+  stopQuranAudio() {
+    if (this.quranAudio) {
+      this.quranAudio.pause();
+      this.quranAudio.removeAttribute("src");
+      this.quranAudio.load();
+    }
+    this.quranAudio = null;
+    this.quranAudioVerses = [];
+    this.quranAudioIndex = -1;
+    this.quranAudioSurah = 0;
+    document.querySelectorAll(".quran-verse-item.is-playing").forEach(item => item.classList.remove("is-playing"));
+  },
+
+  /* Verse-by-verse recitation by Mishary Rashid Alafasy (Hafs, 128 kbps). */
+  setupQuranAudio(verses, surahNumber, verseContainer, status) {
+    const host = document.getElementById("quran-audio-controls");
+    if (!host) return;
+
+    this.stopQuranAudio();
+    this.quranAudioVerses = verses;
+    this.quranAudioSurah = Number(surahNumber);
+
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "none";
+    audio.className = "quran-audio-element";
+    audio.setAttribute("aria-label", this.language === "ar" ? "تلاوة مشاري العفاسي" : "Mishary Alafasy recitation");
+    this.quranAudio = audio;
+
+    const heading = document.createElement("p");
+    heading.className = "quran-audio-credit";
+    heading.textContent = this.language === "ar"
+      ? "التلاوة الصوتية: الشيخ مشاري راشد العفاسي — رواية حفص"
+      : "Recitation: Sheikh Mishary Rashid Alafasy — Hafs";
+
+    const actions = document.createElement("div");
+    actions.className = "quran-audio-actions";
+    const makeButton = (label, action, disabled = false) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.disabled = disabled;
+      button.addEventListener("click", action);
+      return button;
+    };
+
+    const previous = makeButton(this.language === "ar" ? "الآية السابقة" : "Previous verse", () => playAt(this.quranAudioIndex < 0 ? 0 : this.quranAudioIndex - 1));
+    const playAll = makeButton(this.language === "ar" ? "ابدأ التلاوة" : "Start recitation", () => playAt(this.quranAudioIndex < 0 ? 0 : this.quranAudioIndex));
+    const next = makeButton(this.language === "ar" ? "الآية التالية" : "Next verse", () => playAt(this.quranAudioIndex < 0 ? 0 : this.quranAudioIndex + 1));
+    actions.append(previous, playAll, next);
+
+    const nowPlaying = document.createElement("p");
+    nowPlaying.className = "quran-audio-now-playing";
+    nowPlaying.setAttribute("aria-live", "polite");
+    nowPlaying.textContent = this.language === "ar" ? "اختر آية للاستماع أو ابدأ التلاوة." : "Choose a verse or start recitation.";
+
+    const pad = value => String(value).padStart(3, "0");
+    const playAt = index => {
+      if (index < 0 || index >= this.quranAudioVerses.length || this.quranAudio !== audio) return;
+      this.quranAudioIndex = index;
+      const verse = this.quranAudioVerses[index];
+      audio.src = `https://everyayah.com/data/Alafasy_128kbps/${pad(this.quranAudioSurah)}${pad(verse.ayah_number)}.mp3`;
+      nowPlaying.textContent = this.language === "ar"
+        ? `يُتلى الآن: الآية ${verse.ayah_number} — مشاري العفاسي`
+        : `Now playing: verse ${verse.ayah_number} — Mishary Alafasy`;
+      verseContainer.querySelectorAll(".quran-verse-item").forEach((item, itemIndex) => {
+        item.classList.toggle("is-playing", itemIndex === index);
+        const button = item.querySelector(".quran-verse-play");
+        if (button) button.setAttribute("aria-pressed", String(itemIndex === index));
+      });
+      const active = verseContainer.children[index];
+      if (active) active.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      audio.load();
+      audio.play().catch(() => {
+        nowPlaying.textContent = this.language === "ar"
+          ? "تعذر تشغيل التلاوة. تحقق من الاتصال ثم اضغط تشغيل مرة أخرى."
+          : "Playback failed. Check your connection and try again.";
+      });
+    };
+
+    audio.addEventListener("ended", () => {
+      if (this.quranAudioIndex < this.quranAudioVerses.length - 1) playAt(this.quranAudioIndex + 1);
+      else nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
+    });
+    audio.addEventListener("error", () => {
+      nowPlaying.textContent = this.language === "ar" ? "تعذر تحميل ملف التلاوة من المصدر الصوتي." : "Unable to load the recitation audio from its source.";
+    });
+
+    host.replaceChildren(heading, actions, audio, nowPlaying);
+    verseContainer.querySelectorAll(".quran-verse-play").forEach(button => {
+      button.addEventListener("click", () => playAt(Number(button.dataset.ayahIndex)));
+    });
+  },
+
   async loadSurahVerses(surahNumber, details, verses, status) {
+    this.stopQuranAudio();
     const client = window.supabaseClient;
     const t = this.translations[this.language];
     const quranContainer = document.getElementById("quran-content");
@@ -932,6 +1038,13 @@ const Islamiyat = {
 
         article.className = "quran-verse-item";
 
+        const playButton = document.createElement("button");
+        playButton.type = "button";
+        playButton.className = "quran-verse-play";
+        playButton.dataset.ayahIndex = String(data.indexOf(verse));
+        playButton.textContent = this.language === "ar" ? "▶ استمع لهذه الآية" : "▶ Listen to this verse";
+        playButton.setAttribute("aria-label", this.language === "ar" ? `استمع إلى الآية ${verse.ayah_number} بصوت مشاري العفاسي` : `Listen to verse ${verse.ayah_number} by Mishary Alafasy`);
+
         const text = document.createElement("p");
 
         text.className = "quran-verse-text";
@@ -941,7 +1054,7 @@ const Islamiyat = {
         text.textContent =
           `${verse.text_uthmani || ""} ﴿${verse.ayah_number}﴾`;
 
-        article.appendChild(text);
+        article.append(playButton, text);
 
         const metadata = document.createElement("div");
 
@@ -968,6 +1081,7 @@ const Islamiyat = {
       if (requestId !== this.quranRequestId) return;
 
       verses.appendChild(fragment);
+      this.setupQuranAudio(data, surahNumber, verses, status);
 
       status.textContent =
         `${t.loadedVerses} (${data.length})`;
