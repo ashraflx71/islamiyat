@@ -1,25 +1,56 @@
-const CACHE_NAME = "islamiyat-pwa-v27-green-install-button";
+const CACHE_NAME = "islamiyat-pwa-v28-resilient-precache";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
+
+// Keep cache keys identical to the versioned URLs requested by index.html.
 const CORE_FILES = [
-  "./", "./index.html", "./style.css", "./supabase-config.js",
-  "./content-sections.js", "./quran-integrity.js", "./app.js", "./pwa.js", "./manifest.json",
-  "./icon.svg", "./icon-192.png", "./icon-512.png", "./video-studio.html", "./video-studio.css", "./video-studio.js",
-  "./image-kingdom.html", "./image-kingdom.css", "./image-kingdom.js",
-  "./assets/islamic/hero.svg", "./assets/islamic/quran.svg",
-  "./assets/islamic/hadith.svg", "./assets/islamic/adhkar.svg",
-  "./assets/islamic/dua.svg", "./assets/islamic/tafsir.svg",
-  "./assets/islamic/seerah.svg", "./assets/islamic/fiqh.svg",
-  "./assets/islamic/articles.svg", "./assets/islamic/library.svg",
+  "./",
+  "./index.html",
+  "./style.css?v=20261203-quran-first-v2",
+  "./readability.css?v=20261203-bold-clear-v1",
+  "./supabase-config.js?v=20261203-sdk-loader-v3",
+  "./content-sections.js?v=20261203-sdk-loader-v3",
+  "./quran-integrity.js?v=20261203-quran-guard-v1",
+  "./app.js?v=20261203-sdk-loader-v3",
+  "./pwa.js?v=20261203-android-install-v3",
+  "./manifest.json",
+  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png"
+];
+
+// Optional features should never prevent the core app from installing offline support.
+const OPTIONAL_FILES = [
+  "./video-studio.html",
+  "./video-studio.css",
+  "./video-studio.js",
+  "./image-kingdom.html",
+  "./image-kingdom.css",
+  "./image-kingdom.js",
+  "./assets/islamic/hero.svg",
+  "./assets/islamic/quran.svg",
+  "./assets/islamic/hadith.svg",
+  "./assets/islamic/adhkar.svg",
+  "./assets/islamic/dua.svg",
+  "./assets/islamic/tafsir.svg",
+  "./assets/islamic/seerah.svg",
+  "./assets/islamic/fiqh.svg",
+  "./assets/islamic/articles.svg",
+  "./assets/islamic/library.svg",
   "./assets/islamic/gallery.svg"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(CORE_FILES)
-        .then(() => cache.add("./readability.css?v=20261203-bold-clear-v1").catch(() => undefined))
-      )
+      .then(async cache => {
+        // Fail installation only if an essential application-shell file is missing.
+        await cache.addAll(CORE_FILES);
+        // Cache optional sections independently so one missing file cannot block PWA setup.
+        await Promise.allSettled(
+          OPTIONAL_FILES.map(path => cache.add(path))
+        );
+      })
       .then(() => self.skipWaiting())
   );
 });
