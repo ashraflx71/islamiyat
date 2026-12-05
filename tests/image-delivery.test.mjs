@@ -118,7 +118,10 @@ test("mobile layout keeps the home hero and controls within narrow viewports", (
 test("Islamic image kingdom keeps failed-photo fallback when opening the viewer", () => {
   const gallery = readFileSync(resolve(root, "image-kingdom.js"), "utf8");
   assert.match(gallery, /item\.imageFailed=true/);
-  assert.match(gallery, /modalImage\.src=item\.imageFailed\?"\.\/assets\/islamic\/gallery\.svg":item\.src/);
+  assert.match(gallery, /modalImage\.src=item\.imageFailed\?"\.\/assets\/islamic\/home-hero\.webp":item\.src/);
+  assert.match(gallery, /modalImage\.dataset\.localFallback="1"/);
+  assert.match(gallery, /modalImage\.src="\.\/assets\/islamic\/gallery\.svg"/);
+  assert.match(sw, /"\.\/assets\/islamic\/home-hero\.webp"/);
   assert.match(gallery, /modalImage\.onerror=\(\)=>\{/);
   assert.ok(existsSync(resolve(root, "assets/islamic/gallery.svg")));
   assert.match(gallery, /render\(\);refreshPersonal\(\);/, "Private IndexedDB images must be restored automatically when the gallery opens");

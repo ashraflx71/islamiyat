@@ -35,7 +35,7 @@
       const card=document.createElement("article");card.className="image-card";
       const open=document.createElement("button");open.type="button";open.className="gallery-image-button";open.setAttribute("aria-label","عرض "+item.name);
       const img=document.createElement("img");img.src=item.src;img.alt=item.name;img.loading="lazy";img.decoding="async";
-      img.addEventListener("error",()=>{item.imageFailed=true;img.alt="صورة إسلامية بديلة";img.src="./assets/islamic/gallery.svg";img.classList.add("image-unavailable");},{once:true});
+      img.addEventListener("error",()=>{if(img.dataset.localFallback==="1"){img.onerror=null;img.src="./assets/islamic/gallery.svg";img.classList.add("image-unavailable");return;}img.dataset.localFallback="1";item.imageFailed=true;img.alt=item.name+" — صورة توضيحية من مكتبة إسلاميات";img.src="./assets/islamic/home-hero.webp";});
       open.append(img);open.addEventListener("click",()=>showImage(item));
       const meta=document.createElement("div");meta.className="image-meta";const title=document.createElement("strong"),tag=document.createElement("small");title.textContent=item.name;tag.textContent=labels[item.category]+" · تصوير "+item.author;const credit=document.createElement("small");credit.textContent="تصوير: "+item.author;meta.append(title,tag,credit);
       const actions=document.createElement("div");actions.className="image-actions";
@@ -44,7 +44,7 @@
       actions.append(fav,source);card.append(open,meta,actions);grid.append(card);
     });
   }
-  function showImage(item){const modalImage=$("modal-image");modalImage.onerror=()=>{modalImage.onerror=null;modalImage.src="./assets/islamic/gallery.svg";modalImage.classList.add("image-unavailable");};modalImage.classList.remove("image-unavailable");modalImage.src=item.imageFailed?"./assets/islamic/gallery.svg":item.src;modalImage.alt=item.name;$("modal-caption").textContent=item.name+" — تصوير "+item.author;$("modal-source").href=item.page;$("modal-source").textContent="صفحة الصورة والمصور على Pexels";modal.hidden=false;$("modal-close").focus();}
+  function showImage(item){const modalImage=$("modal-image");modalImage.onerror=()=>{if(modalImage.dataset.localFallback==="1"){modalImage.onerror=null;modalImage.src="./assets/islamic/gallery.svg";modalImage.classList.add("image-unavailable");return;}modalImage.dataset.localFallback="1";modalImage.src="./assets/islamic/home-hero.webp";};modalImage.dataset.localFallback=item.imageFailed?"1":"0";modalImage.classList.remove("image-unavailable");modalImage.src=item.imageFailed?"./assets/islamic/home-hero.webp":item.src;modalImage.alt=item.imageFailed?item.name+" — صورة توضيحية من مكتبة إسلاميات":item.name;$("modal-caption").textContent=item.name+" — تصوير "+item.author;$("modal-source").href=item.page;$("modal-source").textContent="صفحة الصورة والمصور على Pexels";modal.hidden=false;$("modal-close").focus();}
   function closeModal(){modal.hidden=true;$("modal-image").removeAttribute("src");}
 
   // Private user collection: files stay in this browser's IndexedDB and are never uploaded.
