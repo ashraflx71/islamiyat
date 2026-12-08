@@ -13,8 +13,9 @@ assert.doesNotMatch(html, /تنزيل السورة|تنزيل القرآن ال�
 assert.match(pwa, /beforeinstallprompt/, "Native browser installation prompt must be supported");
 assert.match(pwa, /showManualSteps/, "Manual installation instructions must remain available");
 
-const stylesheetUrl = html.match(/href="(style\.css\?[^"]+)"/)?.[1];
+const stylesheetUrl = html.match(/href="(style\\.css\\?[^"]+)"/)?.[1];
 assert.ok(stylesheetUrl, "The homepage must load a versioned main stylesheet");
-assert.ok(sw.includes(`"${stylesheetUrl}"`), "The service worker must precache the exact stylesheet URL used by the homepage");
+const stylesheetCachePath = stylesheetUrl.startsWith("./") ? stylesheetUrl : `./${stylesheetUrl}`;
+assert.ok(sw.includes(`"${stylesheetCachePath}"`), "The service worker must precache the exact stylesheet URL used by the homepage");
 
 console.log("Quran install-only controls and PWA cache consistency checks passed.");
