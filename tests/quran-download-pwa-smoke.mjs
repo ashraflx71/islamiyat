@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const pwa = readFileSync(new URL("../pwa.js", import.meta.url), "utf8");
+const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const supabaseConfig = readFileSync(new URL("../supabase-config.js", import.meta.url), "utf8");
 
 assert.match(supabaseConfig, /currentOrder \+ "," \+ nextOrder/, "Multiple order clauses must be preserved for stable Quran pagination");
@@ -21,4 +22,20 @@ assert.match(pwa, /تثبيت التطبيق وحده لا يعني تنزيل �
 assert.match(pwa, /تُحفظ السور واحدة تلو الأخرى/, "Instructions must explain that Surahs are saved individually");
 assert.match(pwa, /showManualSteps/, "Manual installation instructions must remain available");
 
-console.log("Quran download and PWA guidance smoke checks passed.");
+const stylesheetUrl = html.match(/href="([^"]*style\\.css\\?[^"]+)"/)?.[1];
+assert.ok(stylesheetUrl, "The homepage must load a versioned main stylesheet");
+
+const coreFilesMatch = sw.match(/const CORE_FILES = \\[([\\s\\S]*?)\\];/);
+assert.ok(coreFilesMatch, "The service worker must declare its required app-shell files");
+const coreFiles = [...coreFilesMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+const normalizeCacheUrl = (value) => {
+  const url = new URL(value, "https://islamiyat.example/");
+  return `./${url.pathname.replace(/^\\/+/, "")}${url.search}`;
+};
+const expectedStylesheet = normalizeCacheUrl(stylesheetUrl);
+assert.ok(
+  coreFiles.some((path) => normalizeCacheUrl(path) === expectedStylesheet),
+  "The service worker must precache the exact stylesheet URL used by the homepage"
+);
+
+console.log("Quran download, PWA guidance, and cache consistency smoke checks passed.");
