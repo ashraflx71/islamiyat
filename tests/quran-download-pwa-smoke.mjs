@@ -22,15 +22,15 @@ assert.match(pwa, /تثبيت التطبيق وحده لا يعني تنزيل �
 assert.match(pwa, /تُحفظ السور واحدة تلو الأخرى/, "Instructions must explain that Surahs are saved individually");
 assert.match(pwa, /showManualSteps/, "Manual installation instructions must remain available");
 
-const stylesheetUrl = html.match(/href="([^"]*style\\.css\\?[^"]+)"/)?.[1];
+const stylesheetUrl = html.match(/href="([^"]*style\.css\?[^\"]+)"/)?.[1];
 assert.ok(stylesheetUrl, "The homepage must load a versioned main stylesheet");
 
-const coreFilesMatch = sw.match(/const CORE_FILES = \\[([\\s\\S]*?)\\];/);
+const coreFilesMatch = sw.match(/const CORE_FILES = \[([\s\S]*?)\];/);
 assert.ok(coreFilesMatch, "The service worker must declare its required app-shell files");
 const coreFiles = [...coreFilesMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
 const normalizeCacheUrl = (value) => {
   const url = new URL(value, "https://islamiyat.example/");
-  return `./${url.pathname.replace(/^\\/+/, "")}${url.search}`;
+  return \`./\${url.pathname.replace(/^\/+/, "")}\${url.search}\`;
 };
 const expectedStylesheet = normalizeCacheUrl(stylesheetUrl);
 assert.ok(
