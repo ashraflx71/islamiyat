@@ -30,7 +30,7 @@ assert.ok(coreFilesMatch, "The service worker must declare its required app-shel
 const coreFiles = [...coreFilesMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
 const normalizeCacheUrl = (value) => {
   const url = new URL(value, "https://islamiyat.example/");
-  return \`./\${url.pathname.replace(/^\/+/, "")}\${url.search}\`;
+  return "./" + url.pathname.replace(/^\/+/, "") + url.search;
 };
 const expectedStylesheet = normalizeCacheUrl(stylesheetUrl);
 assert.ok(
