@@ -13,9 +13,20 @@ assert.doesNotMatch(html, /تنزيل السورة|تنزيل القرآن ال�
 assert.match(pwa, /beforeinstallprompt/, "Native browser installation prompt must be supported");
 assert.match(pwa, /showManualSteps/, "Manual installation instructions must remain available");
 
-const stylesheetUrl = html.match(/href="(style\\.css\\?[^"]+)"/)?.[1];
+const stylesheetUrl = html.match(/href="([^"]*style\.css\?[^"]+)"/)?.[1];
 assert.ok(stylesheetUrl, "The homepage must load a versioned main stylesheet");
-const stylesheetCachePath = stylesheetUrl.startsWith("./") ? stylesheetUrl : `./${stylesheetUrl}`;
-assert.ok(sw.includes(`"${stylesheetCachePath}"`), "The service worker must precache the exact stylesheet URL used by the homepage");
+
+const coreFilesMatch = sw.match(/const CORE_FILES = \[([\s\S]*?)\];/);
+assert.ok(coreFilesMatch, "The service worker must declare its required app-shell files");
+const coreFiles = [...coreFilesMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+const normalizeCacheUrl = (value) => {
+  const url = new URL(value, "https://islamiyat.example/");
+  return `./${url.pathname.replace(/^\/+/, "")}${url.search}`;
+};
+const expectedStylesheet = normalizeCacheUrl(stylesheetUrl);
+assert.ok(
+  coreFiles.some((path) => normalizeCacheUrl(path) === expectedStylesheet),
+  "The service worker must precache the exact stylesheet URL used by the homepage"
+);
 
 console.log("Quran install-only controls and PWA cache consistency checks passed.");
