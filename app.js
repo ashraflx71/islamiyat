@@ -1137,6 +1137,7 @@ const Islamiyat = {
       if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch(error => {
           if (this.quranAudio !== audio || this.quranAudioIndex !== index) return;
+          if (error && error.name === "AbortError") return;
           if (error && error.name === "NotAllowedError") {
             nowPlaying.textContent = this.language === "ar"
               ? "اضغط زر التشغيل داخل المشغل لبدء التلاوة."
@@ -1162,7 +1163,9 @@ const Islamiyat = {
     });
 
     audio.addEventListener("waiting", showBuffering);
-    audio.addEventListener("stalled", showBuffering);
+    audio.addEventListener("stalled", () => {
+      if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) showBuffering();
+    });
 
     audio.addEventListener("ended", () => {
       if (this.quranAudio !== audio) return;
