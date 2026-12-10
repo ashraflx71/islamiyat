@@ -30,3 +30,6 @@ assert.match(app, /setupQuranAudio\(data, surahNumber, verses, status\)/, "Valid
 assert.match(app, /audio\.addEventListener\("ended"/, "Read-along playback must continue to the next verse");
 assert.match(app, /is-playing/, "The verse currently being recited must be highlighted");
 assert.match(app, /quran-verse-play/, "Each verse must provide a direct listen button");
+
+assert.match(app, /audio\.addEventListener\("play"/, "The full verse highlight must appear when audio starts");
+assert.match(app, /audio\.addEventListener\("pause"/, "The verse highlight must clear when audio is paused");
