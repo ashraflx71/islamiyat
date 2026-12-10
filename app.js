@@ -851,6 +851,13 @@ const Islamiyat = {
       ? "⬇ تنزيل القرآن الكريم كاملًا (114 سورة)"
       : "⬇ Download the complete Quran (114 Surahs)";
 
+    const fullOfflineButton = document.createElement("button");
+    fullOfflineButton.type = "button";
+    fullOfflineButton.className = "quran-offline-save quran-full-offline-save";
+    fullOfflineButton.textContent = this.language === "ar"
+      ? "⬇ حفظ القرآن الكريم كاملًا دون إنترنت (114 سورة)"
+      : "⬇ Save the complete Quran for offline reading (114 Surahs)";
+
     const details = document.createElement("div");
     details.className = "quran-surah-details";
 
@@ -871,6 +878,7 @@ const Islamiyat = {
       search,
       select,
       offlineSave,
+      fullOfflineButton,
       fullDownloadButton,
       details,
       status,
@@ -879,6 +887,88 @@ const Islamiyat = {
     );
 
     container.appendChild(wrapper);
+
+    fullOfflineButton.addEventListener("click", async () => {
+      if (fullOfflineButton.disabled) return;
+      fullOfflineButton.disabled = true;
+      const originalLabel = fullOfflineButton.textContent;
+      status.textContent = this.language === "ar"
+        ? "جارٍ تنزيل القرآن كاملًا والتحقق من الآيات قبل الحفظ على الهاتف..."
+        : "Downloading the complete Quran and validating every verse before saving on this device...";
+      try {
+        const client = window.supabaseClient;
+        const offlineStore = window.IslamiyatOfflineStore;
+        if (!client || typeof offlineStore?.saveCompleteQuran !== "function") {
+          throw new Error("Online Quran source or complete offline storage is unavailable.");
+        }
+
+        const allVerses = [];
+        const pageSize = 1000;
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await client
+            .from("quran_verses")
+            .select("surah_number,ayah_number,text_uthmani,juz_number,page_number,hizb_quarter,sajda")
+            .order("surah_number", { ascending: true })
+            .order("ayah_number", { ascending: true })
+            .range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          if (!Array.isArray(data) || data.length === 0) break;
+          allVerses.push(...data);
+          status.textContent = this.language === "ar"
+            ? "تم فحص " + allVerses.length + " من 6236 آية..."
+            : "Checked " + allVerses.length + " of 6,236 verses...";
+          if (data.length < pageSize) break;
+        }
+
+        const orderedSurahs = [...this.quranSurahs].sort(
+          (a, b) => Number(a.surah_number) - Number(b.surah_number)
+        );
+        if (
+          orderedSurahs.length !== 114 ||
+          allVerses.length !== 6236 ||
+          orderedSurahs.some((surah, index) => Number(surah.surah_number) !== index + 1)
+        ) {
+          throw new Error("Unexpected Quran surah or verse record count.");
+        }
+
+        const grouped = new Map();
+        for (const verse of allVerses) {
+          const number = Number(verse.surah_number);
+          if (!grouped.has(number)) grouped.set(number, []);
+          grouped.get(number).push(verse);
+        }
+
+        for (const surahInfo of orderedSurahs) {
+          const number = Number(surahInfo.surah_number);
+          const versesForSurah = grouped.get(number) || [];
+          const integrity = window.IslamiyatQuranIntegrity?.validateVerses(
+            versesForSurah,
+            surahInfo.ayah_count
+          );
+          if (!integrity?.valid) {
+            throw new Error("Quran integrity check failed for surah " + number);
+          }
+        }
+        if (grouped.size !== 114) {
+          throw new Error("Unexpected Quran surah grouping.");
+        }
+
+        // Commit both indexes and all verses in one IndexedDB transaction.
+        // A failed save must not report success or leave a partially saved Quran.
+        await offlineStore.saveCompleteQuran(orderedSurahs, allVerses);
+        status.textContent = this.language === "ar"
+          ? "تم حفظ القرآن الكريم كاملًا بنجاح على هذا الهاتف. يمكنك قراءة السور دون إنترنت من التطبيق."
+          : "The complete Quran was saved on this device. You can now read its Surahs offline in the app.";
+      } catch (error) {
+        console.error("Complete Quran offline save failed:", error);
+        status.textContent = this.language === "ar"
+          ? "لم يكتمل حفظ القرآن كاملًا. لم نعرض رسالة نجاح؛ تحقق من الاتصال ومساحة التخزين ثم أعد المحاولة."
+          : "The complete Quran was not saved. Check your connection and device storage, then try again.";
+      } finally {
+        fullOfflineButton.disabled = false;
+        fullOfflineButton.textContent = originalLabel;
+      }
+    });
 
     fullDownloadButton.addEventListener("click", async () => {
       fullDownloadButton.disabled = true;
