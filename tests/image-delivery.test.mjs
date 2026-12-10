@@ -59,12 +59,12 @@ test("service worker caches only successful Pexels images and preserves the new 
   assert.match(sw, /keys\.slice\(0, Math\.max\(0, keys\.length - MAX_CACHED_IMAGES\)\)/);
   assert.match(sw, /request\.destination === "image"/);
   assert.match(sw, /url\.hostname === "images\.pexels\.com"/);
-  assert.match(sw, /event\.waitUntil\(refresh/);
-  assert.match(sw, /if \(response\.ok\)\s*\{/);
-  assert.doesNotMatch(sw, /response\.type === "opaque"/);
+  assert.match(sw, /cacheSuccessfulResponse/);
+  assert.match(sw, /fresh\.ok && fresh\.type !== "opaque"/);
   assert.match(sw, /cache\.put\(request, response\.clone\(\)\)/);
-  assert.match(sw, /\.then\(\(\) => cache\.keys\(\)\)/);
-  assert.match(sw, /\.then\(keys => Promise\.all\(/);
+  assert.match(sw, /async function trimImageCache/);
+  assert.match(sw, /await cache\.keys\(\)/);
+  assert.match(sw, /await Promise\.all\(excess\.map/);
   assert.match(sw, /\[CACHE_NAME, IMAGE_CACHE_NAME\]\.includes\(key\)/);
 });
 
