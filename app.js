@@ -1036,7 +1036,7 @@ const Islamiyat = {
 
     const audio = document.createElement("audio");
     audio.controls = true;
-    audio.preload = "auto";
+    audio.preload = "none";
     audio.className = "quran-audio-element";
     audio.setAttribute("aria-label", this.language === "ar" ? "تلاوة مشاري العفاسي" : "Mishary Alafasy recitation");
     this.quranAudio = audio;
