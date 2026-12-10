@@ -48,7 +48,8 @@ const OPTIONAL_FILES = [
 async function cacheSuccessfulResponse(cache, request, response) {
   if (!response || !response.ok) return response;
   try {
-    await cache.put(request, response.clone());
+    const copy = response.clone();
+    await cache.put(request, copy);
   } catch (error) {
     // Storage pressure must not make an otherwise successful page request fail.
     console.warn("Islamiyat cache write skipped:", error);
