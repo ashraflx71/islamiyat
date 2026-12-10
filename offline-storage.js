@@ -85,6 +85,42 @@
     });
   }
 
+  async function saveCompleteQuran(surahs, verses) {
+    if (!Array.isArray(surahs) || surahs.length !== 114 ||
+        !Array.isArray(verses) || verses.length !== 6236) {
+      throw new Error("The complete Quran dataset failed its record-count check.");
+    }
+
+    const database = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction([SURAH_STORE, VERSE_STORE], "readwrite");
+      const surahStore = transaction.objectStore(SURAH_STORE);
+      const verseStore = transaction.objectStore(VERSE_STORE);
+
+      try {
+        surahs.forEach(surah => surahStore.put(surah));
+        verses.forEach(verse => verseStore.put(verse));
+      } catch (error) {
+        database.close();
+        reject(error);
+        return;
+      }
+
+      transaction.oncomplete = () => {
+        database.close();
+        resolve(true);
+      };
+      transaction.onerror = () => {
+        database.close();
+        reject(transaction.error || new Error("Complete Quran storage transaction failed."));
+      };
+      transaction.onabort = () => {
+        database.close();
+        reject(transaction.error || new Error("Complete Quran storage transaction was cancelled."));
+      };
+    });
+  }
+
   async function getVerses(surahNumber) {
     const database = await openDatabase();
     return new Promise((resolve, reject) => {
@@ -120,6 +156,7 @@
     saveSurahs,
     getSurahs,
     saveVerses,
+    saveCompleteQuran,
     getVerses,
     saveLibrary,
     getLibrary
