@@ -1036,7 +1036,7 @@ const Islamiyat = {
 
     const audio = document.createElement("audio");
     audio.controls = true;
-    audio.preload = "none";
+    audio.preload = "auto";
     audio.className = "quran-audio-element";
     audio.setAttribute("aria-label", this.language === "ar" ? "تلاوة مشاري العفاسي" : "Mishary Alafasy recitation");
     this.quranAudio = audio;
@@ -1075,8 +1075,44 @@ const Islamiyat = {
     nowPlaying.textContent = this.language === "ar" ? "اختر آية للاستماع أو ابدأ التلاوة." : "Choose a verse or start recitation.";
 
     const pad = value => String(value).padStart(3, "0");
-    const playAt = index => {
+    let retryScheduled = false;
+    let activeRetryCount = 0;
+    let activeIndex = -1;
+
+    const showBuffering = () => {
+      if (this.language === "ar") {
+        nowPlaying.textContent = "جارٍ تحميل التلاوة الصوتية...";
+      } else {
+        nowPlaying.textContent = "Loading recitation audio...";
+      }
+    };
+
+    const retryCurrentVerse = () => {
+      if (retryScheduled || this.quranAudio !== audio || activeIndex < 0) return;
+      if (activeRetryCount >= 1) {
+        nowPlaying.textContent = this.language === "ar"
+          ? "تعذر تحميل هذه الآية بعد إعادة المحاولة. تحقق من الاتصال ثم اضغط تشغيل لإعادتها."
+          : "This verse could not load after one retry. Check your connection, then press Play to try again.";
+        return;
+      }
+
+      retryScheduled = true;
+      nowPlaying.textContent = this.language === "ar"
+        ? "توقف التحميل مؤقتًا؛ جارٍ إعادة محاولة تشغيل الآية..."
+        : "Audio loading stalled; retrying this verse...";
+      const failedIndex = activeIndex;
+      window.setTimeout(() => {
+        if (this.quranAudio !== audio || this.quranAudioIndex !== failedIndex) return;
+        retryScheduled = false;
+        playAt(failedIndex, 1);
+      }, 900);
+    };
+
+    const playAt = (index, retryCount = 0) => {
       if (index < 0 || index >= this.quranAudioVerses.length || this.quranAudio !== audio) return;
+      activeIndex = index;
+      activeRetryCount = retryCount;
+      retryScheduled = false;
       this.quranAudioIndex = index;
       const verse = this.quranAudioVerses[index];
       audio.src = `https://everyayah.com/data/Alafasy_128kbps/${pad(this.quranAudioSurah)}${pad(verse.ayah_number)}.mp3`;
@@ -1091,19 +1127,45 @@ const Islamiyat = {
       const active = verseContainer.children[index];
       if (active) active.scrollIntoView({ behavior: "smooth", block: "nearest" });
       audio.load();
-      audio.play().catch(() => {
-        nowPlaying.textContent = this.language === "ar"
-          ? "تعذر تشغيل التلاوة. تحقق من الاتصال ثم اضغط تشغيل مرة أخرى."
-          : "Playback failed. Check your connection and try again.";
-      });
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(error => {
+          if (this.quranAudio !== audio || this.quranAudioIndex !== index) return;
+          if (error && error.name === "NotAllowedError") {
+            nowPlaying.textContent = this.language === "ar"
+              ? "اضغط زر التشغيل داخل المشغل لبدء التلاوة."
+              : "Press Play in the audio player to start recitation.";
+            return;
+          }
+          retryCurrentVerse();
+        });
+      }
     };
 
-    audio.addEventListener("ended", () => {
-      if (this.quranAudioIndex < this.quranAudioVerses.length - 1) playAt(this.quranAudioIndex + 1);
-      else nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
+    audio.addEventListener("playing", () => {
+      retryScheduled = false;
+      const verse = this.quranAudioVerses[this.quranAudioIndex];
+      if (!verse || this.quranAudio !== audio) return;
+      nowPlaying.textContent = this.language === "ar"
+        ? `يُتلى الآن: الآية ${verse.ayah_number} — مشاري العفاسي`
+        : `Now playing: verse ${verse.ayah_number} — Mishary Alafasy`;
     });
+
+    audio.addEventListener("waiting", showBuffering);
+    audio.addEventListener("stalled", retryCurrentVerse);
+
+    audio.addEventListener("ended", () => {
+      if (this.quranAudio !== audio) return;
+      if (this.quranAudioIndex < this.quranAudioVerses.length - 1) {
+        playAt(this.quranAudioIndex + 1);
+      } else {
+        nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
+      }
+    });
+
     audio.addEventListener("error", () => {
-      nowPlaying.textContent = this.language === "ar" ? "تعذر تحميل ملف التلاوة من المصدر الصوتي." : "Unable to load the recitation audio from its source.";
+      if (this.quranAudio !== audio) return;
+      retryCurrentVerse();
     });
 
     host.replaceChildren(heading, source, actions, audio, nowPlaying);
