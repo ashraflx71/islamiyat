@@ -60,7 +60,7 @@ test("service worker caches only successful Pexels images and preserves the new 
   assert.match(sw, /url\.hostname === "images\.pexels\.com"/);
   assert.match(sw, /cacheSuccessfulResponse/);
   assert.match(sw, /fresh\.ok/);
-  assert.match(sw, /cache\.put\(request, response\.clone\(\)\)/);
+  assert.match(sw, /cache\.put\(request, copy\)/);
   assert.match(sw, /async function trimImageCache/);
   assert.match(sw, /await cache\.keys\(\)/);
   assert.match(sw, /await Promise\.all\(excess\.map/);
