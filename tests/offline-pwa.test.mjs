@@ -45,6 +45,7 @@ test("complete Quran offline storage uses one atomic IndexedDB transaction", () 
   assert.match(storage, /surahs\.length !== 114/);
   assert.match(storage, /verses\.length !== 6236/);
   assert.match(storage, /database\.transaction\(\[SURAH_STORE, VERSE_STORE\], "readwrite"\)/);
+  assert.match(storage, /transaction\.abort\(\)/, "A failed write must abort the whole local Quran transaction");
   assert.match(storage, /saveCompleteQuran,/);
 });
 
