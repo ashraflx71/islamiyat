@@ -1110,8 +1110,8 @@ const Islamiyat = {
       ) return;
       if (activeRetryCount >= 1) {
         nowPlaying.textContent = this.language === "ar"
-          ? "تعذر تحميل هذه الآية بعد إعادة المحاولة. تحقق من الاتصال ثم اضغط تشغيل لإعادتها."
-          : "This verse could not load after one retry. Check your connection, then press Play to try again.";
+          ? "تعذر تحميل هذه الآية بعد إعادة المحاولة. تحقق من الاتصال ثم اضغط «ابدأ التلاوة» أو اختر الآية مرة أخرى."
+          : "This verse could not load after one retry. Check your connection, then select Start Recitation or choose the verse again.";
         return;
       }
 
@@ -1179,6 +1179,11 @@ const Islamiyat = {
       }
     };
 
+    audio.addEventListener("play", () => {
+      // A native Play action is an explicit request to resume the current source.
+      if (isCurrentMediaSource() && !audio.paused) userPaused = false;
+    });
+
     audio.addEventListener("playing", () => {
       if (!isCurrentMediaSource()) return;
       userPaused = false;
@@ -1211,10 +1216,8 @@ const Islamiyat = {
       if (isCurrentMediaSource() && !userPaused) showBuffering();
     });
     audio.addEventListener("stalled", () => {
-      if (isCurrentMediaSource() && !userPaused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
-        showBuffering();
-        retryCurrentVerse(playAttemptId, activeSource);
-      }
+      // A stalled download is not proof that the media failed; keep it as buffering.
+      if (isCurrentMediaSource() && !userPaused) showBuffering();
     });
 
     audio.addEventListener("ended", () => {
