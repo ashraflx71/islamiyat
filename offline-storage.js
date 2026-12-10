@@ -101,6 +101,13 @@
         surahs.forEach(surah => surahStore.put(surah));
         verses.forEach(verse => verseStore.put(verse));
       } catch (error) {
+        // Abort already-queued writes so a synchronous storage error cannot
+        // leave only part of the Quran committed to the local database.
+        try {
+          transaction.abort();
+        } catch (_) {
+          // The transaction may already have been aborted by the browser.
+        }
         database.close();
         reject(error);
         return;
