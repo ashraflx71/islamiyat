@@ -39,6 +39,15 @@ test("cache writes complete before successful navigation responses are returned"
   assert.match(sw, /async function cacheSuccessfulResponse/);
 });
 
+test("complete Quran offline storage uses one atomic IndexedDB transaction", () => {
+  const storage = readFileSync(resolve(root, "offline-storage.js"), "utf8");
+  assert.match(storage, /async function saveCompleteQuran\(surahs, verses\)/);
+  assert.match(storage, /surahs\.length !== 114/);
+  assert.match(storage, /verses\.length !== 6236/);
+  assert.match(storage, /database\.transaction\(\[SURAH_STORE, VERSE_STORE\], "readwrite"\)/);
+  assert.match(storage, /saveCompleteQuran,/);
+});
+
 test("Quran local storage loads before the app and its Quran reader", () => {
   const storage = html.indexOf('await loadScript("offline-storage.js?v=20261204-offline-libraries-v1")');
   const app = html.indexOf('await loadScript("app.js?v=20261204-simple-download-guide-v1")');
