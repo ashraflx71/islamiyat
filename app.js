@@ -1076,6 +1076,7 @@ const Islamiyat = {
 
     const pad = value => String(value).padStart(3, "0");
     let retryScheduled = false;
+    let retryTimer = null;
     let activeRetryCount = 0;
     let activeIndex = -1;
 
@@ -1101,7 +1102,8 @@ const Islamiyat = {
         ? "توقف التحميل مؤقتًا؛ جارٍ إعادة محاولة تشغيل الآية..."
         : "Audio loading stalled; retrying this verse...";
       const failedIndex = activeIndex;
-      window.setTimeout(() => {
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null;
         if (this.quranAudio !== audio || this.quranAudioIndex !== failedIndex) return;
         retryScheduled = false;
         playAt(failedIndex, 1);
@@ -1110,6 +1112,10 @@ const Islamiyat = {
 
     const playAt = (index, retryCount = 0) => {
       if (index < 0 || index >= this.quranAudioVerses.length || this.quranAudio !== audio) return;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
       activeIndex = index;
       activeRetryCount = retryCount;
       retryScheduled = false;
@@ -1144,6 +1150,10 @@ const Islamiyat = {
 
     audio.addEventListener("playing", () => {
       retryScheduled = false;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
       const verse = this.quranAudioVerses[this.quranAudioIndex];
       if (!verse || this.quranAudio !== audio) return;
       nowPlaying.textContent = this.language === "ar"
