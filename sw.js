@@ -98,7 +98,7 @@ self.addEventListener("fetch", event => {
         event.waitUntil((async () => {
           try {
             const fresh = await fetch(request);
-            if (fresh.ok && fresh.type !== "opaque") {
+            if (fresh.ok) {
               await cache.put(request, fresh.clone());
               await trimImageCache(cache);
             }
@@ -110,7 +110,7 @@ self.addEventListener("fetch", event => {
       }
       try {
         const response = await fetch(request);
-        if (response.ok && response.type !== "opaque") {
+        if (response.ok) {
           await cache.put(request, response.clone()).catch(() => undefined);
           await trimImageCache(cache).catch(() => undefined);
         }
