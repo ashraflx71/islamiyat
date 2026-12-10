@@ -1247,20 +1247,11 @@ const Islamiyat = {
 
           if (response.error) throw response.error;
           data = response.data;
-          if (Array.isArray(data) && data.length) {
-            try {
-              if (window.IslamiyatOfflineStore?.saveVerses) {
-                await window.IslamiyatOfflineStore.saveVerses(data);
-                cachedLocally = true;
-              } else {
-                throw new Error("Local Quran storage is unavailable.");
-              }
-            } catch (storageError) {
-              console.warn("Islamiyat could not cache Quran verses:", storageError);
-            }
+          if (!Array.isArray(data) || data.length === 0) {
+            throw new Error("Online Quran source returned no verses; trying the saved local copy.");
           }
         } catch (networkError) {
-          console.warn("Islamiyat online Quran request failed; trying local copy.", networkError);
+          console.warn("Islamiyat online Quran request failed or returned no verses; trying local copy.", networkError);
           data = await window.IslamiyatOfflineStore?.getVerses(surahNumber);
           loadedFromOffline = Array.isArray(data) && data.length > 0;
           if (!loadedFromOffline) throw networkError;
@@ -1287,6 +1278,21 @@ const Islamiyat = {
         if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
         status.textContent = t.quranTextIntegrityError;
         return;
+      }
+
+      // Cache online verses only after the Quran integrity check succeeds.
+      // Never overwrite a previously verified local copy with malformed data.
+      if (!loadedFromOffline) {
+        try {
+          if (window.IslamiyatOfflineStore?.saveVerses) {
+            await window.IslamiyatOfflineStore.saveVerses(data);
+            cachedLocally = true;
+          } else {
+            throw new Error("Local Quran storage is unavailable.");
+          }
+        } catch (storageError) {
+          console.warn("Islamiyat could not cache verified Quran verses:", storageError);
+        }
       }
 
       const fragment = document.createDocumentFragment();
