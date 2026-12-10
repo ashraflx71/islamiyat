@@ -46,7 +46,7 @@ const OPTIONAL_FILES = [
 ];
 
 async function cacheSuccessfulResponse(cache, request, response) {
-  if (!response || !response.ok || response.type === "opaque") return response;
+  if (!response || !response.ok) return response;
   try {
     await cache.put(request, response.clone());
   } catch (error) {
