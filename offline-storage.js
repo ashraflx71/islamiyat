@@ -98,6 +98,11 @@
       const verseStore = transaction.objectStore(VERSE_STORE);
 
       try {
+        // Replace the previous snapshot inside this same transaction. This
+        // removes stale records while preserving the old snapshot if any write
+        // fails, because IndexedDB rolls the entire transaction back.
+        surahStore.clear();
+        verseStore.clear();
         surahs.forEach(surah => surahStore.put(surah));
         verses.forEach(verse => verseStore.put(verse));
       } catch (error) {
