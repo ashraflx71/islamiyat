@@ -1175,7 +1175,10 @@ const Islamiyat = {
 
     audio.addEventListener("waiting", showBuffering);
     audio.addEventListener("stalled", () => {
-      if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) showBuffering();
+      if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+        showBuffering();
+        retryCurrentVerse();
+      }
     });
 
     audio.addEventListener("ended", () => {
