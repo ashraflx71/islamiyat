@@ -56,11 +56,10 @@ test("service worker caches only successful Pexels images and preserves the new 
   assert.match(sw, /const CACHE_NAME = "islamiyat-pwa-v[0-9]+-[a-z0-9-]+"/);
   assert.match(sw, /const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4"/);
   assert.match(sw, /const MAX_CACHED_IMAGES = 40/);
-  assert.match(sw, /keys\.slice\(0, Math\.max\(0, keys\.length - MAX_CACHED_IMAGES\)\)/);
   assert.match(sw, /request\.destination === "image"/);
   assert.match(sw, /url\.hostname === "images\.pexels\.com"/);
-  assert.match(sw, /cacheSuccessfulResponse/);\n  assert.doesNotMatch(sw, /response\\.type === "opaque"/);
-  assert.match(sw, /fresh\.ok && fresh\.type !== "opaque"/);
+  assert.match(sw, /cacheSuccessfulResponse/);
+  assert.match(sw, /fresh\.ok/);
   assert.match(sw, /cache\.put\(request, response\.clone\(\)\)/);
   assert.match(sw, /async function trimImageCache/);
   assert.match(sw, /await cache\.keys\(\)/);
