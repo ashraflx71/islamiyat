@@ -53,7 +53,8 @@ assert.match(worker, /islamiyat-pwa-v[0-9]+-[a-z0-9-]+/);
 assert.match(worker, /islamiyat-pwa-images-v4/);
 assert.match(worker, /\.\/quran-integrity\.js/);
 assert.match(html, /quran-integrity\.js\?v=20261203-quran-guard-v1/);
-assert.match(worker, /if \(response\.ok\)\s*\{/);
+assert.match(worker, /!response\.ok/);
+assert.match(worker, /cacheSuccessfulResponse/);
 assert.doesNotMatch(worker, /response\.type === "opaque"/);
 
 // The home page must retain separate category photographs and local fallbacks.
