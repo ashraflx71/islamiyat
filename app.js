@@ -1080,6 +1080,14 @@ const Islamiyat = {
     let activeRetryCount = 0;
     let activeIndex = -1;
     let playAttemptId = 0;
+    let activeSource = "";
+    let userPaused = false;
+
+    const isCurrentMediaSource = () => (
+      this.quranAudio === audio &&
+      Boolean(activeSource) &&
+      audio.currentSrc === activeSource
+    );
 
     const showBuffering = () => {
       if (this.language === "ar") {
@@ -1089,8 +1097,17 @@ const Islamiyat = {
       }
     };
 
-    const retryCurrentVerse = (attemptId = playAttemptId) => {
-      if (retryScheduled || this.quranAudio !== audio || activeIndex < 0 || attemptId !== playAttemptId) return;
+    const retryCurrentVerse = (attemptId = playAttemptId, source = activeSource) => {
+      if (
+        retryScheduled ||
+        userPaused ||
+        this.quranAudio !== audio ||
+        activeIndex < 0 ||
+        attemptId !== playAttemptId ||
+        !source ||
+        source !== activeSource ||
+        !isCurrentMediaSource()
+      ) return;
       if (activeRetryCount >= 1) {
         nowPlaying.textContent = this.language === "ar"
           ? "تعذر تحميل هذه الآية بعد إعادة المحاولة. تحقق من الاتصال ثم اضغط تشغيل لإعادتها."
@@ -1104,9 +1121,17 @@ const Islamiyat = {
         : "Audio loading stalled; retrying this verse...";
       const failedIndex = activeIndex;
       const failedAttemptId = attemptId;
+      const failedSource = source;
       retryTimer = window.setTimeout(() => {
         retryTimer = null;
-        if (this.quranAudio !== audio || this.quranAudioIndex !== failedIndex || playAttemptId !== failedAttemptId) return;
+        if (
+          userPaused ||
+          this.quranAudio !== audio ||
+          this.quranAudioIndex !== failedIndex ||
+          playAttemptId !== failedAttemptId ||
+          activeSource !== failedSource ||
+          !isCurrentMediaSource()
+        ) return;
         retryScheduled = false;
         playAt(failedIndex, 1);
       }, 900);
@@ -1122,9 +1147,11 @@ const Islamiyat = {
       activeIndex = index;
       activeRetryCount = retryCount;
       retryScheduled = false;
+      userPaused = false;
       this.quranAudioIndex = index;
       const verse = this.quranAudioVerses[index];
-      audio.src = `https://everyayah.com/data/Alafasy_128kbps/${pad(this.quranAudioSurah)}${pad(verse.ayah_number)}.mp3`;
+      activeSource = `https://everyayah.com/data/Alafasy_128kbps/${pad(this.quranAudioSurah)}${pad(verse.ayah_number)}.mp3`;
+      audio.src = activeSource;
       nowPlaying.textContent = this.language === "ar"
         ? `يُتلى الآن: الآية ${verse.ayah_number} — مشاري العفاسي`
         : `Now playing: verse ${verse.ayah_number} — Mishary Alafasy`;
@@ -1153,6 +1180,8 @@ const Islamiyat = {
     };
 
     audio.addEventListener("playing", () => {
+      if (!isCurrentMediaSource()) return;
+      userPaused = false;
       retryScheduled = false;
       if (retryTimer !== null) {
         window.clearTimeout(retryTimer);
@@ -1166,23 +1195,30 @@ const Islamiyat = {
     });
 
     audio.addEventListener("pause", () => {
-      if (retryTimer !== null) {
-        window.clearTimeout(retryTimer);
-        retryTimer = null;
+      // Ignore the pause generated while switching the element to a new source.
+      // A pause on the currently selected source is the listener's decision.
+      if (isCurrentMediaSource() && !audio.ended) {
+        userPaused = true;
+        if (retryTimer !== null) {
+          window.clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+        retryScheduled = false;
       }
-      retryScheduled = false;
     });
 
-    audio.addEventListener("waiting", showBuffering);
+    audio.addEventListener("waiting", () => {
+      if (isCurrentMediaSource() && !userPaused) showBuffering();
+    });
     audio.addEventListener("stalled", () => {
-      if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+      if (isCurrentMediaSource() && !userPaused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
         showBuffering();
-        retryCurrentVerse();
+        retryCurrentVerse(playAttemptId, activeSource);
       }
     });
 
     audio.addEventListener("ended", () => {
-      if (this.quranAudio !== audio) return;
+      if (!isCurrentMediaSource()) return;
       if (this.quranAudioIndex < this.quranAudioVerses.length - 1) {
         playAt(this.quranAudioIndex + 1);
       } else {
@@ -1191,8 +1227,10 @@ const Islamiyat = {
     });
 
     audio.addEventListener("error", () => {
-      if (this.quranAudio !== audio) return;
-      retryCurrentVerse();
+      // Media events belong to the active source only. A late error from the
+      // previous verse must never schedule a retry for the newly selected verse.
+      if (!isCurrentMediaSource() || !audio.error || userPaused) return;
+      retryCurrentVerse(playAttemptId, activeSource);
     });
 
     host.replaceChildren(heading, source, actions, audio, nowPlaying);
