@@ -1152,7 +1152,7 @@ const Islamiyat = {
     });
 
     audio.addEventListener("waiting", showBuffering);
-    audio.addEventListener("stalled", retryCurrentVerse);
+    audio.addEventListener("stalled", showBuffering);
 
     audio.addEventListener("ended", () => {
       if (this.quranAudio !== audio) return;
