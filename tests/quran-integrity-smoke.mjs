@@ -32,6 +32,34 @@ assert.equal(
 );
 const referenceLines = reference.split(/\r?\n/u).filter(line => line.length > 0 && !line.startsWith("#"));
 assert.equal(referenceLines.length, 6236, "The independent reference must contain all 6,236 verses");
+const simpleKeys = readFileSync(new URL("../quran-simple.txt", import.meta.url), "utf8")
+  .split(/\r?\n/u)
+  .map(line => line.match(/^(\d+)\|(\d+)\|/u))
+  .filter(Boolean)
+  .map(match => [Number(match[1]), Number(match[2])]);
+assert.equal(simpleKeys.length, 6236, "The simple file is used only to map stable Surah/Ayah identifiers");
+const surahCounts = new Map();
+const fullReferenceRows = referenceLines.map((text, index) => {
+  const [surah_number, ayah_number] = simpleKeys[index];
+  surahCounts.set(surah_number, (surahCounts.get(surah_number) || 0) + 1);
+  return { surah_number, ayah_number, text_uthmani: text };
+});
+const fullReferenceSurahs = [...surahCounts].map(([surah_number, ayah_count]) => ({ surah_number, ayah_count }));
+assert.equal(fullReferenceSurahs.length, 114);
+assert.equal(
+  JSON.parse(JSON.stringify(compare(fullReferenceRows, fullReferenceSurahs, reference))),
+  { valid: true, compared: 6236 },
+  "All 6,236 reference verses must pass ordered full-dataset comparison"
+);
+const changedFullReferenceRows = fullReferenceRows.map((verse, index) =>
+  index === 255 ? { ...verse, text_uthmani: verse.text_uthmani.replace("اللَّه", "اللَّٰه") } : verse
+);
+assert.equal(
+  compare(changedFullReferenceRows, fullReferenceSurahs, reference).reason,
+  "reference-text",
+  "A single changed verse in the full dataset must fail closed"
+);
+
 assert.ok(reference.includes("Tanzil Quran Text (Uthmani, Version 1.1)"));
 assert.ok(reference.includes("CHANGING IT IS NOT ALLOWED"));
 const referenceSample = [
