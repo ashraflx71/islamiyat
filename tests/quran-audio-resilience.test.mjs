@@ -46,3 +46,11 @@ test("a rejected play promise reports paused failures without scheduling a resta
   const retry = app.indexOf("retryCurrentVerse();", manual);
   assert.ok(abort > start && paused > abort && manual > paused && retry > manual);
 });
+
+
+test("browser-generated pause after a media error does not cancel retry", () => {
+  const handler = blockAfter('audio.addEventListener("pause",');
+  assert.ok(handler.includes("isCurrentMediaSource() && !audio.ended && !audio.error"));
+  assert.ok(handler.includes("retryTimer !== null"));
+  assert.ok(handler.includes("retryScheduled = false"));
+});
