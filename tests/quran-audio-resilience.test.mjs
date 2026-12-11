@@ -110,7 +110,7 @@ test("a rejected play promise from an earlier verse cannot retry or overwrite th
   const marker = "playPromise.catch(error => {";
   const start = app.indexOf(marker);
   assert.notEqual(start, -1, "play promise rejection callback exists");
-  const end = app.indexOf("\\n        });\\n      }\\n    };", start);
+  const end = app.indexOf("\n        });\n      }\n    };", start);
   assert.notEqual(end, -1, "play promise rejection callback has a bounded end");
   const callbackBody = app.slice(start + marker.length, end);
 
