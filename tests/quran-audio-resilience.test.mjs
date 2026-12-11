@@ -148,3 +148,50 @@ test("offline Surah download clearly distinguishes saved text from streamed audi
   assert.ok(app.includes("The Surah text is saved on this device for offline reading"));
   assert.ok(app.includes("recitation audio currently requires an internet connection"));
 });
+
+
+test("a native Pause takes effect before its queued pause event reaches the retry timer", () => {
+  const start = app.indexOf("const retryCurrentVerse = (");
+  const end = app.indexOf("    const playAt =", start);
+  assert.ok(start >= 0 && end > start, "retry callback source is present");
+  const retrySource = app.slice(start, end);
+
+  let scheduledCallback;
+  let playCalls = 0;
+  let clearCalls = 0;
+  const audio = { paused: false, error: null };
+  const nowPlaying = { textContent: "" };
+  const window = {
+    setTimeout(callback) { scheduledCallback = callback; return 91; },
+    clearTimeout() { clearCalls += 1; }
+  };
+  const context = {
+    quranAudio: audio,
+    quranAudioIndex: 2
+  };
+  const isCurrentMediaSource = () => true;
+  const makeRetry = new Function(
+    "audio", "window", "nowPlaying", "isCurrentMediaSource",
+    "retryScheduled", "userPaused", "activeIndex", "activeSource",
+    "playAttemptId", "activeRetryCount", "playAt",
+    `return (function() {
+      ${retrySource}
+      return retryCurrentVerse;
+    }).call(this);`
+  );
+  const retry = makeRetry.call(
+    context, audio, window, nowPlaying, isCurrentMediaSource,
+    false, false, 2, "https://audio.example/current.mp3", 8, 0,
+    () => { playCalls += 1; }
+  );
+
+  retry(8, "https://audio.example/current.mp3");
+  assert.equal(typeof scheduledCallback, "function", "retry timer was scheduled");
+
+  // The media element reflects Pause synchronously; its pause event may be queued.
+  audio.paused = true;
+  scheduledCallback();
+
+  assert.equal(playCalls, 0, "retry must not call playAt after native Pause");
+  assert.equal(clearCalls, 0, "timer callback must not clear unrelated timers");
+});
