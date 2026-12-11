@@ -101,7 +101,7 @@ test("automatic retry rechecks native pause state before reloading a verse", () 
   const end = app.indexOf("\n      }, 900);", start);
   assert.notEqual(end, -1, "automatic retry timer has a bounded delay");
   const timerBody = app.slice(start, end);
-  assert.ok(timerBody.includes("(audio.paused && !audio.error) ||"));
+  assert.ok(timerBody.includes("audio.paused ||"));
   assert.ok(timerBody.indexOf("(audio.paused && !audio.error) ||") < timerBody.indexOf("playAt(failedIndex, 1)"));
 });
 
@@ -157,7 +157,7 @@ test("offline Surah download clearly distinguishes saved text from streamed audi
 });
 
 
-test("a native Pause takes effect before its queued pause event reaches the retry timer", () => {
+test("a native Pause during a media error blocks a queued retry", () => {
   const start = app.indexOf("const retryCurrentVerse = (");
   const end = app.indexOf("    const playAt =", start);
   assert.ok(start >= 0 && end > start, "retry callback source is present");
@@ -166,7 +166,7 @@ test("a native Pause takes effect before its queued pause event reaches the retr
   let scheduledCallback;
   let playCalls = 0;
   let clearCalls = 0;
-  const audio = { paused: false, error: null };
+  const audio = { paused: false, error: { code: 2 } };
   const nowPlaying = { textContent: "" };
   const window = {
     setTimeout(callback) { scheduledCallback = callback; return 91; },
@@ -195,7 +195,7 @@ test("a native Pause takes effect before its queued pause event reaches the retr
   retry(8, "https://audio.example/current.mp3");
   assert.equal(typeof scheduledCallback, "function", "retry timer was scheduled");
 
-  // The media element reflects Pause synchronously; its pause event may be queued.
+  // The media element reflects Pause synchronously, even when a media error is present.
   audio.paused = true;
   scheduledCallback();
 
