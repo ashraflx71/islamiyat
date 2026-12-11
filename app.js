@@ -1405,7 +1405,7 @@ const Islamiyat = {
 
       if (saveForOffline) {
         status.textContent = cachedLocally || loadedFromOffline
-          ? (this.language === "ar" ? "تم حفظ السورة على هذا الجهاز، ويمكن قراءتها دون إنترنت." : "This Surah is saved on this device for offline reading.")
+          ? (this.language === "ar" ? "تم حفظ نص السورة على هذا الجهاز للقراءة دون إنترنت؛ التلاوة الصوتية تحتاج اتصالًا بالإنترنت حاليًا." : "The Surah text is saved on this device for offline reading; recitation audio currently requires an internet connection.")
           : (this.language === "ar" ? "تعذر حفظ السورة محلياً. تحقق من مساحة التخزين وإعدادات المتصفح." : "Could not save this Surah locally. Check browser storage and available space.");
       } else {
         status.textContent = loadedFromOffline
