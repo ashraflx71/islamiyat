@@ -48,15 +48,16 @@ test("a rejected play promise reports paused failures without scheduling a resta
 });
 
 
-test("browser-generated pause after a media error does not cancel retry", () => {
+test("a pause on the active source always cancels automatic recovery, including after media errors", () => {
   const handler = blockAfter('audio.addEventListener("pause",');
-  assert.ok(handler.includes("isCurrentMediaSource() && !audio.ended && !audio.error"));
+  assert.ok(handler.includes("isCurrentMediaSource() && !audio.ended"));
+  assert.equal(handler.includes("!audio.error"), false);
   assert.ok(handler.includes("retryTimer !== null"));
   assert.ok(handler.includes("retryScheduled = false"));
 });
 
 
-test("pause callback preserves media-error retries but cancels a normal user pause", () => {
+test("pause callback cancels retry for both media errors and ordinary pauses", () => {
   const handler = blockAfter('audio.addEventListener("pause",');
   const executePause = error => {
     const cleared = [];
@@ -79,11 +80,11 @@ test("pause callback preserves media-error retries but cancels a normal user pau
 
   const mediaFailure = executePause({ code: 2 });
   assert.deepEqual(mediaFailure.state, {
-    userPaused: false,
-    retryTimer: 77,
-    retryScheduled: true
+    userPaused: true,
+    retryTimer: null,
+    retryScheduled: false
   });
-  assert.deepEqual(mediaFailure.cleared, []);
+  assert.deepEqual(mediaFailure.cleared, [77]);
 
   const userPause = executePause(null);
   assert.deepEqual(userPause.state, {
@@ -101,8 +102,8 @@ test("automatic retry rechecks native pause state before reloading a verse", () 
   const end = app.indexOf("\n      }, 900);", start);
   assert.notEqual(end, -1, "automatic retry timer has a bounded delay");
   const timerBody = app.slice(start, end);
-  assert.ok(timerBody.includes("(audio.paused && !audio.error)"));
-  assert.ok(timerBody.indexOf("(audio.paused && !audio.error)") < timerBody.indexOf("playAt(failedIndex, 1)"));
+  assert.ok(timerBody.includes("audio.paused ||"));
+  assert.ok(timerBody.indexOf("audio.paused ||") < timerBody.indexOf("playAt(failedIndex, 1)"));
 });
 
 
