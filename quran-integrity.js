@@ -35,7 +35,8 @@
   // Compare against the verbatim Tanzil Uthmani 1.1 reference. The database
   // carries a limited set of extra presentation marks and tatweel. Remove
   // ONLY U+0640, U+06D6-U+06DC, U+06DE, U+06E2, U+06E9 and U+06ED plus
-  // whitespace. Keep every Quranic letter, hamza and vowel diacritic intact.
+  // whitespace to single spaces without removing word boundaries. Keep every
+  // Quranic letter, hamza and vowel diacritic intact.
   // This normalized value is comparison-only and is never displayed or stored.
   function normalizeReferenceComparison(text) {
     return text
