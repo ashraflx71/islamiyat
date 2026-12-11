@@ -1132,7 +1132,7 @@ const Islamiyat = {
         retryTimer = null;
         if (
           userPaused ||
-          audio.paused ||
+          (audio.paused && !audio.error) ||
           this.quranAudio !== audio ||
           this.quranAudioIndex !== failedIndex ||
           playAttemptId !== failedAttemptId ||
@@ -1213,10 +1213,10 @@ const Islamiyat = {
 
     audio.addEventListener("pause", () => {
       // Ignore the pause generated while switching the element to a new source.
-      // Any pause on the current source cancels automatic recovery. This is
-      // deliberately conservative: the media element cannot reliably tell us
-      // whether Pause came from the listener or from a failed media request.
-      if (isCurrentMediaSource() && !audio.ended) {
+      // A pause caused by a media error must not suppress its bounded retry.
+      // A normal native Pause is honored immediately by the retry timer's
+      // audio.paused check, even before this queued event is delivered.
+      if (isCurrentMediaSource() && !audio.ended && !audio.error) {
         userPaused = true;
         if (retryTimer !== null) {
           window.clearTimeout(retryTimer);
