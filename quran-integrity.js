@@ -22,8 +22,8 @@
       if (
         typeof text !== "string" ||
         text.trim().length === 0 ||
-        text.includes("\\uFFFD") ||
-        !/[\\p{L}\\p{N}]/u.test(text)
+        text.includes("\uFFFD") ||
+        !/[\p{L}\p{N}]/u.test(text)
       ) {
         return { valid: false, reason: "text", ayah: index + 1 };
       }
@@ -32,15 +32,15 @@
     return { valid: true };
   }
 
-  // The database and the verbatim Tanzil Uthmani 1.1 reference use the same
-  // Quranic letters and diacritics. The database additionally carries a small
-  // set of display/annotation marks and tatweel. Remove ONLY these known
-  // presentation differences for comparison; never remove Arabic letters or
-  // vowel/hamza diacritics, and never write this normalized value to storage.
+  // Compare against the verbatim Tanzil Uthmani 1.1 reference. The database
+  // carries a limited set of extra presentation marks and tatweel. Remove
+  // ONLY U+0640, U+06D6-U+06DC, U+06DE, U+06E2, U+06E9 and U+06ED plus
+  // whitespace. Keep every Quranic letter, hamza and vowel diacritic intact.
+  // This normalized value is comparison-only and is never displayed or stored.
   function normalizeReferenceComparison(text) {
     return text
-      .replace(/[\\u0640\\u06D6-\\u06DC\\u06DE\\u06E2\\u06E9\\u06ED]/gu, "")
-      .replace(/\\s+/gu, "");
+      .replace(/[\u0640\u06D6-\u06DC\u06DE\u06E2\u06E9\u06ED]/gu, "")
+      .replace(/\s+/gu, "");
   }
 
   function compareVersesToReference(verses, surahs, referenceText) {
@@ -72,7 +72,7 @@
     }
 
     const referenceVerses = referenceText
-      .split(/\\r?\\n/u)
+      .split(/\r?\n/u)
       .filter(line => line.length > 0 && !line.startsWith("#"));
     if (referenceVerses.length !== expectedKeys.length) {
       return {
