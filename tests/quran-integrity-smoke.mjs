@@ -46,7 +46,7 @@ const fullReferenceRows = referenceLines.map((text, index) => {
 });
 const fullReferenceSurahs = [...surahCounts].map(([surah_number, ayah_count]) => ({ surah_number, ayah_count }));
 assert.equal(fullReferenceSurahs.length, 114);
-assert.equal(
+assert.deepEqual(
   JSON.parse(JSON.stringify(compare(fullReferenceRows, fullReferenceSurahs, reference))),
   { valid: true, compared: 6236 },
   "All 6,236 reference verses must pass ordered full-dataset comparison"
