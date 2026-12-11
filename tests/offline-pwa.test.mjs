@@ -58,3 +58,29 @@ test("Quran local storage loads before the app and its Quran reader", () => {
 });
 
 console.log("Islamiyat offline PWA tests passed.");
+
+test("complete Quran save state and result survive Quran browser rerenders", () => {
+  const app = readFileSync(resolve(root, "app.js"), "utf8");
+  assert.match(app, /completeQuranSaveState: \{ inProgress: false, stage: "idle", checked: 0 \}/);
+  assert.match(app, /updateCompleteQuranSaveUI\(\)/);
+  assert.match(app, /quran-full-offline-status/);
+  const start = app.indexOf('fullOfflineButton.addEventListener("click", async () => {');
+  const end = app.indexOf('fullDownloadButton.addEventListener("click", async () => {', start);
+  assert.ok(start >= 0 && end > start, "complete-save handler must remain present");
+  const handler = app.slice(start, end);
+  assert.match(handler, /this\.completeQuranSaveState\.inProgress/);
+  assert.doesNotMatch(handler, /\bstatus\.textContent\s*=/, "Surah loading must not overwrite complete-save status");
+  assert.match(handler, /this\.updateCompleteQuranSaveUI\(\)/);
+});
+
+test("service worker installs a version-locked complete Quran app shell", () => {
+  const app = readFileSync(resolve(root, "app.js"), "utf8");
+  const storage = readFileSync(resolve(root, "offline-storage.js"), "utf8");
+  assert.match(sw, /islamiyat-pwa-v37-atomic-quran-release/);
+  assert.match(sw, /offline-storage\.js\?v=20261211-complete-quran-atomic-v2/);
+  assert.match(sw, /app\.js\?v=20261211-complete-quran-ui-v2/);
+  assert.match(html, /offline-storage\.js\?v=20261211-complete-quran-atomic-v2/);
+  assert.match(html, /app\.js\?v=20261211-complete-quran-ui-v2/);
+  assert.match(app, /updateCompleteQuranSaveUI/);
+  assert.match(storage, /async function saveCompleteQuran/);
+});
