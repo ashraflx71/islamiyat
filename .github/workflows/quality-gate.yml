@@ -52,3 +52,4 @@ jobs:
           node tests/quran-download-pwa-smoke.mjs
           node tests/video-studio-smoke.mjs
           node --test tests/image-delivery.test.mjs
+          node --test tests/quran-audio-resilience.test.mjs
