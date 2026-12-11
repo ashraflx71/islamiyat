@@ -29,3 +29,11 @@ test("native Play clears the pause latch only for the current, unpaused source",
   assert.match(handler[0], /isCurrentMediaSource\(\) && !audio\.paused/);
   assert.match(handler[0], /userPaused = false/);
 });
+
+test("a rejected play promise reports paused failures without scheduling a restart", () => {
+  const handler = app.match(/playPromise\\.catch\\(error => \\{[\\s\\S]*?\\n        \\}\\);/);
+  assert.ok(handler, "play promise rejection handler exists");
+  assert.match(handler[0], /error\\.name === "AbortError"\\) return/);
+  assert.match(handler[0], /if \\(userPaused\\)[\\s\\S]*?showManualRetryMessage\\(\\)/);
+  assert.match(handler[0], /retryCurrentVerse\\(\\)/);
+});
