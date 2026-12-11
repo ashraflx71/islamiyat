@@ -53,8 +53,8 @@ test("complete Quran offline storage uses one atomic IndexedDB transaction", () 
 });
 
 test("Quran local storage loads before the app and its Quran reader", () => {
-  const storage = html.indexOf('await loadScript("offline-storage.js?v=20261204-offline-libraries-v1")');
-  const app = html.indexOf('await loadScript("app.js?v=20261204-simple-download-guide-v1")');
+  const storage = html.indexOf('await loadScript("offline-storage.js?v=20261211-complete-quran-isolated-v3")');
+  const app = html.indexOf('await loadScript("app.js?v=20261211-quran-offline-shell-ready-v3")');
   assert.ok(storage >= 0 && app > storage);
 });
 
