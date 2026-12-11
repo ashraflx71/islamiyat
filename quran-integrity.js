@@ -40,7 +40,8 @@
   function normalizeReferenceComparison(text) {
     return text
       .replace(/[\u0640\u06D6-\u06DC\u06DE\u06E2\u06E9\u06ED]/gu, "")
-      .replace(/\s+/gu, "");
+      .replace(/\s+/gu, " ")
+      .trim();
   }
 
   function compareVersesToReference(verses, surahs, referenceText) {
