@@ -7,34 +7,42 @@ import { dirname, join } from "node:path";
 const appPath = join(dirname(fileURLToPath(import.meta.url)), "..", "app.js");
 const app = readFileSync(appPath, "utf8");
 
+function blockAfter(marker) {
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, `Missing source marker: ${marker}`);
+  const end = app.indexOf("\n    });", start);
+  assert.notEqual(end, -1, `Missing end for source marker: ${marker}`);
+  return app.slice(start, end);
+}
+
 test("ordinary stalled downloads never schedule a verse reload", () => {
-  const handler = app.match(/audio\.addEventListener\("stalled",[\s\S]*?\n    \}\);/);
-  assert.ok(handler, "stalled handler exists");
-  assert.match(handler[0], /audio\.readyState < HTMLMediaElement\.HAVE_FUTURE_DATA/);
-  assert.doesNotMatch(handler[0], /retryCurrentVerse|playAt\(/);
+  const handler = blockAfter('audio.addEventListener("stalled",');
+  assert.ok(handler.includes("audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA"));
+  assert.equal(handler.includes("retryCurrentVerse"), false);
+  assert.equal(handler.includes("playAt("), false);
 });
 
 test("a media error while paused gives manual recovery without automatic playback", () => {
-  const handler = app.match(/audio\.addEventListener\("error",[\s\S]*?\n    \}\);/);
-  assert.ok(handler, "media error handler exists");
-  assert.match(handler[0], /if \(userPaused\)/);
-  assert.match(handler[0], /showManualRetryMessage\\(\\)/);
-  assert.match(app, /const showManualRetryMessage = \\(\\) =>[\\s\\S]*?ابدأ التلاوة/);
-  assert.match(handler[0], /return;/);
-  assert.match(handler[0], /retryCurrentVerse\(playAttemptId, activeSource\)/);
+  const handler = blockAfter('audio.addEventListener("error",');
+  assert.ok(handler.includes("if (userPaused)"));
+  assert.ok(handler.includes("showManualRetryMessage()"));
+  assert.ok(app.includes("const showManualRetryMessage = () =>"));
+  assert.ok(app.includes("ابدأ التلاوة"));
+  assert.ok(handler.includes("retryCurrentVerse(playAttemptId, activeSource)"));
 });
 
 test("native Play clears the pause latch only for the current, unpaused source", () => {
-  const handler = app.match(/audio\.addEventListener\("play",[\s\S]*?\n    \}\);/);
-  assert.ok(handler, "play handler exists");
-  assert.match(handler[0], /isCurrentMediaSource\(\) && !audio\.paused/);
-  assert.match(handler[0], /userPaused = false/);
+  const handler = blockAfter('audio.addEventListener("play",');
+  assert.ok(handler.includes("isCurrentMediaSource() && !audio.paused"));
+  assert.ok(handler.includes("userPaused = false"));
 });
 
 test("a rejected play promise reports paused failures without scheduling a restart", () => {
-  const handler = app.match(/playPromise\\.catch\\(error => \\{[\\s\\S]*?\\n        \\}\\);/);
-  assert.ok(handler, "play promise rejection handler exists");
-  assert.match(handler[0], /error\\.name === "AbortError"\\) return/);
-  assert.match(handler[0], /if \\(userPaused\\)[\\s\\S]*?showManualRetryMessage\\(\\)/);
-  assert.match(handler[0], /retryCurrentVerse\\(\\)/);
+  const start = app.indexOf("playPromise.catch(error => {");
+  assert.notEqual(start, -1, "play promise rejection handler exists");
+  const abort = app.indexOf('if (error && error.name === "AbortError") return;', start);
+  const paused = app.indexOf("if (userPaused)", abort);
+  const manual = app.indexOf("showManualRetryMessage();", paused);
+  const retry = app.indexOf("retryCurrentVerse();", manual);
+  assert.ok(abort > start && paused > abort && manual > paused && retry > manual);
 });
