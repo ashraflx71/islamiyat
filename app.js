@@ -1083,7 +1083,10 @@ const Islamiyat = {
             : "saved-online-only";
       } catch (error) {
         console.error("Complete Quran offline save failed:", error);
-        this.completeQuranSaveState.stage = "failed";
+        this.completeQuranSaveState.stage =
+          String(error?.message || "").includes("Close older Islamiyat tabs")
+            ? "update-required"
+            : "failed";
       } finally {
         this.completeQuranSaveState.inProgress = false;
         this.updateCompleteQuranSaveUI();
