@@ -1292,7 +1292,9 @@ const Islamiyat = {
       if (index < 0 || index >= this.quranAudioVerses.length || this.quranAudio !== audio) return;
       this.quranAudioIndex = index;
       const verse = this.quranAudioVerses[index];
+      audio.dataset.fallbackTried = "false";
       audio.src = `https://everyayah.com/data/Alafasy_128kbps/${pad(this.quranAudioSurah)}${pad(verse.ayah_number)}.mp3`;
+      audio.dataset.activeSource = audio.src;
       nowPlaying.textContent = this.language === "ar"
         ? `يُتلى الآن: الآية ${verse.ayah_number} — مشاري العفاسي`
         : `Now playing: verse ${verse.ayah_number} — Mishary Alafasy`;
@@ -1316,7 +1318,32 @@ const Islamiyat = {
       else nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
     });
     audio.addEventListener("error", () => {
-      nowPlaying.textContent = this.language === "ar" ? "تعذر تحميل ملف التلاوة من المصدر الصوتي." : "Unable to load the recitation audio from its source.";
+      if (this.quranAudio !== audio || audio.currentSrc !== audio.dataset.activeSource) return;
+
+      // Keep EveryAyah as the primary source and retry the same verse from the
+      // Quran Project's documented Mishary mirror if the primary host fails.
+      // This is a source fallback only; the verse number and recitation stay unchanged.
+      if (audio.dataset.fallbackTried !== "true") {
+        audio.dataset.fallbackTried = "true";
+        const verse = this.quranAudioVerses[this.quranAudioIndex];
+        const fallbackUrl = `https://the-quran-project.github.io/Quran-Audio/Data/1/${this.quranAudioSurah}_${verse.ayah_number}.mp3`;
+        audio.src = fallbackUrl;
+        audio.dataset.activeSource = fallbackUrl;
+        nowPlaying.textContent = this.language === "ar"
+          ? "تعذر المصدر الصوتي الأساسي؛ جارٍ تجربة مصدر احتياطي للتلاوة نفسها..."
+          : "Primary audio source failed; trying a backup for the same recitation...";
+        audio.load();
+        audio.play().catch(() => {
+          nowPlaying.textContent = this.language === "ar"
+            ? "تعذر تشغيل التلاوة من المصدرين. تحقق من الاتصال ثم أعد المحاولة."
+            : "Both audio sources failed. Check your connection and try again.";
+        });
+        return;
+      }
+
+      nowPlaying.textContent = this.language === "ar"
+        ? "تعذر تحميل التلاوة من المصدرين. تحقق من الاتصال ثم أعد المحاولة."
+        : "Unable to load recitation from either source. Check your connection and try again.";
     });
 
     host.replaceChildren(heading, source, actions, audio, nowPlaying);
