@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 
 const helperSource = readFileSync(new URL("../quran-integrity.js", import.meta.url), "utf8");
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const reference = readFileSync(new URL("../quran-uthmani-1.1.txt", import.meta.url), "utf8");
 const sandbox = {};
 sandbox.globalThis = sandbox;
 vm.runInNewContext(helperSource, sandbox, { filename: "quran-integrity.js" });
@@ -22,6 +24,49 @@ assert.equal(validate([{ ayah_number: 1, text_uthmani: "بِسْمِ \uFFFD ال
 assert.equal(validate([{ ayah_number: 1, text_uthmani: "۞ ۞" }], 1).reason, "text", "Invisible-only text must fail");
 assert.match(app, /IslamiyatQuranIntegrity\?\.validateVerses\(data, surah\.ayah_count\)/, "The Quran renderer must use the tested integrity validator");
 assert.match(app, /if \(!integrity\?\.valid\)[\s\S]*?status\.textContent = t\.quranTextIntegrityError;[\s\S]*?return;/, "The renderer must stop when validation fails");
+const compare = sandbox.IslamiyatQuranIntegrity.compareVersesToReference;
+assert.equal(
+  createHash("sha256").update(reference, "utf8").digest("hex"),
+  "ac0724796cbbda0f4801470fbbd11d0f3c5802067bae0493466d0128b0c667af",
+  "The bundled Tanzil Uthmani 1.1 reference must remain byte-for-byte unchanged"
+);
+const referenceLines = reference.split(/\\r?\\n/u).filter(line => line.length > 0 && !line.startsWith("#"));
+assert.equal(referenceLines.length, 6236, "The independent reference must contain all 6,236 verses");
+assert.ok(reference.includes("Tanzil Quran Text (Uthmani, Version 1.1)"));
+assert.ok(reference.includes("CHANGING IT IS NOT ALLOWED"));
+const referenceSample = [
+  "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+  "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ"
+];
+const databaseSample = [
+  { surah_number: 1, ayah_number: 1, text_uthmani: "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ۭۚ" },
+  { surah_number: 1, ayah_number: 2, text_uthmani: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۖ" }
+];
+const sampleSurahs = [{ surah_number: 1, ayah_count: 2 }];
+assert.deepEqual(
+  JSON.parse(JSON.stringify(compare(databaseSample, sampleSurahs, referenceSample.join("\\n")))),
+  { valid: true, compared: 2 },
+  "Only the documented Tanzil/database presentation marks may differ"
+);
+assert.equal(
+  compare([{ ...databaseSample[0], text_uthmani: databaseSample[0].text_uthmani.replace("بِسْمِ", "بِزْمِ") }, databaseSample[1]], sampleSurahs, referenceSample.join("\\n")).reason,
+  "reference-text",
+  "A changed Arabic letter must fail independent reference comparison"
+);
+assert.equal(
+  compare([{ ...databaseSample[0], text_uthmani: databaseSample[0].text_uthmani.replace("بِسْمِ", "بَسْمِ") }, databaseSample[1]], sampleSurahs, referenceSample.join("\\n")).reason,
+  "reference-text",
+  "A changed vowel diacritic must fail independent reference comparison"
+);
+assert.equal(
+  compare(databaseSample, sampleSurahs, referenceSample[0]).reason,
+  "reference-count",
+  "A truncated reference must fail closed"
+);
+assert.match(app, /compareVersesToReference/);
+assert.match(app, /quran-uthmani-1\\.1\\.txt/);
+assert.ok(app.indexOf("compareVersesToReference") < app.indexOf("saveCompleteQuran"), "Reference comparison must complete before the IndexedDB save");
+
 
 console.log("Quran integrity behavior tests passed.");
 
