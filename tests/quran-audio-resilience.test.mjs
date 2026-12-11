@@ -60,9 +60,8 @@ test("pause callback preserves media-error retries but cancels a normal user pau
   const handler = blockAfter('audio.addEventListener("pause",');
   const executePause = error => {
     const cleared = [];
-    let pauseHandler;
     const audio = { ended: false, error, addEventListener(name, callback) {
-      if (name === "pause") pauseHandler = callback;
+      if (name === "pause") this.pauseHandler = callback;
     }};
     const window = { clearTimeout(id) { cleared.push(id); } };
     const isCurrentMediaSource = () => true;
@@ -72,7 +71,7 @@ test("pause callback preserves media-error retries but cancels a normal user pau
       let retryScheduled = true;
       ${handler}
       });
-      pauseHandler();
+      audio.pauseHandler();
       return { userPaused, retryTimer, retryScheduled };
     `);
     return { state: run(audio, window, isCurrentMediaSource), cleared };
