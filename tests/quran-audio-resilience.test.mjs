@@ -104,3 +104,39 @@ test("automatic retry rechecks native pause state before reloading a verse", () 
   assert.ok(timerBody.includes("(audio.paused && !audio.error)"));
   assert.ok(timerBody.indexOf("(audio.paused && !audio.error)") < timerBody.indexOf("playAt(failedIndex, 1)"));
 });
+
+
+test("a rejected play promise from an earlier verse cannot retry or overwrite the current verse", () => {
+  const marker = "playPromise.catch(error => {";
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, "play promise rejection callback exists");
+  const end = app.indexOf("\\n        });\\n      }\\n    };", start);
+  assert.notEqual(end, -1, "play promise rejection callback has a bounded end");
+  const callbackBody = app.slice(start + marker.length, end);
+
+  let retryCalls = 0;
+  let manualMessages = 0;
+  const nowPlaying = { textContent: "Now playing verse B" };
+  const audio = {};
+  const playAttemptId = 2;
+  const staleIndex = 0;
+  const staleAttemptId = 1;
+  const userPaused = false;
+  const retryCurrentVerse = () => { retryCalls += 1; };
+  const showManualRetryMessage = () => { manualMessages += 1; };
+  const language = "en";
+  const makeHandler = new Function(
+    "audio", "index", "attemptId", "playAttemptId", "userPaused",
+    "retryCurrentVerse", "showManualRetryMessage", "nowPlaying", "language",
+    `return function(error) { ${callbackBody} };`
+  );
+  const handler = makeHandler(
+    audio, staleIndex, staleAttemptId, playAttemptId, userPaused,
+    retryCurrentVerse, showManualRetryMessage, nowPlaying, language
+  );
+  handler.call({ quranAudio: audio, quranAudioIndex: 1 }, { name: "NetworkError" });
+
+  assert.equal(retryCalls, 0, "stale rejection must not retry the selected verse");
+  assert.equal(manualMessages, 0, "stale rejection must not show an outdated error");
+  assert.equal(nowPlaying.textContent, "Now playing verse B");
+});
