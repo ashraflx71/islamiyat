@@ -52,7 +52,7 @@ assert.doesNotMatch(source, /\.limit\(200\)/);
 assert.match(worker, /islamiyat-pwa-v[0-9]+-[a-z0-9-]+/);
 assert.match(worker, /islamiyat-pwa-images-v4/);
 assert.match(worker, /\.\/quran-integrity\.js/);
-assert.match(html, /quran-integrity\.js\?v=20261203-quran-guard-v1/);
+assert.ok(html.includes("app.js?v=20261211-complete-quran-ui-v2"));
 assert.match(worker, /!response\.ok/);
 assert.match(worker, /cacheSuccessfulResponse/);
 assert.doesNotMatch(worker, /response\.type === "opaque"/);
