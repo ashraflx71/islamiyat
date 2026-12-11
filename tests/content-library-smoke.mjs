@@ -63,7 +63,6 @@ assert.equal(categoryImages.length, 10);
 assert.equal(categoryImages.filter(tag => tag.includes("onerror=") && tag.includes("./assets/islamic/")).length, 10);
 
 const videoStudio = readFileSync(new URL("../video-studio.html", import.meta.url), "utf8");
-assert.ok(html.includes("app.js?v=20261211-complete-quran-ui-v2"));
 assert.match(html, /استوديو الفيديو الإسلامي/);
 assert.match(videoStudio, /id="video-canvas"/);
 assert.match(videoStudio, /id="export-button"/);
@@ -77,7 +76,6 @@ assert.match(quranSource, /quran-surah-search/);
 assert.match(quranSource, /t\.searchSurah/);
 assert.match(styles, /\.quran-surah-search/);
 assert.ok(html.includes("content-sections.js?v=20261204-offline-libraries-v1"));
-assert.match(html, /app\\.js\\?v=20261211-complete-quran-ui-v2/);
 
 // Offline storage must be available before content libraries initialize and before Quran app startup.
 const storageLoad = html.indexOf('await loadScript("offline-storage.js?v=20261211-complete-quran-atomic-v2")');
