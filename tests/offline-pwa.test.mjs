@@ -11,10 +11,10 @@ const html = readFileSync(resolve(root, "index.html"), "utf8");
 test("offline worker precaches the complete Quran application shell", () => {
   for (const path of [
     "./index.html",
-    "./offline-storage.js?v=20261204-offline-libraries-v1",
+    "./offline-storage.js?v=20261211-complete-quran-isolated-v3",
     "./quran-integrity.js?v=20261211-tanzil-reference-v2",
     "./quran-uthmani-1.1.txt",
-    "./app.js?v=20261204-simple-download-guide-v1",
+    "./app.js?v=20261211-quran-offline-shell-ready-v3",
     "./pwa.js?v=20261204-simple-download-guide-v1"
   ]) assert.ok(sw.includes(path), "missing offline shell resource: " + path);
   assert.match(sw, /await cache\.addAll\(CORE_FILES\)/);
@@ -45,7 +45,7 @@ test("complete Quran offline storage uses one atomic IndexedDB transaction", () 
   assert.match(storage, /async function saveCompleteQuran\(surahs, verses\)/);
   assert.match(storage, /surahs\.length !== 114/);
   assert.match(storage, /verses\.length !== 6236/);
-  assert.match(storage, /database\.transaction\(\[SURAH_STORE, VERSE_STORE\], "readwrite"\)/);
+  assert.match(storage, /database\.transaction\(\[COMPLETE_SURAH_STORE, COMPLETE_VERSE_STORE\], "readwrite"\)/);
   assert.match(storage, /transaction\.abort\(\)/, "A failed write must abort the whole local Quran transaction");
   assert.match(storage, /surahStore\.clear\(\)/, "A complete save must remove stale Surah records");
   assert.match(storage, /verseStore\.clear\(\)/, "A complete save must remove stale verse records");
@@ -84,6 +84,14 @@ test("service worker installs a version-locked complete Quran app shell", () => 
   assert.match(html, /app\.js\?v=20261211-complete-quran-ui-v2/);
   assert.match(app, /updateCompleteQuranSaveUI/);
   assert.match(storage, /async function saveCompleteQuran/);
+  assert.match(storage, /version: STORAGE_API_VERSION/);
+  assert.match(storage, /COMPLETE_SURAH_STORE/);
+  assert.match(storage, /COMPLETE_VERSE_STORE/);
+  assert.match(sw, /GET_SHELL_STATUS/);
+  assert.match(sw, /missing\.length === 0/);
+  assert.match(app, /getOfflineShellReadiness/);
+  assert.match(app, /saved-online-only/);
+  assert.match(app, /requiredOfflineShellCache/);
 });
 
 test("the verbatim Tanzil Uthmani reference is part of the offline application shell", () => {
