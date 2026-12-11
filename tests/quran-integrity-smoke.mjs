@@ -87,6 +87,11 @@ assert.equal(
   "A changed vowel diacritic must fail independent reference comparison"
 );
 assert.equal(
+  compare([{ ...databaseSample[0], text_uthmani: databaseSample[0].text_uthmani.replace("بِسْمِ ٱللَّهِ", "بِسْمِٱللَّهِ") }, databaseSample[1]], sampleSurahs, referenceSample.join("\n")).reason,
+  "reference-text",
+  "Removing a word boundary must fail independent reference comparison"
+);
+assert.equal(
   compare(databaseSample, sampleSurahs, referenceSample[0]).reason,
   "reference-count",
   "A truncated reference must fail closed"
