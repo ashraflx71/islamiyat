@@ -6,9 +6,12 @@
  */
 (() => {
   const DATABASE_NAME = "islamiyat-offline";
-  const DATABASE_VERSION = 2;
+  const DATABASE_VERSION = 3;
+  const STORAGE_API_VERSION = 3;
   const SURAH_STORE = "surahs";
   const VERSE_STORE = "verses";
+  const COMPLETE_SURAH_STORE = "complete_surahs";
+  const COMPLETE_VERSE_STORE = "complete_verses";
   const LIBRARY_STORE = "libraries";
 
   function openDatabase() {
@@ -19,6 +22,11 @@
       }
 
       const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+      let blocked = false;
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error("Close older Islamiyat tabs to finish the secure Quran storage update."));
+      };
       request.onupgradeneeded = () => {
         const database = request.result;
         if (!database.objectStoreNames.contains(SURAH_STORE)) {
@@ -33,8 +41,23 @@
           });
           verses.createIndex("by_surah", "surah_number", { unique: false });
         }
+        if (!database.objectStoreNames.contains(COMPLETE_SURAH_STORE)) {
+          database.createObjectStore(COMPLETE_SURAH_STORE, { keyPath: "surah_number" });
+        }
+        if (!database.objectStoreNames.contains(COMPLETE_VERSE_STORE)) {
+          const completeVerses = database.createObjectStore(COMPLETE_VERSE_STORE, {
+            keyPath: ["surah_number", "ayah_number"]
+          });
+          completeVerses.createIndex("by_surah", "surah_number", { unique: false });
+        }
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        if (blocked) {
+          request.result.close();
+          return;
+        }
+        resolve(request.result);
+      };
       request.onerror = () => reject(request.error || new Error("Could not open local Quran storage."));
     });
   }
@@ -75,7 +98,25 @@
   }
 
   async function getSurahs() {
-    return withStore(SURAH_STORE, "readonly", store => store.getAll());
+    const database = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction([COMPLETE_SURAH_STORE, SURAH_STORE], "readonly");
+      const completeRequest = transaction.objectStore(COMPLETE_SURAH_STORE).getAll();
+      const legacyRequest = transaction.objectStore(SURAH_STORE).getAll();
+      transaction.oncomplete = () => {
+        database.close();
+        const complete = completeRequest.result || [];
+        resolve(complete.length === 114 ? complete : (legacyRequest.result || []));
+      };
+      transaction.onerror = () => {
+        database.close();
+        reject(transaction.error || new Error("Could not read local Surah records."));
+      };
+      transaction.onabort = () => {
+        database.close();
+        reject(transaction.error || new Error("Local Surah read was cancelled."));
+      };
+    });
   }
 
   async function saveVerses(verses) {
@@ -93,9 +134,9 @@
 
     const database = await openDatabase();
     return new Promise((resolve, reject) => {
-      const transaction = database.transaction([SURAH_STORE, VERSE_STORE], "readwrite");
-      const surahStore = transaction.objectStore(SURAH_STORE);
-      const verseStore = transaction.objectStore(VERSE_STORE);
+      const transaction = database.transaction([COMPLETE_SURAH_STORE, COMPLETE_VERSE_STORE], "readwrite");
+      const surahStore = transaction.objectStore(COMPLETE_SURAH_STORE);
+      const verseStore = transaction.objectStore(COMPLETE_VERSE_STORE);
 
       try {
         // Replace the previous snapshot inside this same transaction. This
@@ -136,15 +177,23 @@
   async function getVerses(surahNumber) {
     const database = await openDatabase();
     return new Promise((resolve, reject) => {
-      const transaction = database.transaction(VERSE_STORE, "readonly");
-      const request = transaction.objectStore(VERSE_STORE)
+      const transaction = database.transaction([COMPLETE_VERSE_STORE, VERSE_STORE], "readonly");
+      const completeRequest = transaction.objectStore(COMPLETE_VERSE_STORE)
         .index("by_surah").getAll(Number(surahNumber));
-      request.onsuccess = () => resolve(request.result || []);
-      request.onerror = () => reject(request.error || new Error("Could not read locally saved verses."));
-      transaction.oncomplete = () => database.close();
+      const legacyRequest = transaction.objectStore(VERSE_STORE)
+        .index("by_surah").getAll(Number(surahNumber));
+      transaction.oncomplete = () => {
+        database.close();
+        const complete = completeRequest.result || [];
+        resolve(complete.length ? complete : (legacyRequest.result || []));
+      };
       transaction.onerror = () => {
         database.close();
         reject(transaction.error || new Error("Local Quran storage read failed."));
+      };
+      transaction.onabort = () => {
+        database.close();
+        reject(transaction.error || new Error("Local Quran storage read was cancelled."));
       };
     });
   }
@@ -165,6 +214,7 @@
   }
 
   window.IslamiyatOfflineStore = Object.freeze({
+    version: STORAGE_API_VERSION,
     saveSurahs,
     getSurahs,
     saveVerses,
