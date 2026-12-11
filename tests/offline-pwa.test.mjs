@@ -77,7 +77,7 @@ test("complete Quran save state and result survive Quran browser rerenders", () 
 test("service worker installs a version-locked complete Quran app shell", () => {
   const app = readFileSync(resolve(root, "app.js"), "utf8");
   const storage = readFileSync(resolve(root, "offline-storage.js"), "utf8");
-  assert.match(sw, /islamiyat-pwa-v38-tanzil-reference-quran-release/);
+  assert.match(sw, /islamiyat-pwa-v39-quran-storage-isolated-shell-ready/);
   assert.match(sw, /offline-storage\.js\?v=20261211-complete-quran-atomic-v2/);
   assert.match(sw, /app\.js\?v=20261211-complete-quran-ui-v2/);
   assert.match(html, /offline-storage\.js\?v=20261211-complete-quran-atomic-v2/);
