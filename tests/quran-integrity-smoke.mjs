@@ -93,7 +93,7 @@ assert.equal(
 );
 assert.match(app, /compareVersesToReference/);
 assert.ok(app.includes("quran-uthmani-1.1.txt"));
-assert.ok(app.indexOf("compareVersesToReference") < app.indexOf("saveCompleteQuran"), "Reference comparison must complete before the IndexedDB save");
+assert.ok(app.indexOf("compareVersesToReference") < app.indexOf("await offlineStore.saveCompleteQuran"), "Reference comparison must complete before the IndexedDB save");
 
 
 console.log("Quran integrity behavior tests passed.");
