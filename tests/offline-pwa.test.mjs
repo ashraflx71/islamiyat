@@ -12,7 +12,8 @@ test("offline worker precaches the complete Quran application shell", () => {
   for (const path of [
     "./index.html",
     "./offline-storage.js?v=20261204-offline-libraries-v1",
-    "./quran-integrity.js?v=20261203-quran-guard-v1",
+    "./quran-integrity.js?v=20261211-tanzil-reference-v2",
+    "./quran-uthmani-1.1.txt",
     "./app.js?v=20261204-simple-download-guide-v1",
     "./pwa.js?v=20261204-simple-download-guide-v1"
   ]) assert.ok(sw.includes(path), "missing offline shell resource: " + path);
@@ -76,11 +77,21 @@ test("complete Quran save state and result survive Quran browser rerenders", () 
 test("service worker installs a version-locked complete Quran app shell", () => {
   const app = readFileSync(resolve(root, "app.js"), "utf8");
   const storage = readFileSync(resolve(root, "offline-storage.js"), "utf8");
-  assert.match(sw, /islamiyat-pwa-v37-atomic-quran-release/);
+  assert.match(sw, /islamiyat-pwa-v38-tanzil-reference-quran-release/);
   assert.match(sw, /offline-storage\.js\?v=20261211-complete-quran-atomic-v2/);
   assert.match(sw, /app\.js\?v=20261211-complete-quran-ui-v2/);
   assert.match(html, /offline-storage\.js\?v=20261211-complete-quran-atomic-v2/);
   assert.match(html, /app\.js\?v=20261211-complete-quran-ui-v2/);
   assert.match(app, /updateCompleteQuranSaveUI/);
   assert.match(storage, /async function saveCompleteQuran/);
+});
+
+test("the verbatim Tanzil Uthmani reference is part of the offline application shell", () => {
+  const reference = readFileSync(resolve(root, "quran-uthmani-1.1.txt"), "utf8");
+  const verses = reference.split(/\r?\n/u).filter(line => line.length > 0 && !line.startsWith("#"));
+  assert.equal(verses.length, 6236);
+  assert.ok(reference.includes("Tanzil Quran Text (Uthmani, Version 1.1)"));
+  assert.ok(reference.includes("CHANGING IT IS NOT ALLOWED"));
+  assert.match(sw, /quran-uthmani-1\.1\.txt/);
+  assert.match(sw, /quran-integrity\.js\?v=20261211-tanzil-reference-v2/);
 });
