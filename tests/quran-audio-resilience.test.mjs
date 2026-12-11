@@ -102,7 +102,8 @@ test("automatic retry rechecks native pause state before reloading a verse", () 
   assert.notEqual(end, -1, "automatic retry timer has a bounded delay");
   const timerBody = app.slice(start, end);
   assert.ok(timerBody.includes("audio.paused ||"));
-  assert.ok(timerBody.indexOf("(audio.paused && !audio.error) ||") < timerBody.indexOf("playAt(failedIndex, 1)"));
+  assert.ok(timerBody.indexOf("audio.paused ||") >= 0, "native Pause blocks retries even when media.error is set");
+  assert.ok(timerBody.indexOf("audio.paused ||") < timerBody.indexOf("playAt(failedIndex, 1)"));
 });
 
 
