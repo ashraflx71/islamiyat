@@ -93,3 +93,14 @@ test("pause callback preserves media-error retries but cancels a normal user pau
   });
   assert.deepEqual(userPause.cleared, [77]);
 });
+
+
+test("automatic retry rechecks native pause state before reloading a verse", () => {
+  const start = app.indexOf("retryTimer = window.setTimeout(() => {");
+  assert.notEqual(start, -1, "automatic retry timer exists");
+  const end = app.indexOf("\n      }, 900);", start);
+  assert.notEqual(end, -1, "automatic retry timer has a bounded delay");
+  const timerBody = app.slice(start, end);
+  assert.ok(timerBody.includes("(audio.paused && !audio.error)"));
+  assert.ok(timerBody.indexOf("(audio.paused && !audio.error)") < timerBody.indexOf("playAt(failedIndex, 1)"));
+});
