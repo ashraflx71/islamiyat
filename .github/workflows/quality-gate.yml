@@ -45,10 +45,14 @@ jobs:
       - name: Validate manifest
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.json', 'utf8'))"
 
+      - name: Install test-only IndexedDB implementation
+        run: npm install --no-save --package-lock=false --ignore-scripts fake-indexeddb@6.2.2
+
       - name: Run project smoke checks
         run: |
           node tests/content-library-smoke.mjs
           node tests/quran-integrity-smoke.mjs
+          node tests/quran-indexeddb.integration.mjs
           node tests/quran-download-pwa-smoke.mjs
           node tests/video-studio-smoke.mjs
           node --test tests/image-delivery.test.mjs
