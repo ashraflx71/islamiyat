@@ -1264,7 +1264,7 @@ const Islamiyat = {
     source.target = "_blank";
     source.rel = "noopener noreferrer";
     source.textContent = "EveryAyah.com";
-    source.setAttribute("aria-label", this.language === "ar" ? "مصدر ملفات التلاوة الأساسي: EveryAyah" : "Primary recitation audio source: EveryAyah");
+    source.setAttribute("aria-label", this.language === "ar" ? "مصدر ملفات التلاوة: EveryAyah" : "Recitation audio source: EveryAyah");
     const backupSource = document.createElement("a");
     backupSource.href = "https://github.com/The-Quran-Project/Quran-Audio";
     backupSource.target = "_blank";
@@ -1294,13 +1294,92 @@ const Islamiyat = {
     nowPlaying.textContent = this.language === "ar" ? "اختر آية للاستماع أو ابدأ التلاوة." : "Choose a verse or start recitation.";
 
     const pad = value => String(value).padStart(3, "0");
-    const playAt = index => {
+    let retryScheduled = false;
+    let retryTimer = null;
+    let activeRetryCount = 0;
+    let activeIndex = -1;
+    let playAttemptId = 0;
+    let activeSource = "";
+    let activeSourceKind = "primary";
+    let userPaused = false;
+
+    const isCurrentMediaSource = () => (
+      this.quranAudio === audio &&
+      Boolean(activeSource) &&
+      audio.currentSrc === activeSource
+    );
+
+    const showBuffering = () => {
+      if (this.language === "ar") {
+        nowPlaying.textContent = "جارٍ تحميل التلاوة الصوتية...";
+      } else {
+        nowPlaying.textContent = "Loading recitation audio...";
+      }
+    };
+
+    const showManualRetryMessage = () => {
+      nowPlaying.textContent = this.language === "ar"
+        ? "تعذر تحميل التلاوة أثناء الإيقاف. اضغط «ابدأ التلاوة» أو اختر الآية لبدء تحميل جديد."
+        : "The recitation could not load while paused. Select Start Recitation or choose the verse to load it again.";
+    };
+
+    const retryCurrentVerse = (attemptId = playAttemptId, source = activeSource) => {
+      if (
+        retryScheduled ||
+        userPaused ||
+        this.quranAudio !== audio ||
+        activeIndex < 0 ||
+        attemptId !== playAttemptId ||
+        !source ||
+        source !== activeSource ||
+        !isCurrentMediaSource()
+      ) return;
+      if (activeRetryCount >= 1) {
+        nowPlaying.textContent = this.language === "ar"
+          ? "تعذر تحميل هذه الآية بعد إعادة المحاولة. تحقق من الاتصال ثم اضغط «ابدأ التلاوة» أو اختر الآية مرة أخرى."
+          : "This verse could not load after one retry. Check your connection, then select Start Recitation or choose the verse again.";
+        return;
+      }
+
+      retryScheduled = true;
+      nowPlaying.textContent = this.language === "ar"
+        ? "توقف التحميل مؤقتًا؛ جارٍ إعادة محاولة تشغيل الآية..."
+        : "Audio loading stalled; retrying this verse...";
+      const failedIndex = activeIndex;
+      const failedAttemptId = attemptId;
+      const failedSource = source;
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null;
+        if (
+          userPaused ||
+          (audio.paused && !audio.error) ||
+          this.quranAudio !== audio ||
+          this.quranAudioIndex !== failedIndex ||
+          playAttemptId !== failedAttemptId ||
+          activeSource !== failedSource ||
+          !isCurrentMediaSource()
+        ) return;
+        retryScheduled = false;
+        playAt(failedIndex, 1);
+      }, 900);
+    };
+
+    const playAt = (index, retryCount = 0) => {
       if (index < 0 || index >= this.quranAudioVerses.length || this.quranAudio !== audio) return;
+      const attemptId = ++playAttemptId;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      activeIndex = index;
+      activeRetryCount = retryCount;
+      retryScheduled = false;
+      userPaused = false;
       this.quranAudioIndex = index;
       const verse = this.quranAudioVerses[index];
-      audio.dataset.fallbackTried = "false";
-      audio.src = `https://everyayah.com/data/Alafasy_128kbps/${pad(this.quranAudioSurah)}${pad(verse.ayah_number)}.mp3`;
-      audio.dataset.activeSource = audio.src;
+      activeSourceKind = "primary";
+      activeSource = `https://everyayah.com/data/Alafasy_128kbps/${pad(this.quranAudioSurah)}${pad(verse.ayah_number)}.mp3`;
+      audio.src = activeSource;
       nowPlaying.textContent = this.language === "ar"
         ? `يُتلى الآن: الآية ${verse.ayah_number} — مشاري العفاسي`
         : `Now playing: verse ${verse.ayah_number} — Mishary Alafasy`;
@@ -1312,50 +1391,123 @@ const Islamiyat = {
       const active = verseContainer.children[index];
       if (active) active.scrollIntoView({ behavior: "smooth", block: "nearest" });
       audio.load();
-      const requestedSource = audio.src;
-      audio.play().catch(() => {
-        // Ignore a rejected play promise from an older source after the
-        // error handler has already switched this same verse to its fallback.
-        if (audio.src !== requestedSource || this.quranAudio !== audio) return;
-        nowPlaying.textContent = this.language === "ar"
-          ? "تعذر تشغيل التلاوة. تحقق من الاتصال ثم اضغط تشغيل مرة أخرى."
-          : "Playback failed. Check your connection and try again.";
-      });
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(error => {
+          if (this.quranAudio !== audio || this.quranAudioIndex !== index || playAttemptId !== attemptId) return;
+          if (error && error.name === "AbortError") return;
+          if (userPaused) {
+            // Report a real failure without overriding the listener's Pause decision.
+            showManualRetryMessage();
+            return;
+          }
+          if (error && error.name === "NotAllowedError") {
+            nowPlaying.textContent = this.language === "ar"
+              ? "اضغط زر التشغيل داخل المشغل لبدء التلاوة."
+              : "Press Play in the audio player to start recitation.";
+            return;
+          }
+          retryCurrentVerse();
+        });
+      }
     };
 
-    audio.addEventListener("ended", () => {
-      if (this.quranAudioIndex < this.quranAudioVerses.length - 1) playAt(this.quranAudioIndex + 1);
-      else nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
+    audio.addEventListener("play", () => {
+      // A native Play action is an explicit request to resume the current source.
+      if (isCurrentMediaSource() && !audio.paused) userPaused = false;
     });
-    audio.addEventListener("error", () => {
-      if (this.quranAudio !== audio || audio.currentSrc !== audio.dataset.activeSource) return;
 
-      // Keep EveryAyah as the primary source and retry the same verse from the
-      // Quran Project's documented Mishary mirror if the primary host fails.
-      // This is a source fallback only; the verse number and recitation stay unchanged.
-      if (audio.dataset.fallbackTried !== "true") {
-        audio.dataset.fallbackTried = "true";
-        const verse = this.quranAudioVerses[this.quranAudioIndex];
-        const fallbackUrl = `https://the-quran-project.github.io/Quran-Audio/Data/1/${this.quranAudioSurah}_${verse.ayah_number}.mp3`;
-        audio.src = fallbackUrl;
-        audio.dataset.activeSource = fallbackUrl;
-        nowPlaying.textContent = this.language === "ar"
-          ? "تعذر المصدر الصوتي الأساسي؛ جارٍ تجربة مصدر احتياطي للتلاوة نفسها..."
-          : "Primary audio source failed; trying a backup for the same recitation...";
-        audio.load();
-        const fallbackSource = audio.src;
-        audio.play().catch(() => {
-          if (audio.src !== fallbackSource || this.quranAudio !== audio) return;
-          nowPlaying.textContent = this.language === "ar"
-            ? "تعذر تشغيل التلاوة من المصدرين. تحقق من الاتصال ثم أعد المحاولة."
-            : "Both audio sources failed. Check your connection and try again.";
-        });
+    audio.addEventListener("playing", () => {
+      if (!isCurrentMediaSource()) return;
+      userPaused = false;
+      retryScheduled = false;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      const verse = this.quranAudioVerses[this.quranAudioIndex];
+      if (!verse || this.quranAudio !== audio) return;
+      nowPlaying.textContent = this.language === "ar"
+        ? `يُتلى الآن: الآية ${verse.ayah_number} — مشاري العفاسي`
+        : `Now playing: verse ${verse.ayah_number} — Mishary Alafasy`;
+    });
+
+    audio.addEventListener("pause", () => {
+      // Ignore the pause generated while switching the element to a new source.
+      // A pause caused by a media error must not suppress its bounded retry.
+      // A normal native Pause is honored immediately by the retry timer's
+      // audio.paused check, even before this queued event is delivered.
+      if (isCurrentMediaSource() && !audio.ended && !audio.error) {
+        userPaused = true;
+        if (retryTimer !== null) {
+          window.clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+        retryScheduled = false;
+      }
+    });
+
+    audio.addEventListener("waiting", () => {
+      if (isCurrentMediaSource() && !userPaused) showBuffering();
+    });
+    audio.addEventListener("stalled", () => {
+      // A stalled download is not proof that the media failed; keep it as buffering.
+      // Do not replace the playing status while enough data remains to continue.
+      if (
+        isCurrentMediaSource() &&
+        !userPaused &&
+        audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
+      ) showBuffering();
+    });
+
+    audio.addEventListener("ended", () => {
+      if (!isCurrentMediaSource()) return;
+      if (this.quranAudioIndex < this.quranAudioVerses.length - 1) {
+        playAt(this.quranAudioIndex + 1);
+      } else {
+        nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      // Ignore late failures from an older source or a replaced audio element.
+      if (!isCurrentMediaSource() || !audio.error) return;
+      if (userPaused) {
+        showManualRetryMessage();
         return;
       }
 
-      nowPlaying.textContent = this.language === "ar"
-        ? "تعذر تحميل التلاوة من المصدرين. تحقق من الاتصال ثم أعد المحاولة."
-        : "Unable to load recitation from either source. Check your connection and try again.";
+      // Preserve the exact same verse and reciter when the primary host fails.
+      if (activeSourceKind === "primary") {
+        const verse = this.quranAudioVerses[activeIndex];
+        if (!verse) return;
+        activeSourceKind = "backup";
+        activeSource = `https://the-quran-project.github.io/Quran-Audio/Data/1/${this.quranAudioSurah}_${verse.ayah_number}.mp3`;
+        const fallbackAttemptId = playAttemptId;
+        audio.src = activeSource;
+        nowPlaying.textContent = this.language === "ar"
+          ? "تعذر المصدر الأساسي؛ جارٍ تجربة المصدر الاحتياطي للآية نفسها..."
+          : "Primary source failed; trying the backup for the same verse...";
+        audio.load();
+        const fallbackPromise = audio.play();
+        if (fallbackPromise && typeof fallbackPromise.catch === "function") {
+          fallbackPromise.catch(error => {
+            if (this.quranAudio !== audio || playAttemptId !== fallbackAttemptId || activeSourceKind !== "backup") return;
+            if (error && error.name === "AbortError") return;
+            if (error && error.name === "NotAllowedError") {
+              nowPlaying.textContent = this.language === "ar"
+                ? "اضغط زر التشغيل داخل المشغل لمتابعة التلاوة."
+                : "Press Play in the audio player to continue recitation.";
+              return;
+            }
+            retryCurrentVerse(fallbackAttemptId, activeSource);
+          });
+        }
+        return;
+      }
+
+      // A single bounded retry is allowed after the backup source also fails.
+      retryCurrentVerse(playAttemptId, activeSource);
     });
 
     host.replaceChildren(heading, source, backupSource, actions, audio, nowPlaying);
