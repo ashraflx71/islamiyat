@@ -24,6 +24,10 @@ const Islamiyat = {
   quranAudioIndex: -1,
   quranAudioSurah: 0,
 
+  // Keep complete-save progress outside rendered controls so language changes
+  // cannot detach the active operation or lose its result.
+  completeQuranSaveState: { inProgress: false, stage: "idle", checked: 0 },
+
   translations: {
 
     ar: {
@@ -794,6 +798,31 @@ const Islamiyat = {
    * RENDER SURAH SELECTOR
    */
 
+  getCompleteQuranSaveMessage() {
+    const state = this.completeQuranSaveState;
+    const ar = this.language === "ar";
+    if (state.stage === "starting") return ar
+      ? "جارٍ تنزيل القرآن كاملًا والتحقق من الآيات قبل الحفظ على الهاتف..."
+      : "Downloading the complete Quran and validating every verse before saving on this device...";
+    if (state.stage === "checking") return ar
+      ? "تم فحص " + state.checked + " من 6236 آية..."
+      : "Checked " + state.checked + " of 6,236 verses...";
+    if (state.stage === "saved") return ar
+      ? "تم حفظ القرآن الكريم كاملًا بنجاح على هذا الهاتف. يمكنك قراءة السور دون إنترنت من التطبيق."
+      : "The complete Quran was saved on this device. You can now read its Surahs offline in the app.";
+    if (state.stage === "failed") return ar
+      ? "لم يكتمل حفظ القرآن كاملًا. لم نعرض رسالة نجاح؛ تحقق من الاتصال ومساحة التخزين ثم أعد المحاولة."
+      : "The complete Quran was not saved. Check your connection and device storage, then try again.";
+    return "";
+  },
+
+  updateCompleteQuranSaveUI() {
+    const button = document.querySelector(".quran-full-offline-save");
+    const status = document.querySelector(".quran-full-offline-status");
+    if (button) button.disabled = this.completeQuranSaveState.inProgress;
+    if (status) status.textContent = this.getCompleteQuranSaveMessage();
+  },
+
   renderQuranBrowser(container, surahs, selectedNumber) {
     const t = this.translations[this.language];
 
@@ -858,6 +887,14 @@ const Islamiyat = {
       ? "⬇ حفظ القرآن الكريم كاملًا دون إنترنت (114 سورة)"
       : "⬇ Save the complete Quran for offline reading (114 Surahs)";
 
+    fullOfflineButton.disabled = this.completeQuranSaveState.inProgress;
+
+    const fullOfflineStatus = document.createElement("p");
+    fullOfflineStatus.className = "quran-status quran-full-offline-status";
+    fullOfflineStatus.setAttribute("role", "status");
+    fullOfflineStatus.setAttribute("aria-live", "polite");
+    fullOfflineStatus.textContent = this.getCompleteQuranSaveMessage();
+
     const details = document.createElement("div");
     details.className = "quran-surah-details";
 
@@ -879,6 +916,7 @@ const Islamiyat = {
       select,
       offlineSave,
       fullOfflineButton,
+      fullOfflineStatus,
       fullDownloadButton,
       details,
       status,
@@ -889,12 +927,9 @@ const Islamiyat = {
     container.appendChild(wrapper);
 
     fullOfflineButton.addEventListener("click", async () => {
-      if (fullOfflineButton.disabled) return;
-      fullOfflineButton.disabled = true;
-      const originalLabel = fullOfflineButton.textContent;
-      status.textContent = this.language === "ar"
-        ? "جارٍ تنزيل القرآن كاملًا والتحقق من الآيات قبل الحفظ على الهاتف..."
-        : "Downloading the complete Quran and validating every verse before saving on this device...";
+      if (this.completeQuranSaveState.inProgress) return;
+      this.completeQuranSaveState = { inProgress: true, stage: "starting", checked: 0 };
+      this.updateCompleteQuranSaveUI();
       try {
         const client = window.supabaseClient;
         const offlineStore = window.IslamiyatOfflineStore;
@@ -914,9 +949,9 @@ const Islamiyat = {
           if (error) throw error;
           if (!Array.isArray(data) || data.length === 0) break;
           allVerses.push(...data);
-          status.textContent = this.language === "ar"
-            ? "تم فحص " + allVerses.length + " من 6236 آية..."
-            : "Checked " + allVerses.length + " of 6,236 verses...";
+          this.completeQuranSaveState.stage = "checking";
+          this.completeQuranSaveState.checked = allVerses.length;
+          this.updateCompleteQuranSaveUI();
           if (data.length < pageSize) break;
         }
 
@@ -956,17 +991,13 @@ const Islamiyat = {
         // Commit both indexes and all verses in one IndexedDB transaction.
         // A failed save must not report success or leave a partially saved Quran.
         await offlineStore.saveCompleteQuran(orderedSurahs, allVerses);
-        status.textContent = this.language === "ar"
-          ? "تم حفظ القرآن الكريم كاملًا بنجاح على هذا الهاتف. يمكنك قراءة السور دون إنترنت من التطبيق."
-          : "The complete Quran was saved on this device. You can now read its Surahs offline in the app.";
+        this.completeQuranSaveState.stage = "saved";
       } catch (error) {
         console.error("Complete Quran offline save failed:", error);
-        status.textContent = this.language === "ar"
-          ? "لم يكتمل حفظ القرآن كاملًا. لم نعرض رسالة نجاح؛ تحقق من الاتصال ومساحة التخزين ثم أعد المحاولة."
-          : "The complete Quran was not saved. Check your connection and device storage, then try again.";
+        this.completeQuranSaveState.stage = "failed";
       } finally {
-        fullOfflineButton.disabled = false;
-        fullOfflineButton.textContent = originalLabel;
+        this.completeQuranSaveState.inProgress = false;
+        this.updateCompleteQuranSaveUI();
       }
     });
 
