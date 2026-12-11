@@ -48,16 +48,15 @@ test("a rejected play promise reports paused failures without scheduling a resta
 });
 
 
-test("a pause on the active source always cancels automatic recovery, including after media errors", () => {
+test("a media-error pause preserves recovery while a normal native pause cancels it", () => {
   const handler = blockAfter('audio.addEventListener("pause",');
-  assert.ok(handler.includes("isCurrentMediaSource() && !audio.ended"));
-  assert.equal(handler.includes("!audio.error"), false);
+  assert.ok(handler.includes("isCurrentMediaSource() && !audio.ended && !audio.error"));
   assert.ok(handler.includes("retryTimer !== null"));
   assert.ok(handler.includes("retryScheduled = false"));
 });
 
 
-test("pause callback cancels retry for both media errors and ordinary pauses", () => {
+test("pause callback preserves a media-error retry but cancels an ordinary pause", () => {
   const handler = blockAfter('audio.addEventListener("pause",');
   const executePause = error => {
     const cleared = [];
@@ -80,11 +79,11 @@ test("pause callback cancels retry for both media errors and ordinary pauses", (
 
   const mediaFailure = executePause({ code: 2 });
   assert.deepEqual(mediaFailure.state, {
-    userPaused: true,
-    retryTimer: null,
-    retryScheduled: false
+    userPaused: false,
+    retryTimer: 77,
+    retryScheduled: true
   });
-  assert.deepEqual(mediaFailure.cleared, [77]);
+  assert.deepEqual(mediaFailure.cleared, []);
 
   const userPause = executePause(null);
   assert.deepEqual(userPause.state, {
@@ -102,8 +101,8 @@ test("automatic retry rechecks native pause state before reloading a verse", () 
   const end = app.indexOf("\n      }, 900);", start);
   assert.notEqual(end, -1, "automatic retry timer has a bounded delay");
   const timerBody = app.slice(start, end);
-  assert.ok(timerBody.includes("audio.paused ||"));
-  assert.ok(timerBody.indexOf("audio.paused ||") < timerBody.indexOf("playAt(failedIndex, 1)"));
+  assert.ok(timerBody.includes("(audio.paused && !audio.error) ||"));
+  assert.ok(timerBody.indexOf("(audio.paused && !audio.error) ||") < timerBody.indexOf("playAt(failedIndex, 1)"));
 });
 
 
@@ -120,7 +119,7 @@ test("a rejected play promise from an earlier verse cannot retry or overwrite th
   const nowPlaying = { textContent: "Now playing verse B" };
   const audio = {};
   const playAttemptId = 2;
-  const staleIndex = 0;
+  const staleIndex = 1;
   const staleAttemptId = 1;
   const userPaused = false;
   const retryCurrentVerse = () => { retryCalls += 1; };
@@ -137,9 +136,16 @@ test("a rejected play promise from an earlier verse cannot retry or overwrite th
   );
   handler.call({ quranAudio: audio, quranAudioIndex: 1 }, { name: "NetworkError" });
 
-  assert.equal(retryCalls, 0, "stale rejection must not retry the selected verse");
-  assert.equal(manualMessages, 0, "stale rejection must not show an outdated error");
+  assert.equal(retryCalls, 0, "same-verse stale attempt must not retry");
+  assert.equal(manualMessages, 0, "same-verse stale attempt must not show an outdated error");
   assert.equal(nowPlaying.textContent, "Now playing verse B");
+
+  const currentHandler = makeHandler(
+    audio, 1, playAttemptId, playAttemptId, userPaused,
+    retryCurrentVerse, showManualRetryMessage, nowPlaying, language
+  );
+  currentHandler.call({ quranAudio: audio, quranAudioIndex: 1 }, { name: "NetworkError" });
+  assert.equal(retryCalls, 1, "current attempt must reach the retry callback");
 });
 
 
