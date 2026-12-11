@@ -1264,7 +1264,13 @@ const Islamiyat = {
     source.target = "_blank";
     source.rel = "noopener noreferrer";
     source.textContent = "EveryAyah.com";
-    source.setAttribute("aria-label", this.language === "ar" ? "مصدر ملفات التلاوة: EveryAyah" : "Recitation audio source: EveryAyah");
+    source.setAttribute("aria-label", this.language === "ar" ? "مصدر ملفات التلاوة الأساسي: EveryAyah" : "Primary recitation audio source: EveryAyah");
+    const backupSource = document.createElement("a");
+    backupSource.href = "https://github.com/The-Quran-Project/Quran-Audio";
+    backupSource.target = "_blank";
+    backupSource.rel = "noopener noreferrer";
+    backupSource.textContent = this.language === "ar" ? "المصدر الاحتياطي: The Quran Project" : "Backup source: The Quran Project";
+    backupSource.setAttribute("aria-label", this.language === "ar" ? "مصدر التلاوة الاحتياطي: The Quran Project" : "Backup recitation audio source: The Quran Project");
 
     const actions = document.createElement("div");
     actions.className = "quran-audio-actions";
@@ -1346,7 +1352,7 @@ const Islamiyat = {
         : "Unable to load recitation from either source. Check your connection and try again.";
     });
 
-    host.replaceChildren(heading, source, actions, audio, nowPlaying);
+    host.replaceChildren(heading, source, backupSource, actions, audio, nowPlaying);
     verseContainer.querySelectorAll(".quran-verse-play").forEach(button => {
       button.addEventListener("click", () => playAt(Number(button.dataset.ayahIndex)));
     });
