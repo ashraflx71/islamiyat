@@ -140,3 +140,11 @@ test("a rejected play promise from an earlier verse cannot retry or overwrite th
   assert.equal(manualMessages, 0, "stale rejection must not show an outdated error");
   assert.equal(nowPlaying.textContent, "Now playing verse B");
 });
+
+
+test("offline Surah download clearly distinguishes saved text from streamed audio", () => {
+  assert.ok(app.includes("تم حفظ نص السورة على هذا الجهاز للقراءة دون إنترنت"));
+  assert.ok(app.includes("التلاوة الصوتية تحتاج اتصالًا بالإنترنت حاليًا"));
+  assert.ok(app.includes("The Surah text is saved on this device for offline reading"));
+  assert.ok(app.includes("recitation audio currently requires an internet connection"));
+});
