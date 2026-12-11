@@ -54,5 +54,6 @@ jobs:
           node tests/quran-integrity-smoke.mjs
           node tests/quran-indexeddb.integration.mjs
           node tests/quran-download-pwa-smoke.mjs
+          node --test tests/quran-audio-resilience.test.mjs
           node tests/video-studio-smoke.mjs
           node --test tests/image-delivery.test.mjs
