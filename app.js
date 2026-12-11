@@ -1132,6 +1132,7 @@ const Islamiyat = {
         retryTimer = null;
         if (
           userPaused ||
+          (audio.paused && !audio.error) ||
           this.quranAudio !== audio ||
           this.quranAudioIndex !== failedIndex ||
           playAttemptId !== failedAttemptId ||
