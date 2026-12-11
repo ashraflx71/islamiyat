@@ -18,7 +18,8 @@ test("a media error while paused gives manual recovery without automatic playbac
   const handler = app.match(/audio\.addEventListener\("error",[\s\S]*?\n    \}\);/);
   assert.ok(handler, "media error handler exists");
   assert.match(handler[0], /if \(userPaused\)/);
-  assert.match(handler[0], /ابدأ التلاوة/);
+  assert.match(handler[0], /showManualRetryMessage\\(\\)/);
+  assert.match(app, /const showManualRetryMessage = \\(\\) =>[\\s\\S]*?ابدأ التلاوة/);
   assert.match(handler[0], /return;/);
   assert.match(handler[0], /retryCurrentVerse\(playAttemptId, activeSource\)/);
 });
