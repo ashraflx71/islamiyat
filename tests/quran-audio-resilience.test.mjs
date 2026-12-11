@@ -48,24 +48,21 @@ test("a rejected play promise reports paused failures without scheduling a resta
 });
 
 
-test("a media-error pause preserves recovery while a normal native pause cancels it", () => {
+test("pause callback cancels pending retry and shows manual recovery for a media error", () => {
   const handler = blockAfter('audio.addEventListener("pause",');
-  assert.ok(handler.includes("isCurrentMediaSource() && !audio.ended && !audio.error"));
-  assert.ok(handler.includes("retryTimer !== null"));
+  assert.ok(handler.includes("if (audio.error)"));
+  assert.ok(handler.includes("showManualRetryMessage()"));
   assert.ok(handler.includes("retryScheduled = false"));
-});
-
-
-test("pause callback preserves a media-error retry but cancels an ordinary pause", () => {
-  const handler = blockAfter('audio.addEventListener("pause",');
   const executePause = error => {
     const cleared = [];
+    let manualMessages = 0;
     const audio = { ended: false, error, addEventListener(name, callback) {
       if (name === "pause") this.pauseHandler = callback;
     }};
     const window = { clearTimeout(id) { cleared.push(id); } };
     const isCurrentMediaSource = () => true;
-    const run = new Function("audio", "window", "isCurrentMediaSource", `
+    const showManualRetryMessage = () => { manualMessages += 1; };
+    const run = new Function("audio", "window", "isCurrentMediaSource", "showManualRetryMessage", `
       let userPaused = false;
       let retryTimer = 77;
       let retryScheduled = true;
@@ -74,16 +71,21 @@ test("pause callback preserves a media-error retry but cancels an ordinary pause
       audio.pauseHandler();
       return { userPaused, retryTimer, retryScheduled };
     `);
-    return { state: run(audio, window, isCurrentMediaSource), cleared };
+    return {
+      state: run(audio, window, isCurrentMediaSource, showManualRetryMessage),
+      cleared,
+      manualMessages
+    };
   };
 
   const mediaFailure = executePause({ code: 2 });
   assert.deepEqual(mediaFailure.state, {
     userPaused: false,
-    retryTimer: 77,
-    retryScheduled: true
+    retryTimer: null,
+    retryScheduled: false
   });
-  assert.deepEqual(mediaFailure.cleared, []);
+  assert.deepEqual(mediaFailure.cleared, [77]);
+  assert.equal(mediaFailure.manualMessages, 1);
 
   const userPause = executePause(null);
   assert.deepEqual(userPause.state, {
@@ -92,6 +94,7 @@ test("pause callback preserves a media-error retry but cancels an ordinary pause
     retryScheduled: false
   });
   assert.deepEqual(userPause.cleared, [77]);
+  assert.equal(userPause.manualMessages, 0);
 });
 
 
