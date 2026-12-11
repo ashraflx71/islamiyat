@@ -52,7 +52,7 @@ assert.equal(
   "All 6,236 reference verses must pass ordered full-dataset comparison"
 );
 const changedFullReferenceRows = fullReferenceRows.map((verse, index) =>
-  index === 255 ? { ...verse, text_uthmani: verse.text_uthmani.replace("اللَّه", "اللَّٰه") } : verse
+  index === 0 ? { ...verse, text_uthmani: verse.text_uthmani.replace("بِسْمِ", "بِزْمِ") } : verse
 );
 assert.equal(
   compare(changedFullReferenceRows, fullReferenceSurahs, reference).reason,
