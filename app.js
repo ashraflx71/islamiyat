@@ -1217,7 +1217,12 @@ const Islamiyat = {
     });
     audio.addEventListener("stalled", () => {
       // A stalled download is not proof that the media failed; keep it as buffering.
-      if (isCurrentMediaSource() && !userPaused) showBuffering();
+      // Do not replace the playing status while enough data remains to continue.
+      if (
+        isCurrentMediaSource() &&
+        !userPaused &&
+        audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
+      ) showBuffering();
     });
 
     audio.addEventListener("ended", () => {
@@ -1232,7 +1237,14 @@ const Islamiyat = {
     audio.addEventListener("error", () => {
       // Media events belong to the active source only. A late error from the
       // previous verse must never schedule a retry for the newly selected verse.
-      if (!isCurrentMediaSource() || !audio.error || userPaused) return;
+      if (!isCurrentMediaSource() || !audio.error) return;
+      if (userPaused) {
+        // Respect Pause: report the failure, but never restart playback automatically.
+        nowPlaying.textContent = this.language === "ar"
+          ? "تعذر تحميل التلاوة أثناء الإيقاف. اضغط «ابدأ التلاوة» أو اختر الآية لبدء تحميل جديد."
+          : "The recitation could not load while paused. Select Start Recitation or choose the verse to load it again.";
+        return;
+      }
       retryCurrentVerse(playAttemptId, activeSource);
     });
 
