@@ -1312,7 +1312,11 @@ const Islamiyat = {
       const active = verseContainer.children[index];
       if (active) active.scrollIntoView({ behavior: "smooth", block: "nearest" });
       audio.load();
+      const requestedSource = audio.src;
       audio.play().catch(() => {
+        // Ignore a rejected play promise from an older source after the
+        // error handler has already switched this same verse to its fallback.
+        if (audio.src !== requestedSource || this.quranAudio !== audio) return;
         nowPlaying.textContent = this.language === "ar"
           ? "تعذر تشغيل التلاوة. تحقق من الاتصال ثم اضغط تشغيل مرة أخرى."
           : "Playback failed. Check your connection and try again.";
@@ -1339,7 +1343,9 @@ const Islamiyat = {
           ? "تعذر المصدر الصوتي الأساسي؛ جارٍ تجربة مصدر احتياطي للتلاوة نفسها..."
           : "Primary audio source failed; trying a backup for the same recitation...";
         audio.load();
+        const fallbackSource = audio.src;
         audio.play().catch(() => {
+          if (audio.src !== fallbackSource || this.quranAudio !== audio) return;
           nowPlaying.textContent = this.language === "ar"
             ? "تعذر تشغيل التلاوة من المصدرين. تحقق من الاتصال ثم أعد المحاولة."
             : "Both audio sources failed. Check your connection and try again.";
