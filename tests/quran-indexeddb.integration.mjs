@@ -57,6 +57,30 @@ assert.equal(savedVerses.length, 6236, "All 6,236 verses must survive database c
 assert.equal(savedVerses[0].text_uthmani, referenceVerses[0], "Stored verse text must remain verbatim");
 assert.equal(savedVerses.at(-1).text_uthmani, referenceVerses.at(-1), "The final stored verse must remain verbatim");
 
+assert.equal(offlineStore.version, 3, "The storage API must identify the isolated snapshot schema");
+
+// Legacy per-Surah writers continue to use the legacy stores and cannot alter
+// the isolated complete snapshot. A pre-v3 client is also prevented from
+// opening the upgraded database and writing into the old schema.
+await offlineStore.saveVerses([{
+  surah_number: 1,
+  ayah_number: 1,
+  text_uthmani: "LEGACY WRITE MUST NOT REPLACE THE COMPLETE SNAPSHOT"
+}]);
+const afterLegacyWrite = await offlineStore.getVerses(1);
+assert.equal(afterLegacyWrite[0].text_uthmani, referenceVerses[0]);
+
+const oldClientOpen = new Promise((resolve, reject) => {
+  const request = indexedDB.open("islamiyat-offline", 2);
+  request.onsuccess = () => {
+    request.result.close();
+    resolve("opened");
+  };
+  request.onerror = () => reject(request.error);
+});
+await assert.rejects(oldClientOpen, error => error?.name === "VersionError");
+
+
 // A missing compound key causes a real IndexedDB DataError after clears and
 // writes have been queued. The transaction must abort and preserve the prior
 // complete snapshot instead of leaving a partial replacement.
