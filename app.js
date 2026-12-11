@@ -1097,6 +1097,12 @@ const Islamiyat = {
       }
     };
 
+    const showManualRetryMessage = () => {
+      nowPlaying.textContent = this.language === "ar"
+        ? "تعذر تحميل التلاوة أثناء الإيقاف. اضغط «ابدأ التلاوة» أو اختر الآية لبدء تحميل جديد."
+        : "The recitation could not load while paused. Select Start Recitation or choose the verse to load it again.";
+    };
+
     const retryCurrentVerse = (attemptId = playAttemptId, source = activeSource) => {
       if (
         retryScheduled ||
@@ -1168,6 +1174,11 @@ const Islamiyat = {
         playPromise.catch(error => {
           if (this.quranAudio !== audio || this.quranAudioIndex !== index || playAttemptId !== attemptId) return;
           if (error && error.name === "AbortError") return;
+          if (userPaused) {
+            // Report a real failure without overriding the listener's Pause decision.
+            showManualRetryMessage();
+            return;
+          }
           if (error && error.name === "NotAllowedError") {
             nowPlaying.textContent = this.language === "ar"
               ? "اضغط زر التشغيل داخل المشغل لبدء التلاوة."
@@ -1240,9 +1251,7 @@ const Islamiyat = {
       if (!isCurrentMediaSource() || !audio.error) return;
       if (userPaused) {
         // Respect Pause: report the failure, but never restart playback automatically.
-        nowPlaying.textContent = this.language === "ar"
-          ? "تعذر تحميل التلاوة أثناء الإيقاف. اضغط «ابدأ التلاوة» أو اختر الآية لبدء تحميل جديد."
-          : "The recitation could not load while paused. Select Start Recitation or choose the verse to load it again.";
+        showManualRetryMessage();
         return;
       }
       retryCurrentVerse(playAttemptId, activeSource);
