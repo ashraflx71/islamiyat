@@ -1213,7 +1213,7 @@ const Islamiyat = {
     audio.addEventListener("pause", () => {
       // Ignore the pause generated while switching the element to a new source.
       // A pause on the currently selected source is the listener's decision.
-      if (isCurrentMediaSource() && !audio.ended) {
+      if (isCurrentMediaSource() && !audio.ended && !audio.error) {
         userPaused = true;
         if (retryTimer !== null) {
           window.clearTimeout(retryTimer);
