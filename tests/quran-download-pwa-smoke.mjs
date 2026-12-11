@@ -18,8 +18,11 @@ assert.match(app, /توقف التنزيل حفاظًا على صحة النص �
 assert.match(html, /id="install-app"/, "A single app installation button must be present");
 assert.match(html, /تنزيل \/ تثبيت إسلاميات على الهاتف/, "The homepage download/install action must be easy to find");
 assert.match(pwa, /beforeinstallprompt/, "Native browser installation prompt must be supported");
-assert.match(pwa, /تثبيت التطبيق وحده لا يعني تنزيل القرآن كاملًا/, "Instructions must clarify that installing the app does not download the entire Quran");
-assert.match(pwa, /تُحفظ السور واحدة تلو الأخرى/, "Instructions must explain that Surahs are saved individually");
+assert.match(app, /fullOfflineButton/, "A separate action must save the complete Quran for offline reading");
+assert.match(app, /saveCompleteQuran\(orderedSurahs, allVerses\)/, "The complete Quran must be committed to local storage only after validation");
+assert.match(app, /juz_number,page_number,hizb_quarter,sajda/, "Offline Quran records must retain reading metadata");
+assert.match(pwa, /حفظ القرآن الكريم كاملًا دون إنترنت/, "Mobile guidance must explain the complete Quran offline-save action");
+assert.match(pwa, /ملفات التلاوة الصوتية تحتاج إلى الإنترنت/, "Guidance must clarify that remote recitation audio remains online");
 assert.match(pwa, /showManualSteps/, "Manual installation instructions must remain available");
 
 const stylesheetUrl = html.match(/href="([^"]*style\.css\?[^\"]+)"/)?.[1];

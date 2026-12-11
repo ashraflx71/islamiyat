@@ -24,6 +24,11 @@ const Islamiyat = {
   quranAudioIndex: -1,
   quranAudioSurah: 0,
 
+  // Keep complete-save progress outside rendered controls so language changes
+  // cannot detach the active operation or lose its result.
+  completeQuranSaveState: { inProgress: false, stage: "idle", checked: 0 },
+  requiredOfflineShellCache: "islamiyat-pwa-v39-quran-storage-isolated-shell-ready",
+
   translations: {
 
     ar: {
@@ -794,6 +799,75 @@ const Islamiyat = {
    * RENDER SURAH SELECTOR
    */
 
+  async getOfflineShellReadiness() {
+    if (!("serviceWorker" in navigator) || typeof MessageChannel !== "function") {
+      return { ready: false, reason: "unsupported" };
+    }
+
+    let registration;
+    try {
+      registration = await navigator.serviceWorker.getRegistration();
+    } catch (_) {
+      return { ready: false, reason: "registration-unavailable" };
+    }
+
+    const worker = navigator.serviceWorker.controller || registration?.active;
+    if (!worker) return { ready: false, reason: "no-active-worker" };
+
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => {
+        channel.port1.close();
+        resolve({ ready: false, reason: "status-timeout" });
+      }, 2500);
+
+      channel.port1.onmessage = event => {
+        clearTimeout(timeout);
+        channel.port1.close();
+        resolve(event.data || { ready: false, reason: "empty-status" });
+      };
+
+      try {
+        worker.postMessage({ type: "GET_SHELL_STATUS" }, [channel.port2]);
+      } catch (_) {
+        clearTimeout(timeout);
+        channel.port1.close();
+        resolve({ ready: false, reason: "status-message-failed" });
+      }
+    });
+  },
+
+  getCompleteQuranSaveMessage() {
+    const state = this.completeQuranSaveState;
+    const ar = this.language === "ar";
+    if (state.stage === "starting") return ar
+      ? "جارٍ تنزيل القرآن كاملًا والتحقق من الآيات قبل الحفظ على الهاتف..."
+      : "Downloading the complete Quran and validating every verse before saving on this device...";
+    if (state.stage === "checking") return ar
+      ? "تم فحص " + state.checked + " من 6236 آية..."
+      : "Checked " + state.checked + " of 6,236 verses...";
+    if (state.stage === "saved") return ar
+      ? "تم حفظ القرآن الكريم كاملًا، وتم التحقق من جاهزية ملفات التطبيق للعمل دون إنترنت."
+      : "The complete Quran is saved, and the application shell is verified for offline startup.";
+    if (state.stage === "saved-online-only") return ar
+      ? "تم حفظ نص القرآن على الهاتف، لكن لم نتأكد بعد من جاهزية التطبيق دون إنترنت. ابق متصلًا، حدّث الصفحة، وأعد فتح التطبيق قبل الاعتماد على وضع عدم الاتصال."
+      : "The Quran text is saved on this device, but offline app startup is not verified. Stay online, refresh, and reopen the app before relying on offline mode.";
+    if (state.stage === "update-required") return ar
+      ? "يلزم تحديث ملفات إسلاميات. أغلق نوافذ التطبيق القديمة، واتصل بالإنترنت ثم أعد فتح الموقع قبل الحفظ."
+      : "Islamiyat needs an app update. Close older app tabs, reconnect, and reopen the site before saving.";
+    if (state.stage === "failed") return ar
+      ? "لم يكتمل حفظ القرآن كاملًا. لم نعرض رسالة نجاح؛ تحقق من الاتصال ومساحة التخزين ثم أعد المحاولة."
+      : "The complete Quran was not saved. Check your connection and device storage, then try again.";
+    return "";
+  },
+
+  updateCompleteQuranSaveUI() {
+    const button = document.querySelector(".quran-full-offline-save");
+    const status = document.querySelector(".quran-full-offline-status");
+    if (button) button.disabled = this.completeQuranSaveState.inProgress;
+    if (status) status.textContent = this.getCompleteQuranSaveMessage();
+  },
+
   renderQuranBrowser(container, surahs, selectedNumber) {
     const t = this.translations[this.language];
 
@@ -851,6 +925,33 @@ const Islamiyat = {
       ? "⬇ تنزيل القرآن الكريم كاملًا (114 سورة)"
       : "⬇ Download the complete Quran (114 Surahs)";
 
+    const fullOfflineButton = document.createElement("button");
+    fullOfflineButton.type = "button";
+    fullOfflineButton.className = "quran-offline-save quran-full-offline-save";
+    fullOfflineButton.textContent = this.language === "ar"
+      ? "⬇ حفظ القرآن الكريم كاملًا دون إنترنت (114 سورة)"
+      : "⬇ Save the complete Quran for offline reading (114 Surahs)";
+
+    fullOfflineButton.disabled = this.completeQuranSaveState.inProgress;
+
+    const fullOfflineStatus = document.createElement("p");
+    fullOfflineStatus.className = "quran-status quran-full-offline-status";
+    fullOfflineStatus.setAttribute("role", "status");
+    fullOfflineStatus.setAttribute("aria-live", "polite");
+    fullOfflineStatus.textContent = this.getCompleteQuranSaveMessage();
+
+    const sourceCredit = document.createElement("p");
+    sourceCredit.className = "quran-source-credit";
+    sourceCredit.append(document.createTextNode(
+      this.language === "ar" ? "مرجع النص والتحقق: " : "Quran text and verification source: "
+    ));
+    const sourceLink = document.createElement("a");
+    sourceLink.href = "https://tanzil.net";
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener noreferrer";
+    sourceLink.textContent = "Tanzil Project (Uthmani 1.1)";
+    sourceCredit.appendChild(sourceLink);
+
     const details = document.createElement("div");
     details.className = "quran-surah-details";
 
@@ -871,6 +972,9 @@ const Islamiyat = {
       search,
       select,
       offlineSave,
+      fullOfflineButton,
+      fullOfflineStatus,
+      sourceCredit,
       fullDownloadButton,
       details,
       status,
@@ -879,6 +983,115 @@ const Islamiyat = {
     );
 
     container.appendChild(wrapper);
+
+    fullOfflineButton.addEventListener("click", async () => {
+      if (this.completeQuranSaveState.inProgress) return;
+      this.completeQuranSaveState = { inProgress: true, stage: "starting", checked: 0 };
+      this.updateCompleteQuranSaveUI();
+      try {
+        const client = window.supabaseClient;
+        const offlineStore = window.IslamiyatOfflineStore;
+        if (
+          !client ||
+          offlineStore?.version !== 3 ||
+          typeof offlineStore?.saveCompleteQuran !== "function"
+        ) {
+          this.completeQuranSaveState.stage = "update-required";
+          return;
+        }
+
+        const allVerses = [];
+        const pageSize = 1000;
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await client
+            .from("quran_verses")
+            .select("surah_number,ayah_number,text_uthmani,juz_number,page_number,hizb_quarter,sajda")
+            .order("surah_number", { ascending: true })
+            .order("ayah_number", { ascending: true })
+            .range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          if (!Array.isArray(data) || data.length === 0) break;
+          allVerses.push(...data);
+          this.completeQuranSaveState.stage = "checking";
+          this.completeQuranSaveState.checked = allVerses.length;
+          this.updateCompleteQuranSaveUI();
+          if (data.length < pageSize) break;
+        }
+
+        const orderedSurahs = [...this.quranSurahs].sort(
+          (a, b) => Number(a.surah_number) - Number(b.surah_number)
+        );
+        if (
+          orderedSurahs.length !== 114 ||
+          allVerses.length !== 6236 ||
+          orderedSurahs.some((surah, index) => Number(surah.surah_number) !== index + 1)
+        ) {
+          throw new Error("Unexpected Quran surah or verse record count.");
+        }
+
+        const grouped = new Map();
+        for (const verse of allVerses) {
+          const number = Number(verse.surah_number);
+          if (!grouped.has(number)) grouped.set(number, []);
+          grouped.get(number).push(verse);
+        }
+
+        for (const surahInfo of orderedSurahs) {
+          const number = Number(surahInfo.surah_number);
+          const versesForSurah = grouped.get(number) || [];
+          const integrity = window.IslamiyatQuranIntegrity?.validateVerses(
+            versesForSurah,
+            surahInfo.ayah_count
+          );
+          if (!integrity?.valid) {
+            throw new Error("Quran integrity check failed for surah " + number);
+          }
+        }
+        if (grouped.size !== 114) {
+          throw new Error("Unexpected Quran surah grouping.");
+        }
+
+        // Compare every verse against the verbatim Tanzil Uthmani 1.1 source.
+        // Only documented presentation marks are ignored by the comparator;
+        // the displayed and saved text_uthmani values remain unchanged.
+        const referenceResponse = await fetch("./quran-uthmani-1.1.txt");
+        if (!referenceResponse.ok) {
+          throw new Error("The independent Tanzil Uthmani 1.1 reference is unavailable.");
+        }
+        const referenceText = await referenceResponse.text();
+        const referenceCheck = window.IslamiyatQuranIntegrity?.compareVersesToReference(
+          allVerses,
+          orderedSurahs,
+          referenceText
+        );
+        if (!referenceCheck?.valid) {
+          throw new Error(
+            "Independent Quran reference comparison failed: " +
+            (referenceCheck?.reason || "reference validator unavailable") +
+            (referenceCheck?.surah ? " at Surah " + referenceCheck.surah : "") +
+            (referenceCheck?.ayah ? ", verse " + referenceCheck.ayah : "")
+          );
+        }
+
+        // Commit both indexes and all verses in one IndexedDB transaction.
+        // A failed save must not report success or leave a partially saved Quran.
+        await offlineStore.saveCompleteQuran(orderedSurahs, allVerses);
+        const shellStatus = await this.getOfflineShellReadiness();
+        this.completeQuranSaveState.stage =
+          shellStatus?.ready && shellStatus.cacheName === this.requiredOfflineShellCache
+            ? "saved"
+            : "saved-online-only";
+      } catch (error) {
+        console.error("Complete Quran offline save failed:", error);
+        this.completeQuranSaveState.stage =
+          String(error?.message || "").includes("Close older Islamiyat tabs")
+            ? "update-required"
+            : "failed";
+      } finally {
+        this.completeQuranSaveState.inProgress = false;
+        this.updateCompleteQuranSaveUI();
+      }
+    });
 
     fullDownloadButton.addEventListener("click", async () => {
       fullDownloadButton.disabled = true;
@@ -1157,20 +1370,11 @@ const Islamiyat = {
 
           if (response.error) throw response.error;
           data = response.data;
-          if (Array.isArray(data) && data.length) {
-            try {
-              if (window.IslamiyatOfflineStore?.saveVerses) {
-                await window.IslamiyatOfflineStore.saveVerses(data);
-                cachedLocally = true;
-              } else {
-                throw new Error("Local Quran storage is unavailable.");
-              }
-            } catch (storageError) {
-              console.warn("Islamiyat could not cache Quran verses:", storageError);
-            }
+          if (!Array.isArray(data) || data.length === 0) {
+            throw new Error("Online Quran source returned no verses; trying the saved local copy.");
           }
         } catch (networkError) {
-          console.warn("Islamiyat online Quran request failed; trying local copy.", networkError);
+          console.warn("Islamiyat online Quran request failed or returned no verses; trying local copy.", networkError);
           data = await window.IslamiyatOfflineStore?.getVerses(surahNumber);
           loadedFromOffline = Array.isArray(data) && data.length > 0;
           if (!loadedFromOffline) throw networkError;
@@ -1197,6 +1401,21 @@ const Islamiyat = {
         if (quranContainer) quranContainer.setAttribute("aria-busy", "false");
         status.textContent = t.quranTextIntegrityError;
         return;
+      }
+
+      // Cache online verses only after the Quran integrity check succeeds.
+      // Never overwrite a previously verified local copy with malformed data.
+      if (!loadedFromOffline) {
+        try {
+          if (window.IslamiyatOfflineStore?.saveVerses) {
+            await window.IslamiyatOfflineStore.saveVerses(data);
+            cachedLocally = true;
+          } else {
+            throw new Error("Local Quran storage is unavailable.");
+          }
+        } catch (storageError) {
+          console.warn("Islamiyat could not cache verified Quran verses:", storageError);
+        }
       }
 
       const fragment = document.createDocumentFragment();

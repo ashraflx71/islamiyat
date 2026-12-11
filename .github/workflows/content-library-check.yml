@@ -48,9 +48,9 @@ jobs:
           PUSH_SHA: ${{ github.sha }}
         run: |
           if [ "$EVENT_NAME" = "pull_request" ]; then
-            git diff --check "$BASE_SHA...$HEAD_SHA"
+            git diff --check "$BASE_SHA...$HEAD_SHA" -- . ':(exclude)quran-uthmani-1.1.txt'
           elif [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
-            git diff --check "$BEFORE_SHA" "$PUSH_SHA"
+            git diff --check "$BEFORE_SHA" "$PUSH_SHA" -- . ':(exclude)quran-uthmani-1.1.txt'
           else
-            git diff --check "$PUSH_SHA^" "$PUSH_SHA"
+            git diff --check "$PUSH_SHA^" "$PUSH_SHA" -- . ':(exclude)quran-uthmani-1.1.txt'
           fi

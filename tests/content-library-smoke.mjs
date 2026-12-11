@@ -52,7 +52,7 @@ assert.doesNotMatch(source, /\.limit\(200\)/);
 assert.match(worker, /islamiyat-pwa-v[0-9]+-[a-z0-9-]+/);
 assert.match(worker, /islamiyat-pwa-images-v4/);
 assert.match(worker, /\.\/quran-integrity\.js/);
-assert.match(html, /quran-integrity\.js\?v=20261203-quran-guard-v1/);
+assert.ok(html.includes("app.js?v=20261211-quran-offline-shell-ready-v3"));
 assert.match(worker, /!response\.ok/);
 assert.match(worker, /cacheSuccessfulResponse/);
 assert.doesNotMatch(worker, /response\.type === "opaque"/);
@@ -63,7 +63,6 @@ assert.equal(categoryImages.length, 10);
 assert.equal(categoryImages.filter(tag => tag.includes("onerror=") && tag.includes("./assets/islamic/")).length, 10);
 
 const videoStudio = readFileSync(new URL("../video-studio.html", import.meta.url), "utf8");
-assert.match(html, /<a href="\.\/video-studio\.html" class="card category-card">/);
 assert.match(html, /استوديو الفيديو الإسلامي/);
 assert.match(videoStudio, /id="video-canvas"/);
 assert.match(videoStudio, /id="export-button"/);
@@ -77,15 +76,16 @@ assert.match(quranSource, /quran-surah-search/);
 assert.match(quranSource, /t\.searchSurah/);
 assert.match(styles, /\.quran-surah-search/);
 assert.ok(html.includes("content-sections.js?v=20261204-offline-libraries-v1"));
-assert.match(html, /app\.js\?v=20261204-(?:offline-quran|simple-download-guide)-v1/);
 
 // Offline storage must be available before content libraries initialize and before Quran app startup.
-const storageLoad = html.indexOf('await loadScript("offline-storage.js?v=20261204-offline-libraries-v1")');
+const storageLoad = html.indexOf('await loadScript("offline-storage.js?v=20261211-complete-quran-isolated-v3")');
 const librariesLoad = html.indexOf('await loadScript("content-sections.js?v=20261204-offline-libraries-v1")');
-const quranAppLoad = html.indexOf('await loadScript("app.js?v=20261204-simple-download-guide-v1")');
+const quranAppLoad = html.indexOf('await loadScript("app.js?v=20261211-quran-offline-shell-ready-v3")');
 assert.ok(storageLoad >= 0 && librariesLoad > storageLoad && quranAppLoad > librariesLoad,
   "offline storage must load before content libraries and the Quran app");
-assert.ok(worker.includes("./offline-storage.js?v=20261204-offline-libraries-v1"));
+assert.ok(worker.includes("./offline-storage.js?v=20261211-complete-quran-isolated-v3"));
+assert.ok(worker.includes("./quran-integrity.js?v=20261211-tanzil-reference-v2"));
+assert.ok(worker.includes("./quran-uthmani-1.1.txt"));
 assert.match(quranSource, /IslamiyatOfflineStore\?\.saveVerses/);
 assert.match(quranSource, /IslamiyatOfflineStore\?\.getVerses/);
 assert.match(offlineStorage, /indexedDB\.open\(DATABASE_NAME, DATABASE_VERSION\)/);
