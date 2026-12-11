@@ -1433,18 +1433,28 @@ const Islamiyat = {
     });
 
     audio.addEventListener("pause", () => {
-      // Ignore the pause generated while switching the element to a new source.
-      // A pause caused by a media error must not suppress its bounded retry.
-      // A normal native Pause is honored immediately by the retry timer's
-      // audio.paused check, even before this queued event is delivered.
-      if (isCurrentMediaSource() && !audio.ended && !audio.error) {
-        userPaused = true;
+      // Ignore pauses from a previous source or an ended verse.
+      if (!isCurrentMediaSource() || audio.ended) return;
+
+      // A media error may itself pause the element. Cancel any queued retry
+      // and offer manual recovery instead of leaving a stale retry message.
+      if (audio.error) {
         if (retryTimer !== null) {
           window.clearTimeout(retryTimer);
           retryTimer = null;
         }
         retryScheduled = false;
+        showManualRetryMessage();
+        return;
       }
+
+      // A normal native Pause is the listener's decision.
+      userPaused = true;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      retryScheduled = false;
     });
 
     audio.addEventListener("waiting", () => {
