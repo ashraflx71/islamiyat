@@ -27,6 +27,7 @@ const Islamiyat = {
   // Keep complete-save progress outside rendered controls so language changes
   // cannot detach the active operation or lose its result.
   completeQuranSaveState: { inProgress: false, stage: "idle", checked: 0 },
+  requiredOfflineShellCache: "islamiyat-pwa-v39-quran-storage-isolated-shell-ready",
 
   translations: {
 
@@ -798,6 +799,44 @@ const Islamiyat = {
    * RENDER SURAH SELECTOR
    */
 
+  async getOfflineShellReadiness() {
+    if (!("serviceWorker" in navigator) || typeof MessageChannel !== "function") {
+      return { ready: false, reason: "unsupported" };
+    }
+
+    let registration;
+    try {
+      registration = await navigator.serviceWorker.getRegistration();
+    } catch (_) {
+      return { ready: false, reason: "registration-unavailable" };
+    }
+
+    const worker = navigator.serviceWorker.controller || registration?.active;
+    if (!worker) return { ready: false, reason: "no-active-worker" };
+
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => {
+        channel.port1.close();
+        resolve({ ready: false, reason: "status-timeout" });
+      }, 2500);
+
+      channel.port1.onmessage = event => {
+        clearTimeout(timeout);
+        channel.port1.close();
+        resolve(event.data || { ready: false, reason: "empty-status" });
+      };
+
+      try {
+        worker.postMessage({ type: "GET_SHELL_STATUS" }, [channel.port2]);
+      } catch (_) {
+        clearTimeout(timeout);
+        channel.port1.close();
+        resolve({ ready: false, reason: "status-message-failed" });
+      }
+    });
+  },
+
   getCompleteQuranSaveMessage() {
     const state = this.completeQuranSaveState;
     const ar = this.language === "ar";
@@ -808,8 +847,14 @@ const Islamiyat = {
       ? "تم فحص " + state.checked + " من 6236 آية..."
       : "Checked " + state.checked + " of 6,236 verses...";
     if (state.stage === "saved") return ar
-      ? "تم حفظ القرآن الكريم كاملًا بنجاح على هذا الهاتف. يمكنك قراءة السور دون إنترنت من التطبيق."
-      : "The complete Quran was saved on this device. You can now read its Surahs offline in the app.";
+      ? "تم حفظ القرآن الكريم كاملًا، وتم التحقق من جاهزية ملفات التطبيق للعمل دون إنترنت."
+      : "The complete Quran is saved, and the application shell is verified for offline startup.";
+    if (state.stage === "saved-online-only") return ar
+      ? "تم حفظ نص القرآن على الهاتف، لكن لم نتأكد بعد من جاهزية التطبيق دون إنترنت. ابق متصلًا، حدّث الصفحة، وأعد فتح التطبيق قبل الاعتماد على وضع عدم الاتصال."
+      : "The Quran text is saved on this device, but offline app startup is not verified. Stay online, refresh, and reopen the app before relying on offline mode.";
+    if (state.stage === "update-required") return ar
+      ? "يلزم تحديث ملفات إسلاميات. أغلق نوافذ التطبيق القديمة، واتصل بالإنترنت ثم أعد فتح الموقع قبل الحفظ."
+      : "Islamiyat needs an app update. Close older app tabs, reconnect, and reopen the site before saving.";
     if (state.stage === "failed") return ar
       ? "لم يكتمل حفظ القرآن كاملًا. لم نعرض رسالة نجاح؛ تحقق من الاتصال ومساحة التخزين ثم أعد المحاولة."
       : "The complete Quran was not saved. Check your connection and device storage, then try again.";
@@ -946,8 +991,13 @@ const Islamiyat = {
       try {
         const client = window.supabaseClient;
         const offlineStore = window.IslamiyatOfflineStore;
-        if (!client || typeof offlineStore?.saveCompleteQuran !== "function") {
-          throw new Error("Online Quran source or complete offline storage is unavailable.");
+        if (
+          !client ||
+          offlineStore?.version !== 3 ||
+          typeof offlineStore?.saveCompleteQuran !== "function"
+        ) {
+          this.completeQuranSaveState.stage = "update-required";
+          return;
         }
 
         const allVerses = [];
@@ -1026,7 +1076,11 @@ const Islamiyat = {
         // Commit both indexes and all verses in one IndexedDB transaction.
         // A failed save must not report success or leave a partially saved Quran.
         await offlineStore.saveCompleteQuran(orderedSurahs, allVerses);
-        this.completeQuranSaveState.stage = "saved";
+        const shellStatus = await this.getOfflineShellReadiness();
+        this.completeQuranSaveState.stage =
+          shellStatus?.ready && shellStatus.cacheName === this.requiredOfflineShellCache
+            ? "saved"
+            : "saved-online-only";
       } catch (error) {
         console.error("Complete Quran offline save failed:", error);
         this.completeQuranSaveState.stage = "failed";
