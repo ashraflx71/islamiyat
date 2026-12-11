@@ -895,6 +895,18 @@ const Islamiyat = {
     fullOfflineStatus.setAttribute("aria-live", "polite");
     fullOfflineStatus.textContent = this.getCompleteQuranSaveMessage();
 
+    const sourceCredit = document.createElement("p");
+    sourceCredit.className = "quran-source-credit";
+    sourceCredit.append(document.createTextNode(
+      this.language === "ar" ? "مرجع النص والتحقق: " : "Quran text and verification source: "
+    ));
+    const sourceLink = document.createElement("a");
+    sourceLink.href = "https://tanzil.net";
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener noreferrer";
+    sourceLink.textContent = "Tanzil Project (Uthmani 1.1)";
+    sourceCredit.appendChild(sourceLink);
+
     const details = document.createElement("div");
     details.className = "quran-surah-details";
 
@@ -917,6 +929,7 @@ const Islamiyat = {
       offlineSave,
       fullOfflineButton,
       fullOfflineStatus,
+      sourceCredit,
       fullDownloadButton,
       details,
       status,
@@ -986,6 +999,28 @@ const Islamiyat = {
         }
         if (grouped.size !== 114) {
           throw new Error("Unexpected Quran surah grouping.");
+        }
+
+        // Compare every verse against the verbatim Tanzil Uthmani 1.1 source.
+        // Only documented presentation marks are ignored by the comparator;
+        // the displayed and saved text_uthmani values remain unchanged.
+        const referenceResponse = await fetch("./quran-uthmani-1.1.txt");
+        if (!referenceResponse.ok) {
+          throw new Error("The independent Tanzil Uthmani 1.1 reference is unavailable.");
+        }
+        const referenceText = await referenceResponse.text();
+        const referenceCheck = window.IslamiyatQuranIntegrity?.compareVersesToReference(
+          allVerses,
+          orderedSurahs,
+          referenceText
+        );
+        if (!referenceCheck?.valid) {
+          throw new Error(
+            "Independent Quran reference comparison failed: " +
+            (referenceCheck?.reason || "reference validator unavailable") +
+            (referenceCheck?.surah ? " at Surah " + referenceCheck.surah : "") +
+            (referenceCheck?.ayah ? ", verse " + referenceCheck.ayah : "")
+          );
         }
 
         // Commit both indexes and all verses in one IndexedDB transaction.
