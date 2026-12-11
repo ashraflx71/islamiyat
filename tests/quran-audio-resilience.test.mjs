@@ -54,3 +54,42 @@ test("browser-generated pause after a media error does not cancel retry", () => 
   assert.ok(handler.includes("retryTimer !== null"));
   assert.ok(handler.includes("retryScheduled = false"));
 });
+
+
+test("pause callback preserves media-error retries but cancels a normal user pause", () => {
+  const handler = blockAfter('audio.addEventListener("pause",');
+  const executePause = error => {
+    const cleared = [];
+    const audio = { ended: false, error, addEventListener(name, callback) {
+      if (name === "pause") this.pauseHandler = callback;
+    }};
+    const window = { clearTimeout(id) { cleared.push(id); } };
+    const isCurrentMediaSource = () => true;
+    const run = new Function("audio", "window", "isCurrentMediaSource", `
+      let userPaused = false;
+      let retryTimer = 77;
+      let retryScheduled = true;
+      ${handler}
+      });
+      pauseHandler();
+      return { userPaused, retryTimer, retryScheduled };
+    `);
+    return { state: run(audio, window, isCurrentMediaSource), cleared };
+  };
+
+  const mediaFailure = executePause({ code: 2 });
+  assert.deepEqual(mediaFailure.state, {
+    userPaused: false,
+    retryTimer: 77,
+    retryScheduled: true
+  });
+  assert.deepEqual(mediaFailure.cleared, []);
+
+  const userPause = executePause(null);
+  assert.deepEqual(userPause.state, {
+    userPaused: true,
+    retryTimer: null,
+    retryScheduled: false
+  });
+  assert.deepEqual(userPause.cleared, [77]);
+});
