@@ -79,9 +79,9 @@ test("service worker installs a version-locked complete Quran app shell", () => 
   const storage = readFileSync(resolve(root, "offline-storage.js"), "utf8");
   assert.match(sw, /islamiyat-pwa-v39-quran-storage-isolated-shell-ready/);
   assert.ok(sw.includes("./offline-storage.js?v=20261211-complete-quran-isolated-v3"));
-  assert.match(sw, /app\.js\?v=20261211-complete-quran-ui-v2/);
+  assert.ok(sw.includes("./app.js?v=20261211-quran-offline-shell-ready-v3"));
   assert.ok(html.includes("offline-storage.js?v=20261211-complete-quran-isolated-v3"));
-  assert.match(html, /app\.js\?v=20261211-complete-quran-ui-v2/);
+  assert.ok(html.includes("app.js?v=20261211-quran-offline-shell-ready-v3"));
   assert.match(app, /updateCompleteQuranSaveUI/);
   assert.match(storage, /async function saveCompleteQuran/);
   assert.match(storage, /version: STORAGE_API_VERSION/);
