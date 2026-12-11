@@ -30,7 +30,7 @@ assert.equal(
   "ac0724796cbbda0f4801470fbbd11d0f3c5802067bae0493466d0128b0c667af",
   "The bundled Tanzil Uthmani 1.1 reference must remain byte-for-byte unchanged"
 );
-const referenceLines = reference.split(/\\r?\\n/u).filter(line => line.length > 0 && !line.startsWith("#"));
+const referenceLines = reference.split(/\r?\n/u).filter(line => line.length > 0 && !line.startsWith("#"));
 assert.equal(referenceLines.length, 6236, "The independent reference must contain all 6,236 verses");
 assert.ok(reference.includes("Tanzil Quran Text (Uthmani, Version 1.1)"));
 assert.ok(reference.includes("CHANGING IT IS NOT ALLOWED"));
@@ -44,17 +44,17 @@ const databaseSample = [
 ];
 const sampleSurahs = [{ surah_number: 1, ayah_count: 2 }];
 assert.deepEqual(
-  JSON.parse(JSON.stringify(compare(databaseSample, sampleSurahs, referenceSample.join("\\n")))),
+  JSON.parse(JSON.stringify(compare(databaseSample, sampleSurahs, referenceSample.join("\n")))),
   { valid: true, compared: 2 },
   "Only the documented Tanzil/database presentation marks may differ"
 );
 assert.equal(
-  compare([{ ...databaseSample[0], text_uthmani: databaseSample[0].text_uthmani.replace("بِسْمِ", "بِزْمِ") }, databaseSample[1]], sampleSurahs, referenceSample.join("\\n")).reason,
+  compare([{ ...databaseSample[0], text_uthmani: databaseSample[0].text_uthmani.replace("بِسْمِ", "بِزْمِ") }, databaseSample[1]], sampleSurahs, referenceSample.join("\n")).reason,
   "reference-text",
   "A changed Arabic letter must fail independent reference comparison"
 );
 assert.equal(
-  compare([{ ...databaseSample[0], text_uthmani: databaseSample[0].text_uthmani.replace("بِسْمِ", "بَسْمِ") }, databaseSample[1]], sampleSurahs, referenceSample.join("\\n")).reason,
+  compare([{ ...databaseSample[0], text_uthmani: databaseSample[0].text_uthmani.replace("بِسْمِ", "بَسْمِ") }, databaseSample[1]], sampleSurahs, referenceSample.join("\n")).reason,
   "reference-text",
   "A changed vowel diacritic must fail independent reference comparison"
 );
@@ -64,7 +64,7 @@ assert.equal(
   "A truncated reference must fail closed"
 );
 assert.match(app, /compareVersesToReference/);
-assert.match(app, /quran-uthmani-1\\.1\\.txt/);
+assert.ok(app.includes("quran-uthmani-1.1.txt"));
 assert.ok(app.indexOf("compareVersesToReference") < app.indexOf("saveCompleteQuran"), "Reference comparison must complete before the IndexedDB save");
 
 
