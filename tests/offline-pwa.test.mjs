@@ -92,6 +92,8 @@ test("service worker installs a version-locked complete Quran app shell", () => 
   assert.match(app, /getOfflineShellReadiness/);
   assert.match(app, /saved-online-only/);
   assert.match(app, /requiredOfflineShellCache/);
+  assert.match(app, /shellStatus\?\.ready && shellStatus\.cacheName === this\.requiredOfflineShellCache/);
+  assert.match(app, /Close older Islamiyat tabs/);
 });
 
 test("the verbatim Tanzil Uthmani reference is part of the offline application shell", () => {
