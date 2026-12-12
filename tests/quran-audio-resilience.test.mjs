@@ -16,9 +16,13 @@ function blockAfter(marker) {
 }
 
 test("a stalled stream schedules one bounded recovery only when no future audio is buffered", () => {
-  const handler = blockAfter('audio.addEventListener("stalled",');
-  assert.ok(handler.includes("audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA"));
-  assert.ok(handler.includes("retryCurrentVerse()"));
+  const marker = 'audio.addEventListener("stalled",';
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, "stalled listener exists");
+  const bodyStart = start + marker.length;
+  const end = app.indexOf("\\n    });", bodyStart);
+  assert.notEqual(end, -1, "stalled listener has a bounded end");
+  const handlerSource = app.slice(bodyStart, end).trim();
   const execute = readyState => {
     let retries = 0;
     let buffering = 0;
@@ -28,9 +32,12 @@ test("a stalled stream schedules one bounded recovery only when no future audio 
     const userPaused = false;
     const showBuffering = () => { buffering += 1; };
     const retryCurrentVerse = () => { retries += 1; };
-    new Function("audio", "HTMLMediaElement", "isCurrentMediaSource", "userPaused", "showBuffering", "retryCurrentVerse", handler)(
-      audio, HTMLMediaElement, isCurrentMediaSource, userPaused, showBuffering, retryCurrentVerse
-    );
+    const handler = new Function(
+      "audio", "HTMLMediaElement", "isCurrentMediaSource", "userPaused",
+      "showBuffering", "retryCurrentVerse",
+      `return ${handlerSource};`
+    )(audio, HTMLMediaElement, isCurrentMediaSource, userPaused, showBuffering, retryCurrentVerse);
+    handler();
     return { retries, buffering };
   };
   assert.deepEqual(execute(2), { retries: 1, buffering: 1 }, "low-buffer stall should schedule bounded recovery");
