@@ -20,7 +20,7 @@ test("a stalled stream schedules one bounded recovery only when no future audio 
   const start = app.indexOf(marker);
   assert.notEqual(start, -1, "stalled listener exists");
   const bodyStart = start + marker.length;
-  const end = app.indexOf("\\n    });", bodyStart);
+  const end = app.indexOf("\n    });", bodyStart);
   assert.notEqual(end, -1, "stalled listener has a bounded end");
   const handlerSource = app.slice(bodyStart, end).trim();
   const execute = readyState => {
