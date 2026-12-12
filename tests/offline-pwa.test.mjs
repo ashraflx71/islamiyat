@@ -14,7 +14,7 @@ test("offline worker precaches the complete Quran application shell", () => {
     "./offline-storage.js?v=20261211-complete-quran-isolated-v3",
     "./quran-integrity.js?v=20261211-tanzil-reference-v2",
     "./quran-uthmani-1.1.txt",
-    "./app.js?v=20261211-quran-offline-shell-ready-v3",
+    "./app.js?v=20261212-quran-audio-refresh-v4",
     "./pwa.js?v=20261204-simple-download-guide-v1"
   ]) assert.ok(sw.includes(path), "missing offline shell resource: " + path);
   assert.match(sw, /await cache\.addAll\(CORE_FILES\)/);
@@ -77,9 +77,9 @@ test("complete Quran save state and result survive Quran browser rerenders", () 
 test("service worker installs a version-locked complete Quran app shell", () => {
   const app = readFileSync(resolve(root, "app.js"), "utf8");
   const storage = readFileSync(resolve(root, "offline-storage.js"), "utf8");
-  assert.match(sw, /islamiyat-pwa-v39-quran-storage-isolated-shell-ready/);
+  assert.match(sw, /islamiyat-pwa-v40-quran-audio-refresh-20261212/);
   assert.ok(sw.includes("./offline-storage.js?v=20261211-complete-quran-isolated-v3"));
-  assert.ok(sw.includes("./app.js?v=20261211-quran-offline-shell-ready-v3"));
+  assert.ok(sw.includes("./app.js?v=20261212-quran-audio-refresh-v4"));
   assert.ok(html.includes("offline-storage.js?v=20261211-complete-quran-isolated-v3"));
   assert.ok(html.includes("app.js?v=20261211-quran-offline-shell-ready-v3"));
   assert.match(app, /updateCompleteQuranSaveUI/);

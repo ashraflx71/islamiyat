@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "islamiyat-pwa-v39-quran-storage-isolated-shell-ready";
+const CACHE_NAME = "islamiyat-pwa-v40-quran-audio-refresh-20261212";
 const IMAGE_CACHE_NAME = "islamiyat-pwa-images-v4";
 const MAX_CACHED_IMAGES = 40;
 
@@ -15,7 +15,7 @@ const CORE_FILES = [
   "./content-sections.js?v=20261204-offline-libraries-v1",
   "./quran-integrity.js?v=20261211-tanzil-reference-v2",
   "./quran-uthmani-1.1.txt",
-  "./app.js?v=20261211-quran-offline-shell-ready-v3",
+  "./app.js?v=20261212-quran-audio-refresh-v4",
   "./pwa.js?v=20261204-simple-download-guide-v1",
   "./manifest.json",
   "./icon.svg"
