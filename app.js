@@ -1461,13 +1461,13 @@ const Islamiyat = {
       if (isCurrentMediaSource() && !userPaused) showBuffering();
     });
     audio.addEventListener("stalled", () => {
-      // A stalled download is not proof that the media failed; keep it as buffering.
-      // Do not replace the playing status while enough data remains to continue.
-      if (
-        isCurrentMediaSource() &&
-        !userPaused &&
-        audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
-      ) showBuffering();
+      // A stalled download is not proof that the media failed. Keep buffering
+      // visible, but schedule one bounded recovery if no future audio is buffered.
+      if (!isCurrentMediaSource() || userPaused) return;
+      if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+        showBuffering();
+        retryCurrentVerse();
+      }
     });
 
     audio.addEventListener("ended", () => {
