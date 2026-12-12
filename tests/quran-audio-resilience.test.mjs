@@ -15,11 +15,26 @@ function blockAfter(marker) {
   return app.slice(start, end);
 }
 
-test("ordinary stalled downloads never schedule a verse reload", () => {
+test("a stalled stream schedules one bounded recovery only when no future audio is buffered", () => {
   const handler = blockAfter('audio.addEventListener("stalled",');
   assert.ok(handler.includes("audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA"));
-  assert.equal(handler.includes("retryCurrentVerse"), false);
-  assert.equal(handler.includes("playAt("), false);
+  assert.ok(handler.includes("retryCurrentVerse()"));
+  const execute = readyState => {
+    let retries = 0;
+    let buffering = 0;
+    const audio = { readyState };
+    const HTMLMediaElement = { HAVE_FUTURE_DATA: 3 };
+    const isCurrentMediaSource = () => true;
+    const userPaused = false;
+    const showBuffering = () => { buffering += 1; };
+    const retryCurrentVerse = () => { retries += 1; };
+    new Function("audio", "HTMLMediaElement", "isCurrentMediaSource", "userPaused", "showBuffering", "retryCurrentVerse", handler)(
+      audio, HTMLMediaElement, isCurrentMediaSource, userPaused, showBuffering, retryCurrentVerse
+    );
+    return { retries, buffering };
+  };
+  assert.deepEqual(execute(2), { retries: 1, buffering: 1 }, "low-buffer stall should schedule bounded recovery");
+  assert.deepEqual(execute(3), { retries: 0, buffering: 0 }, "healthy buffered audio should not be interrupted");
 });
 
 test("a media error while paused gives manual recovery without automatic playback", () => {
