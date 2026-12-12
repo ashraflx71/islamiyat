@@ -48,24 +48,21 @@ test("a rejected play promise reports paused failures without scheduling a resta
 });
 
 
-test("a media-error pause preserves recovery while a normal native pause cancels it", () => {
+test("pause callback cancels pending retry and shows manual recovery for a media error", () => {
   const handler = blockAfter('audio.addEventListener("pause",');
-  assert.ok(handler.includes("isCurrentMediaSource() && !audio.ended && !audio.error"));
-  assert.ok(handler.includes("retryTimer !== null"));
+  assert.ok(handler.includes("if (audio.error)"));
+  assert.ok(handler.includes("showManualRetryMessage()"));
   assert.ok(handler.includes("retryScheduled = false"));
-});
-
-
-test("pause callback preserves a media-error retry but cancels an ordinary pause", () => {
-  const handler = blockAfter('audio.addEventListener("pause",');
   const executePause = error => {
     const cleared = [];
+    let manualMessages = 0;
     const audio = { ended: false, error, addEventListener(name, callback) {
       if (name === "pause") this.pauseHandler = callback;
     }};
     const window = { clearTimeout(id) { cleared.push(id); } };
     const isCurrentMediaSource = () => true;
-    const run = new Function("audio", "window", "isCurrentMediaSource", `
+    const showManualRetryMessage = () => { manualMessages += 1; };
+    const run = new Function("audio", "window", "isCurrentMediaSource", "showManualRetryMessage", `
       let userPaused = false;
       let retryTimer = 77;
       let retryScheduled = true;
@@ -74,16 +71,21 @@ test("pause callback preserves a media-error retry but cancels an ordinary pause
       audio.pauseHandler();
       return { userPaused, retryTimer, retryScheduled };
     `);
-    return { state: run(audio, window, isCurrentMediaSource), cleared };
+    return {
+      state: run(audio, window, isCurrentMediaSource, showManualRetryMessage),
+      cleared,
+      manualMessages
+    };
   };
 
   const mediaFailure = executePause({ code: 2 });
   assert.deepEqual(mediaFailure.state, {
     userPaused: false,
-    retryTimer: 77,
-    retryScheduled: true
+    retryTimer: null,
+    retryScheduled: false
   });
-  assert.deepEqual(mediaFailure.cleared, []);
+  assert.deepEqual(mediaFailure.cleared, [77]);
+  assert.equal(mediaFailure.manualMessages, 1);
 
   const userPause = executePause(null);
   assert.deepEqual(userPause.state, {
@@ -92,6 +94,7 @@ test("pause callback preserves a media-error retry but cancels an ordinary pause
     retryScheduled: false
   });
   assert.deepEqual(userPause.cleared, [77]);
+  assert.equal(userPause.manualMessages, 0);
 });
 
 
@@ -201,4 +204,59 @@ test("a native Pause takes effect before its queued pause event reaches the retr
 
   assert.equal(playCalls, 0, "retry must not call playAt after native Pause");
   assert.equal(clearCalls, 0, "timer callback must not clear unrelated timers");
+});
+
+
+test("finishing Al-Baqarah verse 13 advances playback to verse 14", () => {
+  const marker = 'audio.addEventListener("ended", () => {';
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, "ended listener exists");
+  const bodyStart = start + marker.length;
+  const end = app.indexOf("\n    });", bodyStart);
+  assert.notEqual(end, -1, "ended listener has a bounded end");
+  const handlerBody = app.slice(bodyStart, end);
+
+  const playedIndexes = [];
+  const nowPlaying = { textContent: "" };
+  const makeHandler = new Function(
+    "isCurrentMediaSource", "playAt", "nowPlaying", "language",
+    `return function() { ${handlerBody} };`
+  );
+  const handler = makeHandler(
+    () => true,
+    index => playedIndexes.push(index),
+    nowPlaying,
+    "ar"
+  );
+  const surahVerses = Array.from({ length: 286 }, (_, index) => ({
+    ayah_number: index + 1
+  }));
+  const player = {
+    quranAudioIndex: 12,
+    quranAudioVerses: surahVerses
+  };
+
+  handler.call(player);
+
+  assert.equal(surahVerses[player.quranAudioIndex].ayah_number, 13);
+  assert.deepEqual(playedIndexes, [13]);
+  assert.equal(surahVerses[playedIndexes[0]].ayah_number, 14);
+});
+
+test("ended events from a stale audio source cannot advance the Quran", () => {
+  const marker = 'audio.addEventListener("ended", () => {';
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1);
+  const bodyStart = start + marker.length;
+  const end = app.indexOf("\n    });", bodyStart);
+  assert.notEqual(end, -1);
+  const handlerBody = app.slice(bodyStart, end);
+  let playCalls = 0;
+  const handler = new Function(
+    "isCurrentMediaSource", "playAt", "nowPlaying", "language",
+    `return function() { ${handlerBody} };`
+  )(() => false, () => { playCalls += 1; }, { textContent: "" }, "ar");
+
+  handler.call({ quranAudioIndex: 12, quranAudioVerses: Array(286) });
+  assert.equal(playCalls, 0);
 });
