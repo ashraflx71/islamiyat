@@ -35,7 +35,7 @@ test("a stalled stream schedules one bounded recovery only when no future audio 
     const handler = new Function(
       "audio", "HTMLMediaElement", "isCurrentMediaSource", "userPaused",
       "showBuffering", "retryCurrentVerse",
-      `return ${handlerSource};`
+      `return ${handlerSource}};`
     )(audio, HTMLMediaElement, isCurrentMediaSource, userPaused, showBuffering, retryCurrentVerse);
     handler();
     return { retries, buffering };
