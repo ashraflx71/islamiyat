@@ -54,7 +54,7 @@ test("complete Quran offline storage uses one atomic IndexedDB transaction", () 
 
 test("Quran local storage loads before the app and its Quran reader", () => {
   const storage = html.indexOf('await loadScript("offline-storage.js?v=20261211-complete-quran-isolated-v3")');
-  const app = html.indexOf('await loadScript("app.js?v=20261211-quran-offline-shell-ready-v3")');
+  const app = html.indexOf('await loadScript("app.js?v=20261212-quran-audio-refresh-v4")');
   assert.ok(storage >= 0 && app > storage);
 });
 
@@ -81,7 +81,7 @@ test("service worker installs a version-locked complete Quran app shell", () => 
   assert.ok(sw.includes("./offline-storage.js?v=20261211-complete-quran-isolated-v3"));
   assert.ok(sw.includes("./app.js?v=20261212-quran-audio-refresh-v4"));
   assert.ok(html.includes("offline-storage.js?v=20261211-complete-quran-isolated-v3"));
-  assert.ok(html.includes("app.js?v=20261211-quran-offline-shell-ready-v3"));
+  assert.ok(html.includes("app.js?v=20261212-quran-audio-refresh-v4"));
   assert.match(app, /updateCompleteQuranSaveUI/);
   assert.match(storage, /async function saveCompleteQuran/);
   assert.match(storage, /version: STORAGE_API_VERSION/);
