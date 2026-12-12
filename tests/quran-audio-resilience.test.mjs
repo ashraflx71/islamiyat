@@ -212,7 +212,7 @@ test("finishing Al-Baqarah verse 13 advances playback to verse 14", () => {
   const start = app.indexOf(marker);
   assert.notEqual(start, -1, "ended listener exists");
   const bodyStart = start + marker.length;
-  const end = app.indexOf("\\n    });", bodyStart);
+  const end = app.indexOf("\n    });", bodyStart);
   assert.notEqual(end, -1, "ended listener has a bounded end");
   const handlerBody = app.slice(bodyStart, end);
 
@@ -248,7 +248,7 @@ test("ended events from a stale audio source cannot advance the Quran", () => {
   const start = app.indexOf(marker);
   assert.notEqual(start, -1);
   const bodyStart = start + marker.length;
-  const end = app.indexOf("\\n    });", bodyStart);
+  const end = app.indexOf("\n    });", bodyStart);
   assert.notEqual(end, -1);
   const handlerBody = app.slice(bodyStart, end);
   let playCalls = 0;
