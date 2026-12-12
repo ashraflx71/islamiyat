@@ -52,7 +52,7 @@ assert.doesNotMatch(source, /\.limit\(200\)/);
 assert.match(worker, /islamiyat-pwa-v[0-9]+-[a-z0-9-]+/);
 assert.match(worker, /islamiyat-pwa-images-v4/);
 assert.match(worker, /\.\/quran-integrity\.js/);
-assert.ok(html.includes("app.js?v=20261211-quran-offline-shell-ready-v3"));
+assert.ok(html.includes("app.js?v=20261212-quran-audio-refresh-v4"));
 assert.match(worker, /!response\.ok/);
 assert.match(worker, /cacheSuccessfulResponse/);
 assert.doesNotMatch(worker, /response\.type === "opaque"/);
@@ -80,7 +80,7 @@ assert.ok(html.includes("content-sections.js?v=20261204-offline-libraries-v1"));
 // Offline storage must be available before content libraries initialize and before Quran app startup.
 const storageLoad = html.indexOf('await loadScript("offline-storage.js?v=20261211-complete-quran-isolated-v3")');
 const librariesLoad = html.indexOf('await loadScript("content-sections.js?v=20261204-offline-libraries-v1")');
-const quranAppLoad = html.indexOf('await loadScript("app.js?v=20261211-quran-offline-shell-ready-v3")');
+const quranAppLoad = html.indexOf('await loadScript("app.js?v=20261212-quran-audio-refresh-v4")');
 assert.ok(storageLoad >= 0 && librariesLoad > storageLoad && quranAppLoad > librariesLoad,
   "offline storage must load before content libraries and the Quran app");
 assert.ok(worker.includes("./offline-storage.js?v=20261211-complete-quran-isolated-v3"));
