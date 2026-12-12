@@ -205,3 +205,58 @@ test("a native Pause takes effect before its queued pause event reaches the retr
   assert.equal(playCalls, 0, "retry must not call playAt after native Pause");
   assert.equal(clearCalls, 0, "timer callback must not clear unrelated timers");
 });
+
+
+test("finishing Al-Baqarah verse 13 advances playback to verse 14", () => {
+  const marker = 'audio.addEventListener("ended", () => {';
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, "ended listener exists");
+  const bodyStart = start + marker.length;
+  const end = app.indexOf("\\n    });", bodyStart);
+  assert.notEqual(end, -1, "ended listener has a bounded end");
+  const handlerBody = app.slice(bodyStart, end);
+
+  const playedIndexes = [];
+  const nowPlaying = { textContent: "" };
+  const makeHandler = new Function(
+    "isCurrentMediaSource", "playAt", "nowPlaying", "language",
+    `return function() { ${handlerBody} };`
+  );
+  const handler = makeHandler(
+    () => true,
+    index => playedIndexes.push(index),
+    nowPlaying,
+    "ar"
+  );
+  const surahVerses = Array.from({ length: 286 }, (_, index) => ({
+    ayah_number: index + 1
+  }));
+  const player = {
+    quranAudioIndex: 12,
+    quranAudioVerses: surahVerses
+  };
+
+  handler.call(player);
+
+  assert.equal(surahVerses[player.quranAudioIndex].ayah_number, 13);
+  assert.deepEqual(playedIndexes, [13]);
+  assert.equal(surahVerses[playedIndexes[0]].ayah_number, 14);
+});
+
+test("ended events from a stale audio source cannot advance the Quran", () => {
+  const marker = 'audio.addEventListener("ended", () => {';
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1);
+  const bodyStart = start + marker.length;
+  const end = app.indexOf("\\n    });", bodyStart);
+  assert.notEqual(end, -1);
+  const handlerBody = app.slice(bodyStart, end);
+  let playCalls = 0;
+  const handler = new Function(
+    "isCurrentMediaSource", "playAt", "nowPlaying", "language",
+    `return function() { ${handlerBody} };`
+  )(() => false, () => { playCalls += 1; }, { textContent: "" }, "ar");
+
+  handler.call({ quranAudioIndex: 12, quranAudioVerses: Array(286) });
+  assert.equal(playCalls, 0);
+});
