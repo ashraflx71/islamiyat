@@ -27,7 +27,7 @@ const Islamiyat = {
   // Keep complete-save progress outside rendered controls so language changes
   // cannot detach the active operation or lose its result.
   completeQuranSaveState: { inProgress: false, stage: "idle", checked: 0 },
-  requiredOfflineShellCache: "islamiyat-pwa-v39-quran-storage-isolated-shell-ready",
+  requiredOfflineShellCache: "islamiyat-pwa-v40-quran-audio-refresh-20261212",
 
   translations: {
 
