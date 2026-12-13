@@ -325,7 +325,7 @@ test("finishing the final verse clears its active highlight", () => {
   const start = app.indexOf(marker);
   assert.notEqual(start, -1, "ended listener exists");
   const bodyStart = start + marker.length;
-  const end = app.indexOf("\\n    });", bodyStart);
+  const end = app.indexOf("\n    });", bodyStart);
   assert.notEqual(end, -1, "ended listener has a bounded end");
   const handlerBody = app.slice(bodyStart, end);
   const highlights = [];
