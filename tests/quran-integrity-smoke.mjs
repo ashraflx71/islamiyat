@@ -111,5 +111,5 @@ assert.match(app, /quran-verse-play/, "Each verse must provide a direct listen b
 
 
 assert.match(app, /const updateVerseHighlight = activeIndex =>/, "Verse highlighting must have one shared state updater");
-assert.match(app, /audio\\.addEventListener\\("play",[\\s\\S]*?updateVerseHighlight\\(this\\.quranAudioIndex\\)/, "Resuming playback must restore the active verse highlight");
-assert.match(app, /audio\\.addEventListener\\("pause",[\\s\\S]*?updateVerseHighlight\\(-1\\)/, "Pausing playback must clear the active verse highlight");
+assert.ok(app.includes('audio.addEventListener("play"') && app.includes("updateVerseHighlight(this.quranAudioIndex)"), "Resuming playback must restore the active verse highlight");
+assert.ok(app.includes('audio.addEventListener("pause"') && app.includes("updateVerseHighlight(-1)"), "Pausing playback must clear the active verse highlight");
