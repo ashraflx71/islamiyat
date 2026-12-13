@@ -84,7 +84,7 @@ test("pause callback cancels pending retry and shows manual recovery for a media
     const window = { clearTimeout(id) { cleared.push(id); } };
     const isCurrentMediaSource = () => true;
     const showManualRetryMessage = () => { manualMessages += 1; };
-    const run = new Function("audio", "window", "isCurrentMediaSource", "showManualRetryMessage", `
+    const run = new Function("audio", "window", "isCurrentMediaSource", "showManualRetryMessage", "updateVerseHighlight", `
       let userPaused = false;
       let retryTimer = 77;
       let retryScheduled = true;
@@ -94,7 +94,7 @@ test("pause callback cancels pending retry and shows manual recovery for a media
       return { userPaused, retryTimer, retryScheduled };
     `);
     return {
-      state: run(audio, window, isCurrentMediaSource, showManualRetryMessage),
+      state: run(audio, window, isCurrentMediaSource, showManualRetryMessage, () => {}),
       cleared,
       manualMessages
     };
