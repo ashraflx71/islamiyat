@@ -351,5 +351,5 @@ test("finishing the final verse clears its active highlight", () => {
 
   assert.deepEqual(highlights, [-1], "the final verse highlight must be cleared");
   assert.equal(playCalls, 0, "finishing the final verse must not advance playback");
-  assert.equal(nowPlaying.textContent, "انتهت تلاوة السورة.");
+  assert.equal(nowPlaying.textContent, "Surah recitation finished.");
 });
