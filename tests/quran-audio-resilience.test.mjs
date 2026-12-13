@@ -318,3 +318,38 @@ test("native Play restores the active verse highlight in the real event handler"
   registered();
   assert.deepEqual(highlights, [6], "native Play must highlight the current verse");
 });
+
+
+test("finishing the final verse clears its active highlight", () => {
+  const marker = 'audio.addEventListener("ended", () => {';
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, "ended listener exists");
+  const bodyStart = start + marker.length;
+  const end = app.indexOf("\\n    });", bodyStart);
+  assert.notEqual(end, -1, "ended listener has a bounded end");
+  const handlerBody = app.slice(bodyStart, end);
+  const highlights = [];
+  let playCalls = 0;
+  const nowPlaying = { textContent: "" };
+  const makeHandler = new Function(
+    "isCurrentMediaSource", "playAt", "nowPlaying", "language", "updateVerseHighlight",
+    `return function() { ${handlerBody} };`
+  );
+  const handler = makeHandler(
+    () => true,
+    () => { playCalls += 1; },
+    nowPlaying,
+    "ar",
+    index => highlights.push(index)
+  );
+  const player = {
+    quranAudioIndex: 1,
+    quranAudioVerses: [{ ayah_number: 1 }, { ayah_number: 2 }]
+  };
+
+  handler.call(player);
+
+  assert.deepEqual(highlights, [-1], "the final verse highlight must be cleared");
+  assert.equal(playCalls, 0, "finishing the final verse must not advance playback");
+  assert.equal(nowPlaying.textContent, "انتهت تلاوة السورة.");
+});
