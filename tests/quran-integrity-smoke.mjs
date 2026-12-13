@@ -120,7 +120,7 @@ function extractAudioListener(eventName) {
   const start = app.indexOf(marker);
   assert.notEqual(start, -1, `${eventName} listener must exist`);
   const bodyStart = start + marker.length;
-  const end = app.indexOf("\\n    });", bodyStart);
+  const end = app.indexOf("\n    });", bodyStart);
   assert.notEqual(end, -1, `${eventName} listener must have a bounded end`);
   return app.slice(bodyStart, end);
 }
