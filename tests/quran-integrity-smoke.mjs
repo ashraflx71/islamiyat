@@ -139,7 +139,8 @@ function extractAudioListener(eventName) {
   const updateVerseHighlight = index => highlights.push(index);
   new Function("audio", "isCurrentMediaSource", "updateVerseHighlight", `
     let userPaused = true;
-    ${extractAudioListener("play")}
+    audio.addEventListener("play", () => {
+      ${extractAudioListener("play")}
     });
   `)(audio, () => true, updateVerseHighlight);
   assert.equal(typeof playHandler, "function");
@@ -166,7 +167,8 @@ function extractAudioListener(eventName) {
     let userPaused = false;
     let retryTimer = null;
     let retryScheduled = false;
-    ${extractAudioListener("pause")}
+    audio.addEventListener("pause", () => {
+      ${extractAudioListener("pause")}
     });
   `)(audio, window, isCurrentMediaSource, showManualRetryMessage, updateVerseHighlight);
   assert.equal(typeof pauseHandler, "function");
