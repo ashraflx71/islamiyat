@@ -294,7 +294,7 @@ test("native Play restores the active verse highlight in the real event handler"
   const start = app.indexOf(marker);
   assert.notEqual(start, -1, "native Play listener exists");
   const bodyStart = start + marker.length;
-  const end = app.indexOf("\\n    });", bodyStart);
+  const end = app.indexOf("\n    });", bodyStart);
   assert.notEqual(end, -1, "native Play listener has a bounded end");
   const handlerBody = app.slice(bodyStart, end);
   let registered;
