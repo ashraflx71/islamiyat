@@ -137,14 +137,15 @@ function extractAudioListener(eventName) {
   };
   const highlights = [];
   const updateVerseHighlight = index => highlights.push(index);
+  const playerContext = { quranAudioIndex: 9 };
   new Function("audio", "isCurrentMediaSource", "updateVerseHighlight", `
     let userPaused = true;
     audio.addEventListener("play", () => {
       ${extractAudioListener("play")}
     });
-  `)(audio, () => true, updateVerseHighlight);
+  `).call(playerContext, audio, () => true, updateVerseHighlight);
   assert.equal(typeof playHandler, "function");
-  playHandler.call({ quranAudioIndex: 9 });
+  playHandler();
   assert.deepEqual(highlights, [9], "Native Play must restore the active verse highlight");
 }
 
