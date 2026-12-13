@@ -307,13 +307,14 @@ test("native Play restores the active verse highlight in the real event handler"
   const highlights = [];
   const updateVerseHighlight = index => highlights.push(index);
   const isCurrentMediaSource = () => true;
+  const context = { quranAudioIndex: 6 };
   new Function("audio", "isCurrentMediaSource", "updateVerseHighlight", `
     let userPaused = true;
     audio.addEventListener("play", () => {
       ${handlerBody}
     });
-  `)(audio, isCurrentMediaSource, updateVerseHighlight);
+  `).call(context, audio, isCurrentMediaSource, updateVerseHighlight);
   assert.equal(typeof registered, "function");
-  registered.call({ quranAudioIndex: 6 });
+  registered();
   assert.deepEqual(highlights, [6], "native Play must highlight the current verse");
 });
