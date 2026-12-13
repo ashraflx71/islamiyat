@@ -309,7 +309,8 @@ test("native Play restores the active verse highlight in the real event handler"
   const isCurrentMediaSource = () => true;
   new Function("audio", "isCurrentMediaSource", "updateVerseHighlight", `
     let userPaused = true;
-    ${handlerBody}
+    audio.addEventListener("play", () => {
+      ${handlerBody}
     });
   `)(audio, isCurrentMediaSource, updateVerseHighlight);
   assert.equal(typeof registered, "function");
