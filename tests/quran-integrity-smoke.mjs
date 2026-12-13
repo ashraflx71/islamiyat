@@ -113,3 +113,63 @@ assert.match(app, /quran-verse-play/, "Each verse must provide a direct listen b
 assert.match(app, /const updateVerseHighlight = activeIndex =>/, "Verse highlighting must have one shared state updater");
 assert.ok(app.includes('audio.addEventListener("play"') && app.includes("updateVerseHighlight(this.quranAudioIndex)"), "Resuming playback must restore the active verse highlight");
 assert.ok(app.includes('audio.addEventListener("pause"') && app.includes("updateVerseHighlight(-1)"), "Pausing playback must clear the active verse highlight");
+
+
+function extractAudioListener(eventName) {
+  const marker = `audio.addEventListener("${eventName}", () => {`;
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, `${eventName} listener must exist`);
+  const bodyStart = start + marker.length;
+  const end = app.indexOf("\\n    });", bodyStart);
+  assert.notEqual(end, -1, `${eventName} listener must have a bounded end`);
+  return app.slice(bodyStart, end);
+}
+
+{
+  let playHandler;
+  const audio = {
+    paused: false,
+    ended: false,
+    error: null,
+    addEventListener(name, callback) {
+      if (name === "play") playHandler = callback;
+    }
+  };
+  const highlights = [];
+  const updateVerseHighlight = index => highlights.push(index);
+  new Function("audio", "isCurrentMediaSource", "updateVerseHighlight", `
+    let userPaused = true;
+    ${extractAudioListener("play")}
+    });
+  `)(audio, () => true, updateVerseHighlight);
+  assert.equal(typeof playHandler, "function");
+  playHandler.call({ quranAudioIndex: 9 });
+  assert.deepEqual(highlights, [9], "Native Play must restore the active verse highlight");
+}
+
+{
+  let pauseHandler;
+  const audio = {
+    paused: true,
+    ended: false,
+    error: null,
+    addEventListener(name, callback) {
+      if (name === "pause") pauseHandler = callback;
+    }
+  };
+  const highlights = [5];
+  const updateVerseHighlight = index => highlights.push(index);
+  const window = { clearTimeout() {} };
+  const isCurrentMediaSource = () => true;
+  const showManualRetryMessage = () => {};
+  new Function("audio", "window", "isCurrentMediaSource", "showManualRetryMessage", "updateVerseHighlight", `
+    let userPaused = false;
+    let retryTimer = null;
+    let retryScheduled = false;
+    ${extractAudioListener("pause")}
+    });
+  `)(audio, window, isCurrentMediaSource, showManualRetryMessage, updateVerseHighlight);
+  assert.equal(typeof pauseHandler, "function");
+  pauseHandler();
+  assert.deepEqual(highlights, [5, -1], "Native Pause must clear the active verse highlight");
+}
