@@ -343,6 +343,7 @@ test("finishing the final verse clears its active highlight", () => {
     index => highlights.push(index)
   );
   const player = {
+    language: "ar",
     quranAudioIndex: 1,
     quranAudioVerses: [{ ayah_number: 1 }, { ayah_number: 2 }]
   };
@@ -351,5 +352,5 @@ test("finishing the final verse clears its active highlight", () => {
 
   assert.deepEqual(highlights, [-1], "the final verse highlight must be cleared");
   assert.equal(playCalls, 0, "finishing the final verse must not advance playback");
-  assert.equal(nowPlaying.textContent, "Surah recitation finished.");
+  assert.equal(nowPlaying.textContent, "انتهت تلاوة السورة.");
 });
