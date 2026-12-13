@@ -108,3 +108,8 @@ assert.match(app, /setupQuranAudio\(data, surahNumber, verses, status\)/, "Valid
 assert.match(app, /audio\.addEventListener\("ended"/, "Read-along playback must continue to the next verse");
 assert.match(app, /is-playing/, "The verse currently being recited must be highlighted");
 assert.match(app, /quran-verse-play/, "Each verse must provide a direct listen button");
+
+
+assert.match(app, /const updateVerseHighlight = activeIndex =>/, "Verse highlighting must have one shared state updater");
+assert.match(app, /audio\\.addEventListener\\("play",[\\s\\S]*?updateVerseHighlight\\(this\\.quranAudioIndex\\)/, "Resuming playback must restore the active verse highlight");
+assert.match(app, /audio\\.addEventListener\\("pause",[\\s\\S]*?updateVerseHighlight\\(-1\\)/, "Pausing playback must clear the active verse highlight");
