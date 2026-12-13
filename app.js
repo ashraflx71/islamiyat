@@ -1483,6 +1483,7 @@ const Islamiyat = {
       if (this.quranAudioIndex < this.quranAudioVerses.length - 1) {
         playAt(this.quranAudioIndex + 1);
       } else {
+        updateVerseHighlight(-1);
         nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
       }
     });
