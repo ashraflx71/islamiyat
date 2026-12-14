@@ -1000,28 +1000,38 @@ const Islamiyat = {
           return;
         }
 
-        const allVerses = [];
-        const pageSize = 1000;
-        for (let offset = 0; ; ) {
-          const { data, error } = await client
-            .from("quran_verses")
-            .select("surah_number,ayah_number,text_uthmani,juz_number,page_number,hizb_quarter,sajda")
-            .order("surah_number", { ascending: true })
-            .order("ayah_number", { ascending: true })
-            .range(offset, offset + pageSize - 1);
-          if (error) throw error;
-          if (!Array.isArray(data) || data.length === 0) break;
-          allVerses.push(...data);
-          offset += data.length;
-          this.completeQuranSaveState.stage = "checking";
-          this.completeQuranSaveState.checked = allVerses.length;
-          this.updateCompleteQuranSaveUI();
-
-        }
-
         const orderedSurahs = [...this.quranSurahs].sort(
           (a, b) => Number(a.surah_number) - Number(b.surah_number)
         );
+
+        const allVerses = [];
+        const pageSize = 500;
+        // Keyset pagination by Surah and Ayah avoids gaps or duplicates even
+        // when the API returns fewer rows than requested because of a row cap.
+        for (const surahInfo of orderedSurahs) {
+          const surahNumber = Number(surahInfo.surah_number);
+          let lastAyahNumber = 0;
+          while (true) {
+            const { data, error } = await client
+              .from("quran_verses")
+              .select("surah_number,ayah_number,text_uthmani,juz_number,page_number,hizb_quarter,sajda")
+              .eq("surah_number", surahNumber)
+              .gt("ayah_number", lastAyahNumber)
+              .order("ayah_number", { ascending: true })
+              .range(0, pageSize - 1);
+            if (error) throw error;
+            if (!Array.isArray(data) || data.length === 0) break;
+            const nextLastAyahNumber = Number(data[data.length - 1].ayah_number);
+            if (!Number.isInteger(nextLastAyahNumber) || nextLastAyahNumber <= lastAyahNumber) {
+              throw new Error("Quran pagination did not advance for Surah " + surahNumber);
+            }
+            allVerses.push(...data);
+            lastAyahNumber = nextLastAyahNumber;
+          this.completeQuranSaveState.stage = "checking";
+          this.completeQuranSaveState.checked = allVerses.length;
+          this.updateCompleteQuranSaveUI();
+          }
+        }
         if (
           orderedSurahs.length !== 114 ||
           allVerses.length !== 6236 ||
@@ -1104,29 +1114,38 @@ const Islamiyat = {
         const client = window.supabaseClient;
         if (!client) throw new Error("Supabase client unavailable");
 
-        const allVerses = [];
-        const pageSize = 1000;
-        for (let offset = 0; ; ) {
-          const { data, error } = await client
-            .from("quran_verses")
-            .select("surah_number,ayah_number,text_uthmani")
-            .order("surah_number", { ascending: true })
-            .order("ayah_number", { ascending: true })
-            .range(offset, offset + pageSize - 1);
-
-          if (error) throw error;
-          if (!Array.isArray(data) || data.length === 0) break;
-          allVerses.push(...data);
-          offset += data.length;
-          status.textContent = this.language === "ar"
-            ? "تم تحميل " + allVerses.length + " آية، جارٍ التحقق..."
-            : allVerses.length + " verses loaded; verifying...";
-
-        }
-
         const orderedSurahs = [...this.quranSurahs].sort(
           (a, b) => Number(a.surah_number) - Number(b.surah_number)
         );
+
+        const allVerses = [];
+        const pageSize = 500;
+        // Keyset pagination by Surah and Ayah avoids gaps or duplicates even
+        // when the API returns fewer rows than requested because of a row cap.
+        for (const surahInfo of orderedSurahs) {
+          const surahNumber = Number(surahInfo.surah_number);
+          let lastAyahNumber = 0;
+          while (true) {
+            const { data, error } = await client
+              .from("quran_verses")
+              .select("surah_number,ayah_number,text_uthmani")
+              .eq("surah_number", surahNumber)
+              .gt("ayah_number", lastAyahNumber)
+              .order("ayah_number", { ascending: true })
+              .range(0, pageSize - 1);
+            if (error) throw error;
+            if (!Array.isArray(data) || data.length === 0) break;
+            const nextLastAyahNumber = Number(data[data.length - 1].ayah_number);
+            if (!Number.isInteger(nextLastAyahNumber) || nextLastAyahNumber <= lastAyahNumber) {
+              throw new Error("Quran pagination did not advance for Surah " + surahNumber);
+            }
+            allVerses.push(...data);
+            lastAyahNumber = nextLastAyahNumber;
+          status.textContent = this.language === "ar"
+            ? "تم تحميل " + allVerses.length + " آية، جارٍ التحقق..."
+            : allVerses.length + " verses loaded; verifying...";
+          }
+        }
         if (orderedSurahs.length !== 114 || allVerses.length !== 6236) {
           throw new Error("Unexpected Quran record count: " + allVerses.length);
         }
