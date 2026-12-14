@@ -1,6 +1,28 @@
 (function (root) {
   "use strict";
 
+  function validateSurahCatalog(surahs) {
+    if (!Array.isArray(surahs) || surahs.length !== 114) {
+      return { valid: false, reason: "count" };
+    }
+
+    for (let index = 0; index < surahs.length; index += 1) {
+      const surah = surahs[index];
+      if (
+        !surah ||
+        Number(surah.surah_number) !== index + 1 ||
+        !Number.isInteger(Number(surah.ayah_count)) ||
+        Number(surah.ayah_count) < 1 ||
+        typeof surah.name_ar !== "string" ||
+        surah.name_ar.trim().length === 0
+      ) {
+        return { valid: false, reason: "sequence", surah: index + 1 };
+      }
+    }
+
+    return { valid: true };
+  }
+
   function validateVerses(verses, expectedAyahCount, expectedSurahNumber) {
     const expected = Number(expectedAyahCount);
     if (!Array.isArray(verses) || !Number.isInteger(expected) || expected < 1 || verses.length !== expected) {
@@ -38,5 +60,5 @@
     return { valid: true };
   }
 
-  root.IslamiyatQuranIntegrity = Object.freeze({ validateVerses });
+  root.IslamiyatQuranIntegrity = Object.freeze({ validateSurahCatalog, validateVerses });
 })(globalThis);
