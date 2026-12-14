@@ -32,4 +32,37 @@ assert.equal(
   "Blank Quran text must fail"
 );
 
-console.log("Quran integrity Surah/Ayah validation tests passed.");
+
+const validCatalog = Array.from({ length: 114 }, (_, index) => ({
+  surah_number: index + 1,
+  ayah_count: index === 0 ? 7 : 1,
+  name_ar: "سورة " + (index + 1)
+}));
+const validateCatalog = sandbox.IslamiyatQuranIntegrity.validateSurahCatalog;
+assert.equal(validateCatalog(validCatalog).valid, true, "A complete ordered 114-Surah catalog must pass");
+assert.equal(
+  validateCatalog(validCatalog.slice(0, 113)).reason,
+  "count",
+  "A missing Surah record must fail"
+);
+const duplicateCatalog = validCatalog.map((surah) => ({ ...surah }));
+duplicateCatalog[1].surah_number = 1;
+assert.equal(
+  validateCatalog(duplicateCatalog).reason,
+  "sequence",
+  "Duplicate Surah identifiers must fail"
+);
+const missingCatalog = validCatalog.map((surah) => ({ ...surah }));
+missingCatalog[1].surah_number = 3;
+assert.equal(
+  validateCatalog(missingCatalog).reason,
+  "sequence",
+  "Missing or out-of-order Surah identifiers must fail"
+);
+assert.equal(
+  validateCatalog(validCatalog.map((surah, index) => index === 4 ? { ...surah, name_ar: " " } : surah)).reason,
+  "sequence",
+  "A blank Surah name must fail"
+);
+
+console.log("Quran integrity Surah/Ayah/catalog validation tests passed.");
