@@ -1002,7 +1002,7 @@ const Islamiyat = {
 
         const allVerses = [];
         const pageSize = 1000;
-        for (let offset = 0; ; offset += pageSize) {
+        for (let offset = 0; ; ) {
           const { data, error } = await client
             .from("quran_verses")
             .select("surah_number,ayah_number,text_uthmani,juz_number,page_number,hizb_quarter,sajda")
@@ -1012,10 +1012,11 @@ const Islamiyat = {
           if (error) throw error;
           if (!Array.isArray(data) || data.length === 0) break;
           allVerses.push(...data);
+          offset += data.length;
           this.completeQuranSaveState.stage = "checking";
           this.completeQuranSaveState.checked = allVerses.length;
           this.updateCompleteQuranSaveUI();
-          if (data.length < pageSize) break;
+
         }
 
         const orderedSurahs = [...this.quranSurahs].sort(
@@ -1105,7 +1106,7 @@ const Islamiyat = {
 
         const allVerses = [];
         const pageSize = 1000;
-        for (let offset = 0; ; offset += pageSize) {
+        for (let offset = 0; ; ) {
           const { data, error } = await client
             .from("quran_verses")
             .select("surah_number,ayah_number,text_uthmani")
@@ -1116,10 +1117,11 @@ const Islamiyat = {
           if (error) throw error;
           if (!Array.isArray(data) || data.length === 0) break;
           allVerses.push(...data);
+          offset += data.length;
           status.textContent = this.language === "ar"
             ? "تم تحميل " + allVerses.length + " آية، جارٍ التحقق..."
             : allVerses.length + " verses loaded; verifying...";
-          if (data.length < pageSize) break;
+
         }
 
         const orderedSurahs = [...this.quranSurahs].sort(
@@ -1134,6 +1136,26 @@ const Islamiyat = {
           const number = Number(verse.surah_number);
           if (!grouped.has(number)) grouped.set(number, []);
           grouped.get(number).push(verse);
+        }
+
+        // Independently compare every exported verse with the bundled Tanzil Uthmani 1.1 reference.
+        const referenceResponse = await fetch("./quran-uthmani-1.1.txt");
+        if (!referenceResponse.ok) {
+          throw new Error("The independent Tanzil Uthmani 1.1 reference is unavailable.");
+        }
+        const referenceText = await referenceResponse.text();
+        const referenceCheck = window.IslamiyatQuranIntegrity?.compareVersesToReference(
+          allVerses,
+          orderedSurahs,
+          referenceText
+        );
+        if (!referenceCheck?.valid) {
+          throw new Error(
+            "Independent Quran reference comparison failed: " +
+            (referenceCheck?.reason || "reference validator unavailable") +
+            (referenceCheck?.surah ? " at Surah " + referenceCheck.surah : "") +
+            (referenceCheck?.ayah ? ", verse " + referenceCheck.ayah : "")
+          );
         }
 
         const output = [
