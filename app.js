@@ -19,6 +19,17 @@ const Islamiyat = {
 
   quranRequestId: 0,
 
+  fullQuranDownloadActive: false,
+
+  fullQuranDownloadStatus: "",
+
+  updateFullQuranDownloadUI() {
+    const button = document.querySelector(".quran-full-download-button");
+    const status = document.querySelector(".quran-full-download-status");
+    if (button) button.disabled = this.fullQuranDownloadActive;
+    if (status) status.textContent = this.fullQuranDownloadStatus;
+  },
+
   translations: {
 
     ar: {
@@ -807,6 +818,13 @@ const Islamiyat = {
     fullDownloadButton.textContent = this.language === "ar"
       ? "⬇ تنزيل القرآن الكريم كاملًا (114 سورة)"
       : "⬇ Download the complete Quran (114 Surahs)";
+    fullDownloadButton.disabled = this.fullQuranDownloadActive;
+
+    const fullDownloadStatus = document.createElement("p");
+    fullDownloadStatus.className = "quran-status quran-full-download-status";
+    fullDownloadStatus.setAttribute("role", "status");
+    fullDownloadStatus.setAttribute("aria-live", "polite");
+    fullDownloadStatus.textContent = this.fullQuranDownloadStatus;
 
     const details = document.createElement("div");
     details.className = "quran-surah-details";
@@ -823,6 +841,7 @@ const Islamiyat = {
       select,
       downloadButton,
       fullDownloadButton,
+      fullDownloadStatus,
       details,
       status,
       verses
@@ -832,17 +851,18 @@ const Islamiyat = {
 
 
     fullDownloadButton.addEventListener("click", async () => {
-      fullDownloadButton.disabled = true;
-      const originalLabel = fullDownloadButton.textContent;
-      status.textContent = this.language === "ar"
+      if (this.fullQuranDownloadActive) return;
+      this.fullQuranDownloadActive = true;
+      this.fullQuranDownloadStatus = this.language === "ar"
         ? "جارٍ تجهيز نص القرآن كاملًا والتحقق من ترتيب الآيات..."
         : "Preparing and verifying the complete Quran text...";
+      this.updateFullQuranDownloadUI();
       try {
         const client = window.supabaseClient;
         if (!client) throw new Error("Supabase client unavailable");
         const allVerses = [];
         const pageSize = 1000;
-        for (let offset = 0; ; offset += pageSize) {
+        for (let offset = 0; ; ) {
           const { data, error } = await client
             .from("quran_verses")
             .select("surah_number,ayah_number,text_uthmani")
@@ -852,10 +872,11 @@ const Islamiyat = {
           if (error) throw error;
           if (!Array.isArray(data) || data.length === 0) break;
           allVerses.push(...data);
-          status.textContent = this.language === "ar"
+          offset += data.length;
+          this.fullQuranDownloadStatus = this.language === "ar"
             ? "جارٍ تحميل الآيات والتحقق منها: " + allVerses.length
             : "Loading and verifying verses: " + allVerses.length;
-          if (data.length < pageSize) break;
+          this.updateFullQuranDownloadUI();
         }
 
         const orderedSurahs = [...this.quranSurahs].sort(
@@ -903,17 +924,19 @@ const Islamiyat = {
         link.click();
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
-        status.textContent = this.language === "ar"
+        this.fullQuranDownloadStatus = this.language === "ar"
           ? "تم تجهيز القرآن كاملًا وبدأ التنزيل. افتح مجلد التنزيلات في هاتفك."
           : "The complete Quran download has started. Check your Downloads folder.";
+        this.updateFullQuranDownloadUI();
       } catch (error) {
         console.error("Complete Quran download failed:", error);
-        status.textContent = this.language === "ar"
+        this.fullQuranDownloadStatus = this.language === "ar"
           ? "لم يكتمل التنزيل حفاظًا على صحة النص. تحقق من اتصال الإنترنت وقاعدة البيانات ثم أعد المحاولة."
           : "Download stopped to protect Quran accuracy. Check the connection and database, then retry.";
+        this.updateFullQuranDownloadUI();
       } finally {
-        fullDownloadButton.disabled = false;
-        fullDownloadButton.textContent = originalLabel;
+        this.fullQuranDownloadActive = false;
+        this.updateFullQuranDownloadUI();
       }
     });
 
