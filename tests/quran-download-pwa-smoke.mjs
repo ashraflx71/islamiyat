@@ -11,6 +11,9 @@ assert.match(supabaseConfig, /currentOrder \+ "," \+ nextOrder/, "Multiple order
 assert.match(app, /تنزيل السورة المحددة وحفظها دون إنترنت/, "The selected-Surah offline save control must be clearly labelled");
 assert.match(app, /quran-full-download-button/, "A separate complete-Quran download action must be available");
 assert.match(app, /\.range\(offset, offset \+ pageSize - 1\)/, "The complete Quran must be fetched in bounded pages");
+assert.equal((app.match(/offset \+= data\.length/g) || []).length, 2, "Both full-Quran retrieval paths must advance by the actual returned row count");
+assert.doesNotMatch(app, /if \(data\.length < pageSize\) break;/, "A short Supabase page must not terminate pagination before all rows are retrieved");
+assert.match(app, /compareVersesToReference\([\s\S]*?allVerses[\s\S]*?referenceText/, "The downloadable Quran must be checked against the independent Tanzil reference before export");
 assert.match(app, /orderedSurahs\.length !== 114 \|\| allVerses\.length !== 6236/, "The complete download must verify the expected Quran record counts");
 assert.match(app, /IslamiyatQuranIntegrity\?\.validateVerses/, "Every Surah must pass Quran text integrity validation before export");
 assert.match(app, /islamiyat-holy-quran-complete-114-surahs\.txt/, "The complete Quran export must have a clear filename");
