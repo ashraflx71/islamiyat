@@ -882,8 +882,14 @@ const Islamiyat = {
         const orderedSurahs = [...this.quranSurahs].sort(
           (a, b) => Number(a.surah_number) - Number(b.surah_number)
         );
-        if (orderedSurahs.length !== 114 || allVerses.length !== 6236) {
-          throw new Error("Unexpected Quran record count: " + allVerses.length);
+        const catalogIntegrity = window.IslamiyatQuranIntegrity?.validateSurahCatalog(
+          orderedSurahs
+        );
+        if (!catalogIntegrity?.valid) {
+          throw new Error("Quran Surah catalog integrity check failed");
+        }
+        if (allVerses.length !== 6236) {
+          throw new Error("Unexpected Quran verse count: " + allVerses.length);
         }
 
         const grouped = new Map();
