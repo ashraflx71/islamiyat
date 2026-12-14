@@ -10,7 +10,12 @@ const supabaseConfig = readFileSync(new URL("../supabase-config.js", import.meta
 assert.match(supabaseConfig, /currentOrder \+ "," \+ nextOrder/, "Multiple order clauses must be preserved for stable Quran pagination");
 assert.match(app, /تنزيل السورة المحددة وحفظها دون إنترنت/, "The selected-Surah offline save control must be clearly labelled");
 assert.match(app, /quran-full-download-button/, "A separate complete-Quran download action must be available");
-assert.match(app, /\.range\(offset, offset \+ pageSize - 1\)/, "The complete Quran must be fetched in bounded pages");
+assert.equal((app.match(/\.eq\("surah_number", surahNumber\)\s*\.gt\("ayah_number", lastAyahNumber\)/g) || []).length, 2, "Both complete-Quran retrieval paths must isolate each Surah and continue after the last returned Ayah");
+assert.equal((app.match(/\.gt\("ayah_number", lastAyahNumber\)/g) || []).length, 2, "Both retrieval paths must use the last returned Ayah as a keyset cursor");
+assert.equal((app.match(/\.range\(0, pageSize - 1\)/g) || []).length, 2, "Both keyset retrieval paths must request bounded pages from the start of each remaining range");
+assert.doesNotMatch(app, /offset \+= data\.length|\.range\(offset,/, "Pagination must not use offsets that can overlap or skip rows when the API caps returned page size");
+assert.equal((app.match(/nextLastAyahNumber <= lastAyahNumber/g) || []).length, 2, "Both pagination loops must fail closed if the keyset cursor does not advance");
+assert.match(app, /compareVersesToReference\([\s\S]*?allVerses[\s\S]*?referenceText/, "The downloadable Quran must be checked against the independent Tanzil reference before export");
 assert.match(app, /orderedSurahs\.length !== 114 \|\| allVerses\.length !== 6236/, "The complete download must verify the expected Quran record counts");
 assert.match(app, /IslamiyatQuranIntegrity\?\.validateVerses/, "Every Surah must pass Quran text integrity validation before export");
 assert.match(app, /islamiyat-holy-quran-complete-114-surahs\.txt/, "The complete Quran export must have a clear filename");
