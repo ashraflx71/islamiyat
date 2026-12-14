@@ -84,7 +84,9 @@ test("pause callback cancels pending retry and shows manual recovery for a media
     const window = { clearTimeout(id) { cleared.push(id); } };
     const isCurrentMediaSource = () => true;
     const showManualRetryMessage = () => { manualMessages += 1; };
-    const run = new Function("audio", "window", "isCurrentMediaSource", "showManualRetryMessage", `
+    const highlight = { activeIndex: 4 };
+    const updateVerseHighlight = index => { highlight.activeIndex = index; };
+    const run = new Function("audio", "window", "isCurrentMediaSource", "showManualRetryMessage", "updateVerseHighlight", `
       let userPaused = false;
       let retryTimer = 77;
       let retryScheduled = true;
@@ -94,7 +96,8 @@ test("pause callback cancels pending retry and shows manual recovery for a media
       return { userPaused, retryTimer, retryScheduled };
     `);
     return {
-      state: run(audio, window, isCurrentMediaSource, showManualRetryMessage),
+      state: run(audio, window, isCurrentMediaSource, showManualRetryMessage, updateVerseHighlight),
+      highlight,
       cleared,
       manualMessages
     };
@@ -108,6 +111,7 @@ test("pause callback cancels pending retry and shows manual recovery for a media
   });
   assert.deepEqual(mediaFailure.cleared, [77]);
   assert.equal(mediaFailure.manualMessages, 1);
+  assert.equal(mediaFailure.highlight.activeIndex, -1, "media-error pause must clear the active verse highlight");
 
   const userPause = executePause(null);
   assert.deepEqual(userPause.state, {
@@ -117,6 +121,7 @@ test("pause callback cancels pending retry and shows manual recovery for a media
   });
   assert.deepEqual(userPause.cleared, [77]);
   assert.equal(userPause.manualMessages, 0);
+  assert.equal(userPause.highlight.activeIndex, -1, "native Pause must clear the active verse highlight");
 });
 
 
@@ -281,4 +286,71 @@ test("ended events from a stale audio source cannot advance the Quran", () => {
 
   handler.call({ quranAudioIndex: 12, quranAudioVerses: Array(286) });
   assert.equal(playCalls, 0);
+});
+
+
+test("native Play restores the active verse highlight in the real event handler", () => {
+  const marker = 'audio.addEventListener("play", () => {';
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, "native Play listener exists");
+  const bodyStart = start + marker.length;
+  const end = app.indexOf("\n    });", bodyStart);
+  assert.notEqual(end, -1, "native Play listener has a bounded end");
+  const handlerBody = app.slice(bodyStart, end);
+  let registered;
+  const audio = {
+    paused: false,
+    addEventListener(name, callback) {
+      if (name === "play") registered = callback;
+    }
+  };
+  const highlights = [];
+  const updateVerseHighlight = index => highlights.push(index);
+  const isCurrentMediaSource = () => true;
+  const context = { quranAudioIndex: 6 };
+  new Function("audio", "isCurrentMediaSource", "updateVerseHighlight", `
+    let userPaused = true;
+    audio.addEventListener("play", () => {
+      ${handlerBody}
+    });
+  `).call(context, audio, isCurrentMediaSource, updateVerseHighlight);
+  assert.equal(typeof registered, "function");
+  registered();
+  assert.deepEqual(highlights, [6], "native Play must highlight the current verse");
+});
+
+
+test("finishing the final verse clears its active highlight", () => {
+  const marker = 'audio.addEventListener("ended", () => {';
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, "ended listener exists");
+  const bodyStart = start + marker.length;
+  const end = app.indexOf("\n    });", bodyStart);
+  assert.notEqual(end, -1, "ended listener has a bounded end");
+  const handlerBody = app.slice(bodyStart, end);
+  const highlights = [];
+  let playCalls = 0;
+  const nowPlaying = { textContent: "" };
+  const makeHandler = new Function(
+    "isCurrentMediaSource", "playAt", "nowPlaying", "language", "updateVerseHighlight",
+    `return function() { ${handlerBody} };`
+  );
+  const handler = makeHandler(
+    () => true,
+    () => { playCalls += 1; },
+    nowPlaying,
+    "ar",
+    index => highlights.push(index)
+  );
+  const player = {
+    language: "ar",
+    quranAudioIndex: 1,
+    quranAudioVerses: [{ ayah_number: 1 }, { ayah_number: 2 }]
+  };
+
+  handler.call(player);
+
+  assert.deepEqual(highlights, [-1], "the final verse highlight must be cleared");
+  assert.equal(playCalls, 0, "finishing the final verse must not advance playback");
+  assert.equal(nowPlaying.textContent, "انتهت تلاوة السورة.");
 });

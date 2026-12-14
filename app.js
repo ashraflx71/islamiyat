@@ -1294,6 +1294,14 @@ const Islamiyat = {
     nowPlaying.textContent = this.language === "ar" ? "اختر آية للاستماع أو ابدأ التلاوة." : "Choose a verse or start recitation.";
 
     const pad = value => String(value).padStart(3, "0");
+    const updateVerseHighlight = activeIndex => {
+      verseContainer.querySelectorAll(".quran-verse-item").forEach((item, itemIndex) => {
+        const active = itemIndex === activeIndex;
+        item.classList.toggle("is-playing", active);
+        const button = item.querySelector(".quran-verse-play");
+        if (button) button.setAttribute("aria-pressed", String(active));
+      });
+    };
     let retryScheduled = false;
     let retryTimer = null;
     let activeRetryCount = 0;
@@ -1383,11 +1391,7 @@ const Islamiyat = {
       nowPlaying.textContent = this.language === "ar"
         ? `يُتلى الآن: الآية ${verse.ayah_number} — مشاري العفاسي`
         : `Now playing: verse ${verse.ayah_number} — Mishary Alafasy`;
-      verseContainer.querySelectorAll(".quran-verse-item").forEach((item, itemIndex) => {
-        item.classList.toggle("is-playing", itemIndex === index);
-        const button = item.querySelector(".quran-verse-play");
-        if (button) button.setAttribute("aria-pressed", String(itemIndex === index));
-      });
+      updateVerseHighlight(index);
       const active = verseContainer.children[index];
       if (active) active.scrollIntoView({ behavior: "smooth", block: "nearest" });
       audio.load();
@@ -1414,7 +1418,10 @@ const Islamiyat = {
 
     audio.addEventListener("play", () => {
       // A native Play action is an explicit request to resume the current source.
-      if (isCurrentMediaSource() && !audio.paused) userPaused = false;
+      if (isCurrentMediaSource() && !audio.paused) {
+        userPaused = false;
+        updateVerseHighlight(this.quranAudioIndex);
+      }
     });
 
     audio.addEventListener("playing", () => {
@@ -1435,6 +1442,7 @@ const Islamiyat = {
     audio.addEventListener("pause", () => {
       // Ignore pauses from a previous source or an ended verse.
       if (!isCurrentMediaSource() || audio.ended) return;
+      updateVerseHighlight(-1);
 
       // A media error may itself pause the element. Cancel any queued retry
       // and offer manual recovery instead of leaving a stale retry message.
@@ -1475,6 +1483,7 @@ const Islamiyat = {
       if (this.quranAudioIndex < this.quranAudioVerses.length - 1) {
         playAt(this.quranAudioIndex + 1);
       } else {
+        updateVerseHighlight(-1);
         nowPlaying.textContent = this.language === "ar" ? "انتهت تلاوة السورة." : "Surah recitation finished.";
       }
     });
