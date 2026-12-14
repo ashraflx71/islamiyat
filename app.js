@@ -899,7 +899,8 @@ const Islamiyat = {
           const versesForSurah = grouped.get(number) || [];
           const integrity = window.IslamiyatQuranIntegrity?.validateVerses(
             versesForSurah,
-            surahInfo.ayah_count
+            surahInfo.ayah_count,
+            number
           );
           if (!integrity?.valid) {
             throw new Error("Quran integrity check failed for surah " + number);
