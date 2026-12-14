@@ -1027,9 +1027,9 @@ const Islamiyat = {
             }
             allVerses.push(...data);
             lastAyahNumber = nextLastAyahNumber;
-          this.completeQuranSaveState.stage = "checking";
-          this.completeQuranSaveState.checked = allVerses.length;
-          this.updateCompleteQuranSaveUI();
+            this.completeQuranSaveState.stage = "checking";
+            this.completeQuranSaveState.checked = allVerses.length;
+            this.updateCompleteQuranSaveUI();
           }
         }
         if (
@@ -1141,9 +1141,9 @@ const Islamiyat = {
             }
             allVerses.push(...data);
             lastAyahNumber = nextLastAyahNumber;
-          status.textContent = this.language === "ar"
-            ? "تم تحميل " + allVerses.length + " آية، جارٍ التحقق..."
-            : allVerses.length + " verses loaded; verifying...";
+            status.textContent = this.language === "ar"
+              ? "تم تحميل " + allVerses.length + " آية، جارٍ التحقق..."
+              : allVerses.length + " verses loaded; verifying...";
           }
         }
         if (orderedSurahs.length !== 114 || allVerses.length !== 6236) {
