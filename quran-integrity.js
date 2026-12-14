@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  function validateVerses(verses, expectedAyahCount) {
+  function validateVerses(verses, expectedAyahCount, expectedSurahNumber) {
     const expected = Number(expectedAyahCount);
     if (!Array.isArray(verses) || !Number.isInteger(expected) || expected < 1 || verses.length !== expected) {
       return {
@@ -16,6 +16,12 @@
       const verse = verses[index];
       if (!verse || Number(verse.ayah_number) !== index + 1) {
         return { valid: false, reason: "sequence", ayah: index + 1 };
+      }
+      if (
+        expectedSurahNumber !== undefined &&
+        Number(verse.surah_number) !== Number(expectedSurahNumber)
+      ) {
+        return { valid: false, reason: "surah", ayah: index + 1 };
       }
 
       const text = verse.text_uthmani;
