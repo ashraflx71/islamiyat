@@ -84,7 +84,7 @@ test("HTML loads local data client without external SDK CDN dependencies", () =>
   assert.match(html, /style\.css\?v=\d{8}-[a-z0-9-]+/);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2/);
   assert.doesNotMatch(html, /unpkg\.com\/@supabase\/supabase-js@2/);
-  assert.ok(html.indexOf('await loadScript("offline-storage.js?v=20261211-complete-quran-isolated-v3")') < html.indexOf('await loadScript("app.js?v=20261212-quran-audio-refresh-v4")'));
+  assert.ok(html.indexOf('await loadScript("offline-storage.js?v=20261211-complete-quran-isolated-v3")') < html.indexOf('await loadScript("app.js?v=20261215-quran-export-state-v1")'));
   assert.match(html, /<script src="\.\/pwa\.js\?v=\d{8}-[a-z0-9-]+" defer><\/script>/);
   assert.doesNotMatch(html, /loadScript\("pwa\.js/);
   assert.doesNotMatch(html, /document\.write\(/);

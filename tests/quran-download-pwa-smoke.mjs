@@ -49,6 +49,13 @@ const normalizeCacheUrl = (value) => {
   const url = new URL(value, "https://islamiyat.example/");
   return "./" + url.pathname.replace(/^\/+/, "") + url.search;
 };
+const appScriptUrl = html.match(/loadScript\("(app\.js\?[^"]+)"\)/)?.[1];
+assert.ok(appScriptUrl, "The homepage must load the current versioned application script");
+const expectedAppScript = normalizeCacheUrl(appScriptUrl);
+assert.ok(
+  coreFiles.some((path) => normalizeCacheUrl(path) === expectedAppScript),
+  "The service worker must precache the exact application script URL used by the homepage"
+);
 const expectedStylesheet = normalizeCacheUrl(stylesheetUrl);
 assert.ok(
   coreFiles.some((path) => normalizeCacheUrl(path) === expectedStylesheet),
