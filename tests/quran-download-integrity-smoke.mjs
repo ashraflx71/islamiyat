@@ -66,3 +66,15 @@ assert.equal(
 );
 
 console.log("Quran integrity Surah/Ayah/catalog validation tests passed.");
+
+const appSource = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+assert.match(
+  appSource,
+  /validateSurahCatalog\(\s*this\.quranSurahs\s*\)/,
+  "The original catalog must be validated before any sorting can hide an order defect"
+);
+assert.match(
+  appSource,
+  /if \(!catalogIntegrity\?\.valid\)\s*\{[\s\S]*?throw new Error\("Quran Surah catalog integrity check failed"\);\s*\}[\s\S]*?const orderedSurahs = \[\.\.\.this\.quranSurahs\];/,
+  "The download must fail closed before preparing the ordered output"
+);
