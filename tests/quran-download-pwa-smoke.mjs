@@ -42,6 +42,11 @@ assert.match(pwa, /showManualSteps/, "Manual installation instructions must rema
 const stylesheetUrl = html.match(/href="([^"]*style\.css\?[^\"]+)"/)?.[1];
 assert.ok(stylesheetUrl, "The homepage must load a versioned main stylesheet");
 
+const cacheName = sw.match(/const CACHE_NAME = "([^"]+)"/)?.[1];
+assert.ok(cacheName, "The service worker must declare its active cache version");
+const requiredCacheName = app.match(/requiredOfflineShellCache: "([^"]+)"/)?.[1];
+assert.equal(requiredCacheName, cacheName, "Offline-save readiness must compare against the exact active service-worker cache name");
+
 const coreFilesMatch = sw.match(/const CORE_FILES = \[([\s\S]*?)\];/);
 assert.ok(coreFilesMatch, "The service worker must declare its required app-shell files");
 const coreFiles = [...coreFilesMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
