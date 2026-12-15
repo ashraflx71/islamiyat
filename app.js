@@ -19,6 +19,10 @@ const Islamiyat = {
 
   quranRequestId: 0,
 
+  // Keep complete text-export state outside DOM controls so language rerenders
+  // cannot lose progress or permit a second concurrent export.
+  fullQuranDownloadState: { inProgress: false, message: "" },
+
   quranAudio: null,
   quranAudioVerses: [],
   quranAudioIndex: -1,
@@ -868,6 +872,13 @@ const Islamiyat = {
     if (status) status.textContent = this.getCompleteQuranSaveMessage();
   },
 
+  updateFullQuranDownloadUI() {
+    const button = document.querySelector(".quran-full-download-button");
+    const status = document.querySelector(".quran-full-download-status");
+    if (button) button.disabled = this.fullQuranDownloadState.inProgress;
+    if (status) status.textContent = this.fullQuranDownloadState.message;
+  },
+
   renderQuranBrowser(container, surahs, selectedNumber) {
     const t = this.translations[this.language];
 
@@ -924,6 +935,13 @@ const Islamiyat = {
     fullDownloadButton.textContent = this.language === "ar"
       ? "⬇ تنزيل القرآن الكريم كاملًا (114 سورة)"
       : "⬇ Download the complete Quran (114 Surahs)";
+    fullDownloadButton.disabled = this.fullQuranDownloadState.inProgress;
+
+    const fullDownloadStatus = document.createElement("p");
+    fullDownloadStatus.className = "quran-status quran-full-download-status";
+    fullDownloadStatus.setAttribute("role", "status");
+    fullDownloadStatus.setAttribute("aria-live", "polite");
+    fullDownloadStatus.textContent = this.fullQuranDownloadState.message;
 
     const fullOfflineButton = document.createElement("button");
     fullOfflineButton.type = "button";
@@ -976,6 +994,7 @@ const Islamiyat = {
       fullOfflineStatus,
       sourceCredit,
       fullDownloadButton,
+      fullDownloadStatus,
       details,
       status,
       audioControls,
@@ -1105,11 +1124,12 @@ const Islamiyat = {
     });
 
     fullDownloadButton.addEventListener("click", async () => {
-      fullDownloadButton.disabled = true;
-      const originalLabel = fullDownloadButton.textContent;
-      status.textContent = this.language === "ar"
+      if (this.fullQuranDownloadState.inProgress) return;
+      this.fullQuranDownloadState.inProgress = true;
+      this.fullQuranDownloadState.message = this.language === "ar"
         ? "جارٍ تنزيل الآيات والتحقق من سلامة النص القرآني..."
         : "Downloading verses and verifying Quran text integrity...";
+      this.updateFullQuranDownloadUI();
       try {
         const client = window.supabaseClient;
         if (!client) throw new Error("Supabase client unavailable");
@@ -1141,9 +1161,10 @@ const Islamiyat = {
             }
             allVerses.push(...data);
             lastAyahNumber = nextLastAyahNumber;
-            status.textContent = this.language === "ar"
+            this.fullQuranDownloadState.message = this.language === "ar"
               ? "تم تحميل " + allVerses.length + " آية، جارٍ التحقق..."
               : allVerses.length + " verses loaded; verifying...";
+            this.updateFullQuranDownloadUI();
           }
         }
         if (orderedSurahs.length !== 114 || allVerses.length !== 6236) {
@@ -1214,17 +1235,19 @@ const Islamiyat = {
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
 
-        status.textContent = this.language === "ar"
+        this.fullQuranDownloadState.message = this.language === "ar"
           ? "تم التحقق من القرآن كاملًا وبدأ تنزيل الملف. ستجده في مجلد التنزيلات."
           : "The complete Quran was verified and the download started. Check your Downloads folder.";
+        this.updateFullQuranDownloadUI();
       } catch (error) {
         console.error("Complete Quran download failed:", error);
-        status.textContent = this.language === "ar"
+        this.fullQuranDownloadState.message = this.language === "ar"
           ? "توقف التنزيل حفاظًا على صحة النص القرآني. تحقق من الاتصال وقاعدة البيانات ثم أعد المحاولة."
           : "Download stopped to protect Quran accuracy. Check the connection and database, then retry.";
+        this.updateFullQuranDownloadUI();
       } finally {
-        fullDownloadButton.disabled = false;
-        fullDownloadButton.textContent = originalLabel;
+        this.fullQuranDownloadState.inProgress = false;
+        this.updateFullQuranDownloadUI();
       }
     });
 
