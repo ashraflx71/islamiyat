@@ -18,7 +18,7 @@ const fullDownloadHandler = app.match(/fullDownloadButton\.addEventListener\("cl
 assert.ok(fullDownloadHandler, "The complete Quran export handler must exist");
 assert.match(fullDownloadHandler, /if \(this\.fullQuranDownloadState\.inProgress\) return/, "Concurrent complete exports must be prevented across rerenders");
 assert.doesNotMatch(fullDownloadHandler, /status\.textContent/, "Complete export feedback must not overwrite the selected-Surah loading status");
-assert.match(fullDownloadHandler, /finally \{[\\s\\S]*?fullQuranDownloadState\.inProgress = false[\\s\\S]*?updateFullQuranDownloadUI\(\)/, "The persistent export state must be released and reflected in the current controls");
+assert.match(fullDownloadHandler, /finally \{[\s\S]*?fullQuranDownloadState\.inProgress = false[\s\S]*?updateFullQuranDownloadUI\(\)/, "The persistent export state must be released and reflected in the current controls");
 assert.equal((app.match(/\.eq\("surah_number", surahNumber\)\s*\.gt\("ayah_number", lastAyahNumber\)/g) || []).length, 2, "Both complete-Quran retrieval paths must isolate each Surah and continue after the last returned Ayah");
 assert.equal((app.match(/\.gt\("ayah_number", lastAyahNumber\)/g) || []).length, 2, "Both retrieval paths must use the last returned Ayah as a keyset cursor");
 assert.equal((app.match(/\.range\(0, pageSize - 1\)/g) || []).length, 2, "Both keyset retrieval paths must request bounded pages from the start of each remaining range");
