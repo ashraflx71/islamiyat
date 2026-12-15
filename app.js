@@ -879,15 +879,15 @@ const Islamiyat = {
           this.updateFullQuranDownloadUI();
         }
 
-        const orderedSurahs = [...this.quranSurahs].sort(
-          (a, b) => Number(a.surah_number) - Number(b.surah_number)
-        );
+        // Validate the original catalog order before using it. Sorting first would
+        // hide an out-of-order source catalog and defeat the fail-closed integrity check.
         const catalogIntegrity = window.IslamiyatQuranIntegrity?.validateSurahCatalog(
-          orderedSurahs
+          this.quranSurahs
         );
         if (!catalogIntegrity?.valid) {
           throw new Error("Quran Surah catalog integrity check failed");
         }
+        const orderedSurahs = [...this.quranSurahs];
         if (allVerses.length !== 6236) {
           throw new Error("Unexpected Quran verse count: " + allVerses.length);
         }
