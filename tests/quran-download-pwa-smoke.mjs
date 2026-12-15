@@ -10,6 +10,15 @@ const supabaseConfig = readFileSync(new URL("../supabase-config.js", import.meta
 assert.match(supabaseConfig, /currentOrder \+ "," \+ nextOrder/, "Multiple order clauses must be preserved for stable Quran pagination");
 assert.match(app, /تنزيل السورة المحددة وحفظها دون إنترنت/, "The selected-Surah offline save control must be clearly labelled");
 assert.match(app, /quran-full-download-button/, "A separate complete-Quran download action must be available");
+assert.match(app, /fullQuranDownloadState: \{ inProgress: false, message: "" \}/, "Complete text-export state must live outside rendered controls");
+assert.match(app, /updateFullQuranDownloadUI\(\)[\s\S]*?\.quran-full-download-button[\s\S]*?\.quran-full-download-status/, "The export UI must reconnect to replacement controls after a language rerender");
+assert.match(app, /fullDownloadButton\.disabled = this\.fullQuranDownloadState\.inProgress/, "A rerendered export button must remain disabled while an export is active");
+assert.match(app, /quran-full-download-status[\s\S]*?aria-live/, "Complete export progress must have its own accessible status element");
+const fullDownloadHandler = app.match(/fullDownloadButton\.addEventListener\("click", async \(\) => \{[\s\S]*?\n    \}\);/)?.[0];
+assert.ok(fullDownloadHandler, "The complete Quran export handler must exist");
+assert.match(fullDownloadHandler, /if \(this\.fullQuranDownloadState\.inProgress\) return/, "Concurrent complete exports must be prevented across rerenders");
+assert.doesNotMatch(fullDownloadHandler, /status\.textContent/, "Complete export feedback must not overwrite the selected-Surah loading status");
+assert.match(fullDownloadHandler, /finally \{[\s\S]*?fullQuranDownloadState\.inProgress = false[\s\S]*?updateFullQuranDownloadUI\(\)/, "The persistent export state must be released and reflected in the current controls");
 assert.equal((app.match(/\.eq\("surah_number", surahNumber\)\s*\.gt\("ayah_number", lastAyahNumber\)/g) || []).length, 2, "Both complete-Quran retrieval paths must isolate each Surah and continue after the last returned Ayah");
 assert.equal((app.match(/\.gt\("ayah_number", lastAyahNumber\)/g) || []).length, 2, "Both retrieval paths must use the last returned Ayah as a keyset cursor");
 assert.equal((app.match(/\.range\(0, pageSize - 1\)/g) || []).length, 2, "Both keyset retrieval paths must request bounded pages from the start of each remaining range");
