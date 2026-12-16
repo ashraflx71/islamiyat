@@ -17,11 +17,16 @@
     library: ["article"]
   };
 
+  const PAGE_SIZE = 200;      // rows fetched per request
+  const RENDER_STEP = 30;     // entries rendered per "show more"
+  const SEARCH_DELAY = 200;   // debounce in ms
+
   const labels = {
     ar: {
       search: "ابحث داخل هذه المكتبة...",
       searchLabel: "البحث داخل المكتبة",
       count: "مادة",
+      more: "عرض المزيد",
       noItems: "لا يوجد محتوى منشور في هذا القسم حاليًا. ستظهر المواد بعد مراجعة مصادرها واعتمادها.",
       noResults: "لا توجد نتائج تطابق عبارة البحث.",
       loadError: "تعذر تحميل المكتبة حاليًا. يرجى المحاولة لاحقًا.",
@@ -49,6 +54,7 @@
       search: "Search this library...",
       searchLabel: "Search this library",
       count: "items",
+      more: "Show more",
       noItems: "No published content is available in this section yet. Items will appear after source review and approval.",
       noResults: "No results match your search.",
       loadError: "The library could not be loaded. Please try again later.",
@@ -74,8 +80,9 @@
     }
   };
 
+  // "reference" is intentionally NOT here: it is shown once, in the source block.
   const detailKeys = [
-    "narrator", "reference", "explanation", "meaning", "timing",
+    "narrator", "explanation", "meaning", "timing",
     "author", "book_title", "description", "surah", "ayah", "tafsir_source"
   ];
 
@@ -182,7 +189,8 @@
     if (body.childNodes.length) article.appendChild(body);
 
     const reference = typeof content.reference === "string" ? content.reference.trim() : "";
-    if (item.source_name || reference || (typeof item.source_url === "string" && /^https:\/\//i.test(item.source_url))) {
+    const hasLink = typeof item.source_url === "string" && /^https:\/\//i.test(item.source_url);
+    if (item.source_name || reference || hasLink) {
       const source = document.createElement("div");
       source.className = "content-source";
       if (item.source_name) {
@@ -197,7 +205,7 @@
         citation.textContent = reference;
         source.appendChild(citation);
       }
-      if (typeof item.source_url === "string" && /^https:\/\//i.test(item.source_url)) {
+      if (hasLink) {
         const link = document.createElement("a");
         link.href = item.source_url;
         link.target = "_blank";
@@ -211,43 +219,84 @@
     return article;
   }
 
-  function searchableText(item) {
-    return [
-      item.title,
-      item.title_en,
-      item.summary,
-      item.summary_en,
-      item.source_name,
-      JSON.stringify(item.content || {})
-    ].filter(Boolean).join(" ").toLocaleLowerCase();
+  /* ---------- Search ---------- */
+
+  // Removes tashkeel/tatweel and unifies alef, yaa and taa marbuta forms.
+  function normalizeText(value) {
+    return String(value)
+      .toLocaleLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
-  // Combine the two published justice-and-excellence entries into one visitor-facing article.
-  // Both records cite the same Quranic passage; all distinct educational paragraphs are retained.
+  // Collects only string VALUES (not JSON keys or punctuation).
+  function collectStrings(value, out, depth) {
+    if (depth > 6 || value == null) return;
+    if (typeof value === "string") {
+      out.push(value);
+    } else if (Array.isArray(value)) {
+      value.forEach(entry => collectStrings(entry, out, depth + 1));
+    } else if (typeof value === "object") {
+      Object.values(value).forEach(entry => collectStrings(entry, out, depth + 1));
+    }
+  }
+
+  const searchCache = new WeakMap();
+
+  function searchableText(item) {
+    let cached = searchCache.get(item);
+    if (cached !== undefined) return cached;
+    const parts = [item.title, item.title_en, item.summary, item.summary_en, item.source_name];
+    collectStrings(item.content, parts, 0);
+    cached = normalizeText(parts.filter(Boolean).join(" "));
+    searchCache.set(item, cached);
+    return cached;
+  }
+
+  /* ---------- Merge of the two "justice and excellence" articles ---------- */
+
+  // Combine the published justice-and-excellence entries into one visitor-facing article.
+  // Both records cite the same Quranic passage; all distinct paragraphs are retained (Arabic and English).
   function mergeJusticeArticles(items) {
     const isJusticeArticle = item => item.content_type === "article" &&
-      /العدل\s*والإحسان|العدل والإحسان/.test([item.title, item.summary].filter(Boolean).join(" "));
+      /العدل\s*و\s*ال[إا]حسان/.test([item.title, item.summary].filter(Boolean).join(" "));
     const matches = items.filter(isJusticeArticle);
     if (matches.length < 2) return items;
-    const primary = matches.find(item => item.slug === "article-justice-and-kindness") || matches[0];
+
+    const primary = matches[0];
     const mergedContent = { ...(primary.content && typeof primary.content === "object" ? primary.content : {}) };
-    const paragraphs = [];
-    matches.forEach(item => {
-      const values = item.content && Array.isArray(item.content.paragraphs) ? item.content.paragraphs : [];
-      values.forEach(paragraph => {
-        if (typeof paragraph === "string" && paragraph.trim() && !paragraphs.includes(paragraph.trim())) {
-          paragraphs.push(paragraph.trim());
-        }
+
+    const collectParagraphs = key => {
+      const result = [];
+      matches.forEach(item => {
+        const values = item.content && Array.isArray(item.content[key]) ? item.content[key] : [];
+        values.forEach(paragraph => {
+          if (typeof paragraph === "string" && paragraph.trim() && !result.includes(paragraph.trim())) {
+            result.push(paragraph.trim());
+          }
+        });
       });
-    });
-    mergedContent.paragraphs = paragraphs;
+      return result;
+    };
+
+    mergedContent.paragraphs = collectParagraphs("paragraphs");
+    const englishParagraphs = collectParagraphs("paragraphs_en");
+    if (englishParagraphs.length) mergedContent.paragraphs_en = englishParagraphs;
     mergedContent.reference = "سورة النحل، الآية 90";
+
     const merged = {
       ...primary,
       title: "العدل والإحسان في الحياة اليومية",
       summary: "معنى العدل والإحسان وتطبيقاتهما في البيت والعمل والمعاملات، في ضوء الآية 90 من سورة النحل.",
+      title_en: "Justice and Excellence in Daily Life",
+      summary_en: "The meaning of justice and excellence (ihsan) and how they apply at home, at work and in dealings, in light of Surah An-Nahl, verse 90.",
       content: mergedContent
     };
+
     const ids = new Set(matches.map(item => item.id));
     const firstIndex = items.findIndex(item => ids.has(item.id));
     const result = items.filter(item => !ids.has(item.id));
@@ -255,10 +304,12 @@
     return result;
   }
 
+  /* ---------- Rendering ---------- */
+
   function renderState(state) {
     const lang = language();
     const t = labels[lang];
-    const query = state.query.trim().toLocaleLowerCase();
+    const query = normalizeText(state.query);
     const matches = state.items.filter(item => !query || searchableText(item).includes(query));
 
     state.results.replaceChildren();
@@ -267,7 +318,18 @@
     } else if (!matches.length) {
       addText(state.results, "p", t.noResults, "content-empty");
     } else {
-      matches.forEach(item => state.results.appendChild(renderEntry(item, t, lang)));
+      matches.slice(0, state.limit).forEach(item => state.results.appendChild(renderEntry(item, t, lang)));
+      if (matches.length > state.limit) {
+        const more = document.createElement("button");
+        more.type = "button";
+        more.className = "content-library-more";
+        more.textContent = t.more;
+        more.addEventListener("click", () => {
+          state.limit += RENDER_STEP;
+          renderState(state);
+        });
+        state.results.appendChild(more);
+      }
     }
     state.count.textContent = matches.length + " / " + state.items.length + " " + t.count;
     state.input.placeholder = t.search;
@@ -279,6 +341,7 @@
     let state = libraryStates.find(entry => entry.container === container);
     if (state) {
       state.items = items;
+      state.limit = RENDER_STEP;
       renderState(state);
       return;
     }
@@ -300,11 +363,15 @@
     tools.append(input, count);
     container.replaceChildren(tools, results);
 
-    state = { container, items, input, count, results, query: "" };
+    state = { container, items, input, count, results, query: "", limit: RENDER_STEP, timer: null };
     libraryStates.push(state);
     input.addEventListener("input", () => {
-      state.query = input.value;
-      renderState(state);
+      clearTimeout(state.timer);
+      state.timer = setTimeout(() => {
+        state.query = input.value;
+        state.limit = RENDER_STEP;
+        renderState(state);
+      }, SEARCH_DELAY);
     });
     renderState(state);
   }
@@ -318,6 +385,8 @@
       }
     });
   }
+
+  /* ---------- Loading ---------- */
 
   async function load() {
     const client = window.supabaseClient;
@@ -349,19 +418,20 @@
       const categoriesPromise = client.from("categories").select("id,slug").eq("is_active", true);
       const itemsPromise = (async () => {
         const allItems = [];
-        const pageSize = 200;
         let from = 0;
         while (true) {
+          // Secondary order by id keeps pagination stable when published_at ties.
           const { data, error } = await client.from("content_items")
             .select("id,category_id,content_type,title,summary,content,source_name,source_url,authenticity_status,published_at")
             .eq("status", "published")
             .order("published_at", { ascending: false })
-            .range(from, from + pageSize - 1);
+            .order("id", { ascending: true })
+            .range(from, from + PAGE_SIZE - 1);
           if (error) throw error;
           const page = data || [];
           allItems.push(...page);
-          if (page.length < pageSize) break;
-          from += pageSize;
+          if (page.length < PAGE_SIZE) break;
+          from += PAGE_SIZE;
         }
         return { data: allItems, error: null };
       })();
@@ -376,12 +446,13 @@
         const slug = container.dataset.contentSlug;
         const allowedTypes = sectionMap[slug] || [];
         const categoryId = categoryIds.get(slug);
-        const sectionItems = slug === "articles" ? mergeJusticeArticles(items) : items;
-        const matches = sectionItems.filter(item => {
+        let matches = items.filter(item => {
           if (slug === "library") return Boolean(categoryId) && item.category_id === categoryId;
           return allowedTypes.includes(item.content_type) &&
             (!categoryId || !item.category_id || item.category_id === categoryId);
         });
+        // Merge applies to both article views so they stay consistent.
+        if (slug === "articles" || slug === "library") matches = mergeJusticeArticles(matches);
         setupLibrary(container, matches);
         if (offlineStore?.saveLibrary) {
           offlineStore.saveLibrary(slug, matches).catch(error => {
