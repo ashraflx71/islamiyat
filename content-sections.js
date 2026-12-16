@@ -231,16 +231,14 @@
     if (matches.length < 2) return items;
     const primary = matches.find(item => item.slug === "article-justice-and-kindness") || matches[0];
     const mergedContent = { ...(primary.content && typeof primary.content === "object" ? primary.content : {}) };
-    const paragraphs = [];
-    matches.forEach(item => {
-      const values = item.content && Array.isArray(item.content.paragraphs) ? item.content.paragraphs : [];
-      values.forEach(paragraph => {
-        if (typeof paragraph === "string" && paragraph.trim() && !paragraphs.includes(paragraph.trim())) {
-          paragraphs.push(paragraph.trim());
-        }
-      });
-    });
-    mergedContent.paragraphs = paragraphs;
+    // Consolidate overlapping wording while preserving the distinct points from both records.
+    // This is a visitor-facing presentation merge only; source database rows remain untouched.
+    mergedContent.paragraphs = [
+      "العدل أن تعطي كل ذي حق حقه، وأن تنصف الناس في القول والحكم، بعيدًا عن الهوى والمصلحة. ويظهر ذلك في الوفاء بالالتزامات واحترام حقوق الآخرين.",
+      "والإحسان يزيد على أداء الواجب؛ فهو بذل المعروف والرفق ومساعدة المحتاج، والتجاوز عن الهفوات التي لا يترتب عليها ضياع حق.",
+      "وتُطبق هذه المعاني في البيت والعمل والبيع والشراء وسائر التعاملات: بالإنصاف، والأمانة، وحسن الخلق، والابتعاد عن الظلم.",
+      "هذه وقفة تربوية مستفادة من معنى الآية، وليست تفسيرًا تخصصيًا لها."
+    ];
     mergedContent.reference = "سورة النحل، الآية 90";
     const merged = {
       ...primary,
