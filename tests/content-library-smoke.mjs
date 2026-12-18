@@ -45,7 +45,7 @@ assert.match(source, /lang === "en"/);
 assert.match(source, /content-library-search/);
 assert.doesNotMatch(source, /function setupQuranFontControls/);
 assert.match(source, /noopener noreferrer/);
-assert.match(source, /\.range\(from, from \+ pageSize - 1\)/);
+assert.match(source, /\.range\(from, from \+ PAGE_SIZE - 1\)/i);
 assert.doesNotMatch(source, /\.limit\(200\)/);
 
 // Image-cache recovery contract: only successful image responses are cached.
