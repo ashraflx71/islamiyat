@@ -35,6 +35,28 @@
           <span class="muted">مسودة محلية</span>
         </div>
 
+        <div class="notice-panel" role="note">
+          <div>
+            <h2>هذا الاستوديو للمحتوى الإسلامي فقط</h2>
+            <p>يُمنع إنشاء أو تصدير فيديوهات غير إسلامية من داخل إسلاميات. اختر مجال الفيديو وأكّد التزامك بالسياسة قبل المعاينة أو التصدير.</p>
+          </div>
+        </div>
+
+        <label class="field-label" for="content-category">مجال المحتوى الإسلامي</label>
+        <select id="content-category" required>
+          <option value="quran">القرآن الكريم والتلاوة</option>
+          <option value="hadith">الحديث النبوي الصحيح</option>
+          <option value="adhkar">الأذكار والأدعية</option>
+          <option value="tafsir">التفسير وعلوم القرآن</option>
+          <option value="seerah">السيرة النبوية</option>
+          <option value="fiqh">الفقه والعلوم الإسلامية</option>
+          <option value="education">التوعية والقيم الإسلامية</option>
+        </select>
+        <div class="rights-check">
+          <input id="islamic-content-confirmation" type="checkbox">
+          <label for="islamic-content-confirmation">أؤكد أن جميع النصوص والصور والأصوات في هذا الفيديو إسلامية وهادفة ومتوافقة مع رسالة موقع إسلاميات.</label>
+        </div>
+
         <label class="field-label" for="video-title">العنوان الرئيسي</label>
         <input id="video-title" maxlength="100" value="نورٌ من القرآن" autocomplete="off">
 
